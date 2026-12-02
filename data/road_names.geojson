@@ -39,7 +39,7 @@
 { "type": "Feature", "properties": { "RoadName": "N10" }, "geometry": { "type": "Point", "coordinates": [ 46.591241476081201, 24.731786193972557 ] } },
 { "type": "Feature", "properties": { "RoadName": "B27" }, "geometry": { "type": "Point", "coordinates": [ 46.599318748064171, 24.722886687837555 ] } },
 { "type": "Feature", "properties": { "RoadName": "K20" }, "geometry": { "type": "Point", "coordinates": [ 46.60175202299213, 24.721961610191659 ] } },
-{ "type": "Feature", "properties": { "RoadName": "N43" }, "geometry": { "type": "Point", "coordinates": [ 46.593941806252211, 24.728830652196383 ] } },
+{ "type": "Feature", "properties": { "RoadName": "N43" }, "geometry": { "type": "Point", "coordinates": [ 46.593667595943778, 24.728589525956018 ] } },
 { "type": "Feature", "properties": { "RoadName": "S11" }, "geometry": { "type": "Point", "coordinates": [ 46.59735368433266, 24.717592996420883 ] } },
 { "type": "Feature", "properties": { "RoadName": "S14" }, "geometry": { "type": "Point", "coordinates": [ 46.595215956585491, 24.716337916608676 ] } },
 { "type": "Feature", "properties": { "RoadName": "S21" }, "geometry": { "type": "Point", "coordinates": [ 46.59507284747967, 24.717087223155936 ] } },
@@ -56,6 +56,7 @@
 { "type": "Feature", "properties": { "RoadName": "K13" }, "geometry": { "type": "Point", "coordinates": [ 46.600577868961977, 24.717030563999266 ] } },
 { "type": "Feature", "properties": { "RoadName": "N19" }, "geometry": { "type": "Point", "coordinates": [ 46.593376883155969, 24.72765664366705 ] } },
 { "type": "Feature", "properties": { "RoadName": "N08" }, "geometry": { "type": "Point", "coordinates": [ 46.590645820157683, 24.729802975490383 ] } },
-{ "type": "Feature", "properties": { "RoadName": "N09" }, "geometry": { "type": "Point", "coordinates": [ 46.591790658195421, 24.72830392353822 ] } }
+{ "type": "Feature", "properties": { "RoadName": "N09" }, "geometry": { "type": "Point", "coordinates": [ 46.591790658195421, 24.72830392353822 ] } },
+{ "type": "Feature", "properties": { "RoadName": "B04" }, "geometry": { "type": "Point", "coordinates": [ 46.595847373562236, 24.724814092041072 ] } }
 ]
 }
