@@ -234,7 +234,7 @@
 { "type": "Feature", "properties": { "name": "DGII-WAN-007", "type": "WAN", "package": "D2", "contractor": "ALAYUNI" }, "geometry": { "type": "Point", "coordinates": [ 46.58779099162642, 24.731875840261619 ] } },
 { "type": "Feature", "properties": { "name": "DGII-WAN-011", "type": "WAN", "package": "D2", "contractor": "ALAYUNI" }, "geometry": { "type": "Point", "coordinates": [ 46.58974124378723, 24.719570338175288 ] } },
 { "type": "Feature", "properties": { "name": "DGII-WAN-012", "type": "WAN", "package": "D1", "contractor": "BINYAH" }, "geometry": { "type": "Point", "coordinates": [ 46.588311710030247, 24.728011133484706 ] } },
-{ "type": "Feature", "properties": { "name": "DGII-WAN-013", "type": "WAN", "package": "D2", "contractor": "HAIF" }, "geometry": { "type": "Point", "coordinates": [ 46.583046261570153, 24.716363395002457 ] } },
+{ "type": "Feature", "properties": { "name": "DGII-WAN-013", "type": "WAN", "package": "D2", "contractor": "HAIF" }, "geometry": { "type": "Point", "coordinates": [ 46.583194126356297, 24.716321919166298 ] } },
 { "type": "Feature", "properties": { "name": "DGII-WAN-014", "type": "WAN", "package": "D2", "contractor": "ALAYUNI" }, "geometry": { "type": "Point", "coordinates": [ 46.588507604610619, 24.727616809049525 ] } },
 { "type": "Feature", "properties": { "name": "DGII-WAN-016", "type": "WAN", "package": "D2", "contractor": "ALAYUNI" }, "geometry": { "type": "Point", "coordinates": [ 46.586576541993601, 24.728161644046612 ] } },
 { "type": "Feature", "properties": { "name": "DGII-WAN-019", "type": "WAN", "package": "D2", "contractor": "ALAYUNI" }, "geometry": { "type": "Point", "coordinates": [ 46.582060052291965, 24.711191718290127 ] } },
@@ -440,6 +440,7 @@
 { "type": "Feature", "properties": { "name": "DGII-LAAR-609", "type": "LAAR", "package": "D2", "contractor": "SATCO" }, "geometry": { "type": "Point", "coordinates": [ 46.602939379618974, 24.719196285639079 ] } },
 { "type": "Feature", "properties": { "name": "DGII-LAAR-612", "type": "LAAR", "package": "D2", "contractor": "ALYAMAMA" }, "geometry": { "type": "Point", "coordinates": [ 46.592045456103499, 24.728039472212942 ] } },
 { "type": "Feature", "properties": { "name": "DGII-LAAR-610", "type": "LAAR", "package": "D2", "contractor": "ALYAMAMA" }, "geometry": { "type": "Point", "coordinates": [ 46.590839236104657, 24.729494546033262 ] } },
-{ "type": "Feature", "properties": { "name": "DGII-LAAR-611", "type": "LAAR", "package": "D2", "contractor": "TAWAL" }, "geometry": { "type": "Point", "coordinates": [ 46.583841917813402, 24.713342693991354 ] } }
+{ "type": "Feature", "properties": { "name": "DGII-LAAR-611", "type": "LAAR", "package": "D2", "contractor": "TAWAL" }, "geometry": { "type": "Point", "coordinates": [ 46.583841917813402, 24.713342693991354 ] } },
+{ "type": "Feature", "properties": { "name": "DGII-AST-WRR-MEP", "type": "ASSET", "package": "D1", "contractor": "-" }, "geometry": { "type": "Point", "coordinates": [ 46.583659575810358, 24.721336838214299 ] } }
 ]
 }
