@@ -321,7 +321,7 @@
 
     setLabel("vehicleType", "Vehicle");
     setLabel("destinationSearch", "Search");
-    setLabel("end", "LAAR");
+    setLabel("end", "Destination");
 
     setOptionText("vehicleType", "car", "Car");
     setOptionText("vehicleType", "truck", "Truck");
@@ -335,7 +335,7 @@
     );
 
     if (search) {
-      search.placeholder = "Search LAAR…";
+      search.placeholder = "Search destinations…";
     }
 
     /*
