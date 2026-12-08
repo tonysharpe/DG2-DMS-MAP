@@ -436,7 +436,7 @@
 { "type": "Feature", "properties": { "name": "DGII-LAAR-607", "type": "LAAR", "package": "D2", "contractor": "NESMA" }, "geometry": { "type": "Point", "coordinates": [ 46.603175297240774, 24.720238780281257 ] } },
 { "type": "Feature", "properties": { "name": "DGII-LAAR-608", "type": "LAAR", "package": "D2", "contractor": "ALAYUNI" }, "geometry": { "type": "Point", "coordinates": [ 46.595263963129383, 24.718745005397789 ] } },
 { "type": "Feature", "properties": { "name": "DGII-WAN-312", "type": "WAN", "package": "D2", "contractor": "ALAYUNI" }, "geometry": { "type": "Point", "coordinates": [ 46.593907101953569, 24.719232637759152 ] } },
-{ "type": "Feature", "properties": { "name": "DGII_WAN-311", "type": "WAN", "package": "D2", "contractor": "ALAYUNI" }, "geometry": { "type": "Point", "coordinates": [ 46.593907644397184, 24.719275218708056 ] } },
+{ "type": "Feature", "properties": { "name": "DGII-WAN-311", "type": "WAN", "package": "D2", "contractor": "ALAYUNI" }, "geometry": { "type": "Point", "coordinates": [ 46.593907644397184, 24.719275218708056 ] } },
 { "type": "Feature", "properties": { "name": "DGII-LAAR-609", "type": "LAAR", "package": "D2", "contractor": "SATCO" }, "geometry": { "type": "Point", "coordinates": [ 46.602939379618974, 24.719196285639079 ] } },
 { "type": "Feature", "properties": { "name": "DGII-LAAR-612", "type": "LAAR", "package": "D2", "contractor": "ALYAMAMA" }, "geometry": { "type": "Point", "coordinates": [ 46.592045456103499, 24.728039472212942 ] } },
 { "type": "Feature", "properties": { "name": "DGII-LAAR-610", "type": "LAAR", "package": "D2", "contractor": "ALYAMAMA" }, "geometry": { "type": "Point", "coordinates": [ 46.590839236104657, 24.729494546033262 ] } },
