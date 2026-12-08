@@ -982,10 +982,10 @@ async function build(
         ? String(feature.properties?.type ?? "").trim()
         : "";
 
-      if (kind === "destination" && !["WAN", "LAAR", "Office"].includes(destinationType)) {
+      if (kind === "destination" && !["WAN", "LAAR", "ASSET"].includes(destinationType)) {
         throw new Error(
           "Destination " + name + " has invalid type '" + destinationType +
-          "'. Expected WAN, LAAR, or Office."
+          "'. Expected WAN, LAAR, or ASSET."
         );
       }
 
@@ -1573,7 +1573,7 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
     const destination = selectedDestination();
 
     if (!destination) {
-      throw new Error("Select a LAAR destination.");
+      throw new Error("Select a destination.");
     }
 
     updateDestinationUrl(destination.name);
@@ -2152,7 +2152,7 @@ async function init() {
     const contractorDialog = $("contractorFilterDialog");
     const filterGroups = [
       {id: "contractorFilterOptions", field: "contractor", selected: selectedContractors},
-      {id: "destinationTypeFilterOptions", field: "type", selected: selectedDestinationTypes, values: ["LAAR", "WAN"]}
+      {id: "destinationTypeFilterOptions", field: "type", selected: selectedDestinationTypes, values: ["LAAR", "WAN", "ASSET"]}
     ];
     const closeContractorDialog = () => {
       if (contractorDialog) contractorDialog.hidden = true;
