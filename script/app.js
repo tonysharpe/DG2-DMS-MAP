@@ -1743,7 +1743,12 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
       const road = roadById.get(edge.roadId);
       if (road?.roundabout) {
         let traversal = routeRoundabouts[routeRoundabouts.length - 1];
-        if (!traversal || traversal.endIndex !== i - 1) {
+        const previousEdge = i > 0 ? edges[i - 1] : null;
+        const previousRoad = previousEdge ? roadById.get(previousEdge.roadId) : null;
+        const canJoinAcrossTopology = traversal &&
+          traversal.endIndex === i - 1 &&
+          (previousRoad?.roundabout || (previousEdge?.length || 0) === 0);
+        if (!traversal || (!canJoinAcrossTopology && traversal.endIndex !== i - 1)) {
           const before = i > 0 ? (edges[i - 1].pts || []) : [];
           traversal = {
             name: road.name || "Roundabout",
@@ -1759,7 +1764,9 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
         }
         traversal.endIndex = i;
         traversal.length += edge.length || 0;
-        for (const point of edge.pts || []) {
+        const linkGeometry = (edge.pts && edge.pts.length >= 2)
+          ? edge.pts : (road.pts || []);
+        for (const point of linkGeometry) {
           const last = traversal.points[traversal.points.length - 1];
           if (!last || dist(last, point) > 0.000001) traversal.points.push(point);
         }
