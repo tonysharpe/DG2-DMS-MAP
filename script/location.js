@@ -777,33 +777,6 @@ function updateJourneyGuidanceCore() {
     return;
   }
 
-  const debugWindow = $("roundaboutDebugWindow");
-  if (debugWindow) {
-    if (nextRoundabout) {
-      debugWindow.hidden = false;
-      const summary = $("roundaboutDebugSummary");
-      if (summary) summary.textContent = [
-        "Approach: " + (nextRoundabout.entryName || "Unknown") + " · " + Number(nextRoundabout.entryLength || 0).toFixed(1) + " m · " + (nextRoundabout.entryPoints?.length || 0) + " points",
-        ...(nextRoundabout.ringLinks || []).map((link,index) => "Roundabout link " + (index+1) + ": " + link.name + " · " + Number(link.length || 0).toFixed(1) + " m · " + link.pointCount + " points"),
-        "Exit: " + (nextRoundabout.exitName || "Unknown") + " · " + Number(nextRoundabout.exitLength || 0).toFixed(1) + " m · " + (nextRoundabout.exitPoints?.length || 0) + " points",
-        "Geometry totals: " + (nextRoundabout.entryPoints?.length || 0) + " / " + (nextRoundabout.points?.length || 0) + " / " + (nextRoundabout.exitPoints?.length || 0) + " points"
-      ].join("\\n");
-      const valid = p => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]);
-      const groups = [(nextRoundabout.entryPoints||[]).filter(valid),(nextRoundabout.points||[]).filter(valid),(nextRoundabout.exitPoints||[]).filter(valid)];
-      const all = groups.flat();
-      if (all.length) {
-        const xs=all.map(p=>p[0]), ys=all.map(p=>p[1]);
-        const minX=Math.min(...xs), maxX=Math.max(...xs), minY=Math.min(...ys), maxY=Math.max(...ys);
-        const spanX=Math.max(maxX-minX,0.000001), spanY=Math.max(maxY-minY,0.000001);
-        const scale=Math.min(380/spanX,210/spanY), ox=(420-spanX*scale)/2, oy=(250-spanY*scale)/2;
-        const path=group=>group.map((p,i)=>{const x=ox+(p[0]-minX)*scale,y=oy+(maxY-p[1])*scale;return (i?"L":"M")+x.toFixed(1)+" "+y.toFixed(1);}).join(" ");
-        $("roundaboutDebugApproach")?.setAttribute("d",path(groups[0]));
-        $("roundaboutDebugRing")?.setAttribute("d",path(groups[1]));
-        $("roundaboutDebugExit")?.setAttribute("d",path(groups[2]));
-      }
-    } else debugWindow.hidden = true;
-  }
-
   const nextJunction = (window.routeGuidancePlan.junctions || []).find(item =>
     item.metres >= progress.m - 2
   );
