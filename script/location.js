@@ -678,7 +678,6 @@ function updateJourneyGuidanceCore() {
   // must never suppress ordinary turn guidance.
   if (Number.isFinite(progress.m)) hud.hidden = false;
   roundaboutHud.hidden = true;
-  roundaboutHud.hidden = true;
   if (arrow) arrow.hidden = false;
   if (roundaboutGraphic) roundaboutGraphic.hidden = true;
   if (roundaboutSlotStatus) {
@@ -689,6 +688,7 @@ function updateJourneyGuidanceCore() {
   const nextRoundabout = roundabouts.find(item =>
     item.metres + item.length >= progress.m - 2
   );
+  roundaboutHud.hidden = !nextRoundabout;
   if (diagnostics) {
     const detected = window.routeGuidancePlan.roundaboutLinkCount || 0;
     const routeEdges = window.routeGuidancePlan.routeEdgeCount || 0;
@@ -775,9 +775,9 @@ function updateJourneyGuidanceCore() {
         const maxY = Math.max(...allPoints.map(p => p[1]));
         const spanX = Math.max(maxX-minX, 1e-9);
         const spanY = Math.max(maxY-minY, 1e-9);
-        const scale = Math.min(150/spanX, 92/spanY);
+        const scale = Math.min(78/spanX, 78/spanY);
         const cx = (minX+maxX)/2, cy = (minY+maxY)/2;
-        const project = p => [90+(p[0]-cx)*scale,60-(p[1]-cy)*scale];
+        const project = p => [50+(p[0]-cx)*scale,50-(p[1]-cy)*scale];
         const addLine = (points, stroke, width) => {
           if (points.length < 2) return;
           const polyline = document.createElementNS(svgNS, "polyline");
@@ -797,14 +797,14 @@ function updateJourneyGuidanceCore() {
         addLine(routeEntry, "#0878d1", 5.5);
         addLine(routeRing, "#0878d1", 5.5);
         addLine(routeExit, "#0878d1", 5.5);
-        roundaboutGraphic.setAttribute("viewBox","0 0 180 120");
+        roundaboutGraphic.setAttribute("viewBox","0 0 100 100");
         roundaboutGraphic.setAttribute("preserveAspectRatio","xMidYMid meet");
-        roundaboutGraphic.setAttribute("width","180");
-        roundaboutGraphic.setAttribute("height","120");
+        roundaboutGraphic.setAttribute("width","100");
+        roundaboutGraphic.setAttribute("height","100");
         roundaboutGraphic.appendChild(group);
         roundaboutGraphic.hidden = false;
         if (roundaboutSlotStatus) {
-          roundaboutSlotStatus.hidden = false;
+          roundaboutSlotStatus.hidden = true;
           roundaboutSlotStatus.textContent = "Rendered Roads geometry: " + ringLinks.length +
             " ring links, " + armLinks.length + " arms; selected route " +
             [routeEntry.length,routeRing.length,routeExit.length].join("/") + " points";
@@ -822,14 +822,9 @@ function updateJourneyGuidanceCore() {
           "Roundabout detected, but Roads-layer link coordinates are empty or invalid.";
       }
       } catch (renderError) {
-        // On rendering errors, clear all paths rather than drawing a fabricated
-        // circle or a fixed number of arms.
+        // On rendering errors, clear the actual SVG group; never substitute geometry.
         roundaboutGraphic.hidden = false;
-        setPath("journeyRoundaboutBaseRing", "");
-        setPath("journeyRoundaboutArms", "");
-        setPath("journeyRoundaboutEntryPath", "");
-        setPath("journeyRoundaboutPath", "");
-        setPath("journeyRoundaboutExitPath", "");
+        roundaboutGraphic.querySelector("#journeyRoundaboutRenderedGeometry")?.remove();
         if (roundaboutSlotStatus) {
           roundaboutSlotStatus.hidden = false;
           roundaboutSlotStatus.textContent = "Roads-layer geometry rendering error";
