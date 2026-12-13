@@ -4066,3 +4066,41 @@ body > #journeyGuidance.navigation-guidance-display[hidden] {
     font-size: clamp(15px, 4vw, 19px);
   }
 }
+
+/* Main navigation roundabout: full neutral network, selected route in blue. */
+#journeyGuidance.navigation-guidance-display .journey-roundabout-graphic {
+  display: block !important;
+  flex: 0 0 190px;
+  width: 190px;
+  height: 126px;
+  overflow: visible;
+}
+.journey-roundabout-base-ring,
+.journey-roundabout-arms {
+  fill: none;
+  stroke: #8b9299;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: .8;
+}
+.journey-roundabout-selected {
+  fill: none;
+  stroke: #0878d1;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.journey-roundabout-center {
+  fill: rgba(255,255,255,.82);
+  stroke: #aeb4ba;
+  stroke-width: 1.5;
+}
+@media (max-width:760px) {
+  #journeyGuidance.navigation-guidance-display .journey-roundabout-graphic {
+    flex: 0 0 min(36vw,180px);
+    width: min(36vw,180px);
+    height: 20vh;
+    max-height: 118px;
+  }
+}
