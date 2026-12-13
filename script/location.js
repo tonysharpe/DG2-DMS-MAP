@@ -760,6 +760,9 @@ function updateJourneyGuidanceCore() {
         routeEntry, routeRing, routeExit
       ].filter(points => points.length >= 2);
       const allPoints = allLines.flat();
+      // Use the Roads-layer roundabout ring itself as the scale reference.
+      // In the 100 px square window, its largest plan-view dimension is 50 px.
+      const ringPoints = ringLinks.flatMap(link => link.pts.filter(valid));
       const svgNS = "http://www.w3.org/2000/svg";
       const oldGroup = roundaboutGraphic.querySelector("#journeyRoundaboutRenderedGeometry");
       if (oldGroup) oldGroup.remove();
@@ -768,14 +771,15 @@ function updateJourneyGuidanceCore() {
       group.setAttribute("fill", "none");
       group.setAttribute("stroke-linecap", "round");
       group.setAttribute("stroke-linejoin", "round");
-      if (allPoints.length >= 2) {
-        const minX = Math.min(...allPoints.map(p => p[0]));
-        const maxX = Math.max(...allPoints.map(p => p[0]));
-        const minY = Math.min(...allPoints.map(p => p[1]));
-        const maxY = Math.max(...allPoints.map(p => p[1]));
+      if (allPoints.length >= 2 && ringPoints.length >= 2) {
+        const minX = Math.min(...ringPoints.map(p => p[0]));
+        const maxX = Math.max(...ringPoints.map(p => p[0]));
+        const minY = Math.min(...ringPoints.map(p => p[1]));
+        const maxY = Math.max(...ringPoints.map(p => p[1]));
         const spanX = Math.max(maxX-minX, 1e-9);
         const spanY = Math.max(maxY-minY, 1e-9);
-        const scale = Math.min(78/spanX, 78/spanY);
+        const ringDiameter = Math.max(spanX, spanY);
+        const scale = 50 / ringDiameter;
         const cx = (minX+maxX)/2, cy = (minY+maxY)/2;
         const project = p => [50+(p[0]-cx)*scale,50-(p[1]-cy)*scale];
         const addLine = (points, stroke, width) => {
