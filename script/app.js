@@ -154,8 +154,15 @@ function roadField(properties, field) {
 }
 
 function isRoundaboutLink(properties) {
-  const name = roadField(properties, "name");
-  return /\broundabout\b/i.test(name) || /\br[\s_-]*\d+\b/i.test(name);
+  // The Roads layer identifies roundabout links through its Name field.
+  // Match the field name case-insensitively and ignore surrounding whitespace.
+  const nameField = Object.keys(properties || {}).find(
+    key => key.trim().toLowerCase() === "name"
+  );
+  const name = nameField === undefined
+    ? ""
+    : String(properties[nameField] ?? "").trim();
+  return /^roundabout(?:\b|\s|$)/i.test(name);
 }
 
 function roadAccess(properties, vehicle = vehicleMode) {
