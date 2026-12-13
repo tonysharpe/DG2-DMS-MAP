@@ -1730,6 +1730,12 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
     const routeGuidancePoints = [];
     const routeGuidanceJunctions = [];
     const routeRoundabouts = [];
+    const turnDiagnosticEvents = [];
+    const turnDiagnosticCounts = {
+      transitionsChecked: 0, degreeJunctions: 0, roadLinkTransitions: 0,
+      skippedTopology: 0, skippedSameRoad: 0, skippedRoundabout: 0,
+      missingGeometry: 0, added: 0
+    };
     let routeDistanceMetres = 0;
     const projectedBearing = (a, b) =>
       (Math.atan2(b[0] - a[0], b[1] - a[1]) * 180 / Math.PI + 360) % 360;
@@ -1847,19 +1853,50 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
         }
 
         const outgoingEdge = edges[i + 1];
+        turnDiagnosticCounts.transitionsChecked++;
+        const incomingRoundabout = isRoundaboutRouteEdge(edge);
+        const outgoingRoundabout = isRoundaboutRouteEdge(outgoingEdge);
         const isRoadLinkTransition =
           !edge.topologyConnection &&
           !outgoingEdge.topologyConnection &&
           edge.roadId !== outgoingEdge.roadId &&
-          !isRoundaboutRouteEdge(edge) &&
-          !isRoundaboutRouteEdge(outgoingEdge);
+          !incomingRoundabout && !outgoingRoundabout;
+        const hasJunctionDegree = neighbours.size >= 3;
+        if (hasJunctionDegree) turnDiagnosticCounts.degreeJunctions++;
+        if (isRoadLinkTransition) turnDiagnosticCounts.roadLinkTransitions++;
 
-        // A route turn can occur where two road links meet even if the
-        // imported graph has fewer than three distinct neighbours. Keep the
-        // degree test as an additional signal, not as a hard requirement.
-        if (neighbours.size >= 3 || isRoadLinkTransition) {
-          const incomingPoints = edge.pts || [];
-          const outgoingPoints = outgoingEdge.pts || [];
+        let skipReason = "";
+        if (edge.topologyConnection || outgoingEdge.topologyConnection) {
+          turnDiagnosticCounts.skippedTopology++;
+          skipReason = "topology-connection";
+        } else if (edge.roadId === outgoingEdge.roadId) {
+          turnDiagnosticCounts.skippedSameRoad++;
+          skipReason = "same-road-link";
+        } else if (incomingRoundabout || outgoingRoundabout) {
+          turnDiagnosticCounts.skippedRoundabout++;
+          skipReason = "roundabout-transition";
+        }
+
+        // Count all route transitions, including those excluded from ordinary
+        // turn guidance, so a missing turn can be traced to a concrete reason.
+        const incomingPoints = edge.pts || [];
+        const outgoingPoints = outgoingEdge.pts || [];
+        const event = {
+          metres: Number(routeDistanceMetres + (edge.length || 0)),
+          node: String(edge.to),
+          incomingRoad: String(edge.name || roadById.get(edge.roadId)?.name || "unnamed"),
+          outgoingRoad: String(outgoingEdge.name || roadById.get(outgoingEdge.roadId)?.name || "unnamed"),
+          incomingRoadId: edge.roadId,
+          outgoingRoadId: outgoingEdge.roadId,
+          neighbourCount: neighbours.size,
+          incomingPointCount: incomingPoints.length,
+          outgoingPointCount: outgoingPoints.length,
+          topology: Boolean(edge.topologyConnection || outgoingEdge.topologyConnection),
+          roundabout: incomingRoundabout || outgoingRoundabout,
+          result: "skipped",
+          reason: skipReason || "not-a-road-link-transition"
+        };
+        if (!skipReason && (hasJunctionDegree || isRoadLinkTransition)) {
           if (incomingPoints.length >= 2 && outgoingPoints.length >= 2) {
             const incomingBearing = projectedBearing(
               incomingPoints[incomingPoints.length - 2],
@@ -1877,14 +1914,25 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
                 ? "straight"
                 : delta < 0 ? "left" : "right";
             routeGuidanceJunctions.push({
-              metres: routeDistanceMetres + edge.length,
-              instruction,
+              metres: event.metres, instruction,
               incomingRoadId: edge.roadId,
               outgoingRoadId: outgoingEdge.roadId,
-              turnDegrees: Math.round(delta)
+              turnDegrees: Math.round(delta),
+              incomingBearing: Math.round(incomingBearing),
+              outgoingBearing: Math.round(outgoingBearing)
             });
+            turnDiagnosticCounts.added++;
+            event.result = "added";
+            event.reason = instruction;
+            event.turnDegrees = Math.round(delta);
+            event.incomingBearing = Math.round(incomingBearing);
+            event.outgoingBearing = Math.round(outgoingBearing);
+          } else {
+            turnDiagnosticCounts.missingGeometry++;
+            event.reason = "insufficient-edge-geometry";
           }
         }
+        turnDiagnosticEvents.push(event);
       }
       routeDistanceMetres += edge.length || 0;
     }
@@ -1895,7 +1943,18 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
         junctions: routeGuidanceJunctions,
         roundabouts: routeRoundabouts,
         routeEdgeCount: edges.length,
-        roundaboutLinkCount: edges.filter(isRoundaboutRouteEdge).length
+        roundaboutLinkCount: edges.filter(isRoundaboutRouteEdge).length,
+        diagnostics: {
+          builtAt: new Date().toISOString(),
+          routeDistanceMetres,
+          routePointCount: routeGuidancePoints.length,
+          routeEdgeCount: edges.length,
+          junctionCount: routeGuidanceJunctions.length,
+          roundaboutCount: routeRoundabouts.length,
+          roundaboutLinkCount: edges.filter(isRoundaboutRouteEdge).length,
+          turnCounts: turnDiagnosticCounts,
+          transitions: turnDiagnosticEvents
+        }
       };
     }
 
