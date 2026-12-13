@@ -1846,9 +1846,20 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
           }
         }
 
-        if (neighbours.size >= 3) {
+        const outgoingEdge = edges[i + 1];
+        const isRoadLinkTransition =
+          !edge.topologyConnection &&
+          !outgoingEdge.topologyConnection &&
+          edge.roadId !== outgoingEdge.roadId &&
+          !isRoundaboutRouteEdge(edge) &&
+          !isRoundaboutRouteEdge(outgoingEdge);
+
+        // A route turn can occur where two road links meet even if the
+        // imported graph has fewer than three distinct neighbours. Keep the
+        // degree test as an additional signal, not as a hard requirement.
+        if (neighbours.size >= 3 || isRoadLinkTransition) {
           const incomingPoints = edge.pts || [];
-          const outgoingPoints = edges[i + 1].pts || [];
+          const outgoingPoints = outgoingEdge.pts || [];
           if (incomingPoints.length >= 2 && outgoingPoints.length >= 2) {
             const incomingBearing = projectedBearing(
               incomingPoints[incomingPoints.length - 2],
@@ -1867,7 +1878,10 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
                 : delta < 0 ? "left" : "right";
             routeGuidanceJunctions.push({
               metres: routeDistanceMetres + edge.length,
-              instruction
+              instruction,
+              incomingRoadId: edge.roadId,
+              outgoingRoadId: outgoingEdge.roadId,
+              turnDegrees: Math.round(delta)
             });
           }
         }
