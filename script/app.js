@@ -1729,6 +1729,7 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
     // with at least three distinct connected neighbours.
     const routeGuidancePoints = [];
     const routeGuidanceJunctions = [];
+    const routeRoundabouts = [];
     let routeDistanceMetres = 0;
     const projectedBearing = (a, b) =>
       (Math.atan2(b[0] - a[0], b[1] - a[1]) * 180 / Math.PI + 360) % 360;
@@ -1736,6 +1737,20 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
 
     for (let i = 0; i < edges.length; i++) {
       const edge = edges[i];
+      const edgeRoad = roadById.get(edge.roadId);
+      if (edgeRoad?.roundabout) {
+        const previousRoundabout = routeRoundabouts[routeRoundabouts.length - 1];
+        if (previousRoundabout && previousRoundabout.roadId === edge.roadId) {
+          previousRoundabout.metres += edge.length || 0;
+        } else {
+          routeRoundabouts.push({
+            roadId: edge.roadId,
+            name: edgeRoad.name || "Roundabout",
+            metres: routeDistanceMetres,
+            length: edge.length || 0
+          });
+        }
+      }
       for (const point of edge.pts || []) {
         if (!routeGuidancePoints.length ||
             dist(routeGuidancePoints[routeGuidancePoints.length - 1], point) > 0.000001) {
@@ -1785,7 +1800,12 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
     if (routeGuidancePoints.length >= 2) {
       window.routeGuidancePlan = {
         points: routeGuidancePoints,
-        junctions: routeGuidanceJunctions
+        junctions: routeGuidanceJunctions,
+        roundabouts: routeRoundabouts,
+        routeEdgeCount: edges.length,
+        roundaboutLinkCount: edges.filter(edge =>
+          roadById.get(edge.roadId)?.roundabout
+        ).length
       };
     }
 
