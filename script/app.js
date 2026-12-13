@@ -1756,25 +1756,43 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
               break;
             }
           }
+          const entryEdge = [...edges.slice(0, i)].reverse().find(candidate =>
+            !isRoundaboutRouteEdge(candidate) && !candidate.topologyConnection && candidate.pts?.length >= 2
+          );
           activeRoundabout = {
             name: edge.name || road?.name || "Roundabout",
             metres: prefixMetres,
             length: 0,
             entryPoints,
+            entryName: entryEdge?.name || road?.name || "Unknown approach link",
+            entryLength: entryEdge?.length || 0,
+            ringLinks: [],
             exitPoints: [],
+            exitName: "",
+            exitLength: 0,
             points: []
           };
           routeRoundabouts.push(activeRoundabout);
         }
         if (!edge.topologyConnection && edge.pts?.length >= 2) {
           activeRoundabout.length += edge.length || 0;
+          activeRoundabout.ringLinks.push({
+            name: edge.name || road?.name || "Unnamed roundabout link",
+            roadId: edge.roadId,
+            length: edge.length || 0,
+            pointCount: edge.pts.length
+          });
           for (const point of edge.pts) {
             const last = activeRoundabout.points[activeRoundabout.points.length - 1];
             if (!last || dist(last, point) > 0.000001) activeRoundabout.points.push(point);
           }
         }
       } else if (activeRoundabout) {
-        if (edge.pts?.length >= 2) activeRoundabout.exitPoints = edge.pts;
+        if (!edge.topologyConnection && edge.pts?.length >= 2) {
+          activeRoundabout.exitPoints = edge.pts;
+          activeRoundabout.exitName = edge.name || road?.name || "Unknown exit link";
+          activeRoundabout.exitLength = edge.length || 0;
+        }
         activeRoundabout = null;
       }
       prefixMetres += edge.length || 0;
