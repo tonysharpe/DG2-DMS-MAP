@@ -3880,3 +3880,12 @@ body {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
+
+
+/* Ensure the manoeuvre symbol and label remain visible on all layouts. */
+.journey-guidance .journey-direction-arrow {
+  display: inline-flex !important;
+}
+#journeyDirectionText {
+  display: block !important;
+}
