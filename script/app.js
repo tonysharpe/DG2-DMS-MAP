@@ -398,6 +398,7 @@ const status = _text => {
 
 let map;
 let siteBounds;
+window.siteBoundaryData = null;
 
 let routeLayer = null;
 let routeOutlineLayer = null;
@@ -1561,6 +1562,7 @@ function loadDestinationFromUrl() {
 /* ROUTE SUMMARY */
 
 function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = false) {
+  window.routeGuidancePlan = null;
   window.laarRouteAvailable = false;
   document.dispatchEvent(new CustomEvent("laar-route-state-change"));
   clearRoute();
@@ -1715,6 +1717,70 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
     }
 
     edges.reverse();
+
+    // Build turn guidance from route graph edges. A junction is a route node
+    // with at least three distinct connected neighbours.
+    const routeGuidancePoints = [];
+    const routeGuidanceJunctions = [];
+    let routeDistanceMetres = 0;
+    const projectedBearing = (a, b) =>
+      (Math.atan2(b[0] - a[0], b[1] - a[1]) * 180 / Math.PI + 360) % 360;
+    const turnDifference = angle => ((angle + 540) % 360) - 180;
+
+    for (let i = 0; i < edges.length; i++) {
+      const edge = edges[i];
+      for (const point of edge.pts || []) {
+        if (!routeGuidancePoints.length ||
+            dist(routeGuidancePoints[routeGuidancePoints.length - 1], point) > 0.000001) {
+          routeGuidancePoints.push(point);
+        }
+      }
+
+      if (i < edges.length - 1) {
+        const nodeId = edge.to;
+        const neighbours = new Set();
+        for (const [from, connected] of adjacency) {
+          for (const candidate of connected) {
+            if (from === nodeId) neighbours.add(candidate.to);
+            if (candidate.to === nodeId) neighbours.add(from);
+          }
+        }
+
+        if (neighbours.size >= 3) {
+          const incomingPoints = edge.pts || [];
+          const outgoingPoints = edges[i + 1].pts || [];
+          if (incomingPoints.length >= 2 && outgoingPoints.length >= 2) {
+            const incomingBearing = projectedBearing(
+              incomingPoints[incomingPoints.length - 2],
+              incomingPoints[incomingPoints.length - 1]
+            );
+            const outgoingBearing = projectedBearing(
+              outgoingPoints[0],
+              outgoingPoints[1]
+            );
+            const delta = turnDifference(outgoingBearing - incomingBearing);
+            const magnitude = Math.abs(delta);
+            const instruction = magnitude >= 150
+              ? "uturn"
+              : magnitude <= 35
+                ? "straight"
+                : delta < 0 ? "left" : "right";
+            routeGuidanceJunctions.push({
+              metres: routeDistanceMetres + edge.length,
+              instruction
+            });
+          }
+        }
+      }
+      routeDistanceMetres += edge.length || 0;
+    }
+
+    if (routeGuidancePoints.length >= 2) {
+      window.routeGuidancePlan = {
+        points: routeGuidancePoints,
+        junctions: routeGuidanceJunctions
+      };
+    }
 
     const networkMetres = edges.reduce(
       (sum, edge) => sum + edge.length, 0
@@ -1994,6 +2060,7 @@ async function init() {
       load("data/gates.geojson", true)
     ]);
 
+    window.siteBoundaryData = boundary;
     const visibleGeometryStartedAt = performance.now();
     loadDestinationAreas(areas);
 
