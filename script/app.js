@@ -1793,7 +1793,14 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
               connectedRingRoads.push(item);
               const endpoints = [item.link.startNode, item.link.endNode]
                 .filter(node => node != null);
-              for (const node of endpoints) roundaboutNodeIds.add(node);
+              // Include topology cut nodes: connecting arms can meet the
+              // roundabout along the interior of a ring feature, not only at
+              // that feature's two endpoints.
+              const ringNodes = [
+                ...endpoints,
+                ...(item.link.cuts || []).map(cut => cut?.node).filter(node => node != null)
+              ];
+              for (const node of ringNodes) roundaboutNodeIds.add(node);
               for (const other of roundaboutNetworkRoads) {
                 if (visited.has(String(other.candidate.id))) continue;
                 if (endpoints.includes(other.link.startNode) ||
@@ -1818,8 +1825,11 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
                 !Array.isArray(candidate.pts) || candidate.pts.length < 2) continue;
             const link = prebuiltRoutingLinks.get(candidate.sourceFeatureIndex + ":" + candidate.sourcePartIndex);
             if (!link) continue;
-            if (!roundaboutNodeIds.has(link.startNode) &&
-                !roundaboutNodeIds.has(link.endNode)) continue;
+            const armNodes = [
+              link.startNode, link.endNode,
+              ...(link.cuts || []).map(cut => cut?.node)
+            ].filter(node => node != null);
+            if (!armNodes.some(node => roundaboutNodeIds.has(node))) continue;
             networkArms.push({
               roadId: candidate.id,
               name: candidate.properties?.Name || candidate.properties?.name || candidate.id,
