@@ -1735,27 +1735,29 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
       (Math.atan2(b[0] - a[0], b[1] - a[1]) * 180 / Math.PI + 360) % 360;
     const turnDifference = angle => ((angle + 540) % 360) - 180;
 
-    // Collect only the directed route geometry for each roundabout traversal.
-    // Zero-length topology connectors may carry a roundabout road ID, but
-    // have no geometry and must not inject an entire source road into the path.
+    // Identify roundabout route edges from both the parsed Roads-layer flag
+    // and the original network link Name carried on the directed edge.
+    const isRoundaboutRouteEdge = edge => {
+      const road = roadById.get(edge.roadId);
+      return Boolean(road?.roundabout) ||
+        /roundabout/i.test(String(edge.name || road?.name || ""));
+    };
     let prefixMetres = 0;
     let activeRoundabout = null;
     for (let i = 0; i < edges.length; i++) {
       const edge = edges[i];
       const road = roadById.get(edge.roadId);
-      if (road?.roundabout) {
+      if (isRoundaboutRouteEdge(edge)) {
         if (!activeRoundabout) {
           let entryPoints = [];
           for (let j = i - 1; j >= 0; j--) {
-            const candidate = edges[j];
-            const candidateRoad = roadById.get(candidate.roadId);
-            if (!candidateRoad?.roundabout && candidate.pts?.length >= 2) {
-              entryPoints = candidate.pts;
+            if (!isRoundaboutRouteEdge(edges[j]) && edges[j].pts?.length >= 2) {
+              entryPoints = edges[j].pts;
               break;
             }
           }
           activeRoundabout = {
-            name: road.name || "Roundabout",
+            name: edge.name || road?.name || "Roundabout",
             metres: prefixMetres,
             length: 0,
             entryPoints,
@@ -1777,8 +1779,6 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
       }
       prefixMetres += edge.length || 0;
     }
-    if (activeRoundabout) activeRoundabout.exitPoints = [];
-
 
     for (let i = 0; i < edges.length; i++) {
       const edge = edges[i];
@@ -1834,9 +1834,7 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
         junctions: routeGuidanceJunctions,
         roundabouts: routeRoundabouts,
         routeEdgeCount: edges.length,
-        roundaboutLinkCount: edges.filter(edge =>
-          roadById.get(edge.roadId)?.roundabout
-        ).length
+        roundaboutLinkCount: edges.filter(isRoundaboutRouteEdge).length
       };
     }
 
