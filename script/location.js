@@ -703,6 +703,9 @@ function updateJourneyGuidanceCore() {
   const distanceLabel = $("journeyDirectionDistance");
   const diagnostics = $("journeyGuidanceDiagnostics");
   const roundaboutGraphic = $("journeyRoundaboutGraphic");
+  const roundaboutSlotStatus = $("journeyRoundaboutSlotStatus");
+  const arrowSlot = $("journeyArrowSlot");
+  const roundaboutSlot = $("journeyRoundaboutSlot");
   const roundaboutPath = $("journeyRoundaboutPath");
   const roundaboutEntry = $("journeyRoundaboutEntry");
   const roundaboutExit = $("journeyRoundaboutExit");
@@ -726,6 +729,10 @@ function updateJourneyGuidanceCore() {
       arrow.textContent = "↑";
     }
     if (roundaboutGraphic) roundaboutGraphic.hidden = true;
+    if (roundaboutSlotStatus) {
+      roundaboutSlotStatus.hidden = false;
+      roundaboutSlotStatus.textContent = "Waiting for route";
+    }
     if (instruction) instruction.textContent = label;
     if (distanceLabel) distanceLabel.textContent = "";
     if (diagnostics) diagnostics.textContent = detail;
@@ -749,6 +756,10 @@ function updateJourneyGuidanceCore() {
   if (Number.isFinite(progress.m)) hud.hidden = false;
   if (arrow) arrow.hidden = false;
   if (roundaboutGraphic) roundaboutGraphic.hidden = true;
+  if (roundaboutSlotStatus) {
+    roundaboutSlotStatus.hidden = false;
+    roundaboutSlotStatus.textContent = "No roundabout before next road turn";
+  }
   const roundabouts = window.routeGuidancePlan.roundabouts || [];
   const nextRoundabout = roundabouts.find(item =>
     item.metres + item.length >= progress.m - 2
@@ -781,13 +792,22 @@ function updateJourneyGuidanceCore() {
     item.metres >= progress.m - 2
   );
 
-  // Show the roundabout maneuver in preference to a generic junction turn
-  // until the vehicle has passed the final roundabout link.
-  if (nextRoundabout) {
+  // Compare the next roundabout entry with the next ordinary junction.
+  // The two slots remain separate: a roundabout never replaces the arrow slot.
+  const roundaboutIsNext = Boolean(
+    nextRoundabout && (!nextJunction || nextRoundabout.metres <= nextJunction.metres)
+  );
+  if (roundaboutIsNext) {
     const approachDistance = Math.max(0, nextRoundabout.metres - progress.m);
     if (arrow) {
       arrow.hidden = false;
-      arrow.textContent = "⟳";
+      arrow.textContent = "—";
+    }
+    if (roundaboutSlotStatus) {
+      roundaboutSlotStatus.hidden = true;
+      roundaboutSlotStatus.textContent = approachDistance > 8
+        ? "Roundabout ahead · " + Math.round(approachDistance) + " m"
+        : "Enter roundabout";
     }
     instruction.textContent = approachDistance > 8
       ? "Roundabout ahead" : "Enter roundabout";
@@ -836,7 +856,7 @@ function updateJourneyGuidanceCore() {
         setPath("journeyRoundaboutExitPath",pathData(clipStub(routeExit,false,25)));
         roundaboutGraphic.hidden=false;
         roundaboutGraphic.setAttribute("viewBox","0 0 180 120");
-        if(arrow)arrow.hidden=true;
+        if(arrow) { arrow.hidden=false; arrow.textContent="—"; }
         if(diagnostics)diagnostics.textContent=
           "Main HUD geometry: ring "+ringLinks.length+" links; arms "+armLinks.length+
           "; selected approach/ring/exit "+routeEntry.length+"/"+routeRing.length+"/"+routeExit.length+" points.";
@@ -844,7 +864,11 @@ function updateJourneyGuidanceCore() {
         roundaboutGraphic.hidden=true;
         if(arrow) {
           arrow.hidden=false;
-          arrow.textContent="⟳";
+          arrow.textContent="—";
+        }
+        if(roundaboutSlotStatus) {
+          roundaboutSlotStatus.hidden=false;
+          roundaboutSlotStatus.textContent="Roundabout detected; network ring geometry unavailable";
         }
         if(diagnostics)diagnostics.textContent="Roundabout detected, but complete network ring geometry is unavailable.";
       }
@@ -852,14 +876,18 @@ function updateJourneyGuidanceCore() {
         roundaboutGraphic.hidden = true;
         if (arrow) {
           arrow.hidden = false;
-          arrow.textContent = "⟳";
+          arrow.textContent = "—";
+        }
+        if(roundaboutSlotStatus) {
+          roundaboutSlotStatus.hidden=false;
+          roundaboutSlotStatus.textContent="Roundabout drawing error";
         }
         if (diagnostics) diagnostics.textContent =
           "Roundabout drawing error: " + String(renderError?.message || renderError);
       }
-    } else if (arrow) {
-      arrow.hidden = false;
-      arrow.textContent = "⟳";
+    } else if (roundaboutSlotStatus) {
+      roundaboutSlotStatus.hidden = false;
+      roundaboutSlotStatus.textContent = "Roundabout geometry element missing";
     }
     hud.hidden = false;
     return;
@@ -867,6 +895,12 @@ function updateJourneyGuidanceCore() {
 
   if (arrow) arrow.hidden = false;
   if (roundaboutGraphic) roundaboutGraphic.hidden = true;
+  if (roundaboutSlotStatus) {
+    roundaboutSlotStatus.hidden = false;
+    roundaboutSlotStatus.textContent = nextRoundabout
+      ? "Roundabout follows the next road turn"
+      : "No roundabout ahead";
+  }
   if (!nextJunction) {
     arrow.textContent = "↑";
     instruction.textContent = "No further mapped junctions";
