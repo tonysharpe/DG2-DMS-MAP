@@ -338,27 +338,92 @@ function updateLiveMarkerHeading() {
   element.setAttribute("aria-label", "Live location, facing direction");
 }
 
+function isInsideProjectBoundary(latitude, longitude) {
+  const data = window.siteBoundaryData;
+  if (!data) return Boolean(siteBounds?.contains?.([latitude, longitude]));
+
+  const pointInRing = ring => {
+    let inside = false;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const [xi, yi] = ring[i];
+      const [xj, yj] = ring[j];
+      const crosses = ((yi > latitude) !== (yj > latitude)) &&
+        (longitude < (xj - xi) * (latitude - yi) / (yj - yi) + xi);
+      if (crosses) inside = !inside;
+    }
+    return inside;
+  };
+  const pointInPolygon = polygon => {
+    if (!polygon?.length || !pointInRing(polygon[0])) return false;
+    return !polygon.slice(1).some(hole => pointInRing(hole));
+  };
+  const inspectGeometry = geometry => {
+    if (geometry?.type === "Polygon") return pointInPolygon(geometry.coordinates);
+    if (geometry?.type === "MultiPolygon") return geometry.coordinates.some(pointInPolygon);
+    if (geometry?.type === "GeometryCollection") return geometry.geometries.some(inspectGeometry);
+    return false;
+  };
+
+  if (data.type === "FeatureCollection") {
+    return data.features.some(feature => inspectGeometry(feature.geometry));
+  }
+  if (data.type === "Feature") return inspectGeometry(data.geometry);
+  return inspectGeometry(data);
+}
+
 function updateJourneyGuidance() {
   updateLiveMarkerHeading();
   const hud = $("journeyGuidance");
-  if (!hud || !livePosition || !routeLayer) return;
-  const points = routeLayer.getLatLngs();
-  if (!Array.isArray(points) || points.length < 2) return;
-  let nearestIndex = 0, nearestDistance = Infinity;
-  points.forEach((point, index) => {
-    const d = map.distance([livePosition.latitude, livePosition.longitude], point);
-    if (d < nearestDistance) { nearestDistance = d; nearestIndex = index; }
-  });
-  const next = points[Math.min(nearestIndex + 1, points.length - 1)];
-  if (next) {
-    nextRouteBearing = bearingDegrees(
-      livePosition.latitude, livePosition.longitude, next.lat, next.lng
-    );
+  if (!hud) return;
+
+  const arrow = $("journeyDirectionArrow");
+  const instruction = $("journeyDirectionText");
+  const distanceLabel = $("journeyDirectionDistance");
+  const insideProject = Boolean(
+    livePosition && isInsideProjectBoundary(
+      livePosition.latitude,
+      livePosition.longitude
+    )
+  );
+
+  if (!journeyStartConfirmed || !insideProject || !routeLayer ||
+      !window.routeGuidancePlan?.points?.length ||
+      !window.routeGuidancePlan?.junctions?.length) {
+    hud.hidden = true;
+    return;
   }
-  // The marker represents direction of travel from GPS heading or
-  // recent movement, not the next route segment. Route bearing is guidance only.
-  updateLiveMarkerHeading();
-  hud.hidden = !journeyStartConfirmed;
+
+  const progress = nearest(livePosition.point, window.routeGuidancePlan.points);
+  if (!Number.isFinite(progress.m)) {
+    hud.hidden = true;
+    return;
+  }
+
+  const nextJunction = window.routeGuidancePlan.junctions.find(item =>
+    item.metres >= progress.m - 2
+  );
+  if (!nextJunction) {
+    hud.hidden = true;
+    return;
+  }
+
+  const remaining = Math.max(0, nextJunction.metres - progress.m);
+  const manoeuvres = {
+    straight: {symbol: "↑", label: "Continue straight"},
+    left: {symbol: "↰", label: "Turn left"},
+    right: {symbol: "↱", label: "Turn right"},
+    uturn: {symbol: "↶", label: "Make a U-turn"}
+  };
+  const display = manoeuvres[nextJunction.instruction];
+  if (!display) {
+    hud.hidden = true;
+    return;
+  }
+
+  arrow.textContent = display.symbol;
+  instruction.textContent = display.label;
+  distanceLabel.textContent = Math.round(remaining) + " m";
+  hud.hidden = false;
 }
 
 async function requestScreenWakeLock() {
