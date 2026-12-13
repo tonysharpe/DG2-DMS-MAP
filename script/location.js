@@ -614,11 +614,13 @@ function updateJourneyGuidance() {
   // until the vehicle has passed the final roundabout link.
   if (nextRoundabout) {
     const approachDistance = Math.max(0, nextRoundabout.metres - progress.m);
-    arrow.hidden = true;
+    arrow.hidden = false;
+    arrow.textContent = "⟳";
     instruction.textContent = approachDistance > 8
       ? "Roundabout ahead" : "Enter roundabout";
     distanceLabel.textContent = Math.round(approachDistance) + " m";
 
+    let geometryDrawn = false;
     if (roundaboutGraphic && roundaboutPath) {
       const valid = point => Array.isArray(point) &&
         Number.isFinite(point[0]) && Number.isFinite(point[1]);
@@ -660,6 +662,7 @@ function updateJourneyGuidance() {
           roundaboutExit.setAttribute("cy", p[1]);
         }
         roundaboutGraphic.hidden = false;
+        geometryDrawn = true;
       } else {
         roundaboutGraphic.hidden = true;
         if (diagnostics) {
@@ -667,6 +670,7 @@ function updateJourneyGuidance() {
         }
       }
     }
+    if (geometryDrawn) arrow.hidden = true;
     hud.hidden = false;
     return;
   }
