@@ -1759,6 +1759,33 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
           const entryEdge = [...edges.slice(0, i)].reverse().find(candidate =>
             !isRoundaboutRouteEdge(candidate) && !candidate.topologyConnection && candidate.pts?.length >= 2
           );
+          const roundaboutNetworkRoads = roads.filter(candidate => candidate.roundabout);
+          const roundaboutNodeIds = new Set(roundaboutNetworkRoads.flatMap(candidate =>
+            (candidate.cuts || []).map(cut => cut.node)
+          ));
+          const networkRingLinks = roundaboutNetworkRoads.map(candidate => ({
+            roadId: candidate.id,
+            name: candidate.name,
+            length: candidate.length,
+            pts: candidate.pts
+          }));
+          const networkArms = [];
+          for (const candidate of roads) {
+            if (candidate.roundabout) continue;
+            for (const cut of candidate.cuts || []) {
+              if (!roundaboutNodeIds.has(cut.node)) continue;
+              const total = candidate.ms[candidate.ms.length - 1];
+              const fromM = Math.max(0, cut.m - 25);
+              const toM = Math.min(total, cut.m + 25);
+              const armPoints = section(candidate, fromM, toM);
+              if (armPoints.length >= 2) networkArms.push({
+                roadId: candidate.id,
+                name: candidate.name,
+                length: Math.max(0, toM - fromM) * candidate.length / total,
+                pts: armPoints
+              });
+            }
+          }
           activeRoundabout = {
             name: edge.name || road?.name || "Roundabout",
             metres: prefixMetres,
@@ -1767,6 +1794,8 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
             entryName: entryEdge?.name || road?.name || "Unknown approach link",
             entryLength: entryEdge?.length || 0,
             ringLinks: [],
+            networkRingLinks,
+            networkArms,
             exitPoints: [],
             exitName: "",
             exitLength: 0,
