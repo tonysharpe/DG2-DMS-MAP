@@ -783,50 +783,36 @@ function updateJourneyGuidanceCore() {
           "Main HUD geometry: ring "+ringLinks.length+" links; arms "+armLinks.length+
           "; selected approach/ring/exit "+routeEntry.length+"/"+routeRing.length+"/"+routeExit.length+" points.";
       } else {
-        // Always draw a visible roundabout in the dedicated slot. If the
-        // Roads layer did not supply a complete ring, use a stable schematic
-        // ring and four arm stubs rather than hiding the SVG.
-        const base = $("journeyRoundaboutBaseRing");
-        const arms = $("journeyRoundaboutArms");
-        const schematicRing = "M 90 20 C 112 20 130 38 130 60 C 130 82 112 100 90 100 C 68 100 50 82 50 60 C 50 38 68 20 90 20 Z";
-        const schematicArms = "M 90 20 L 90 5 M 130 60 L 148 60 M 90 100 L 90 115 M 50 60 L 32 60";
-        if (base) base.setAttribute("d", schematicRing);
-        if (arms) arms.setAttribute("d", schematicArms);
-        const setFallbackPath = (id, points) => {
-          const node = $(id);
-          if (node && points.length >= 2) {
-            const d = points.map((p,i) => (i ? "L" : "M") + (90 + (p[0] - (ringPoints[0]?.[0] || 0)) * 1000).toFixed(1) + " " + (60 - (p[1] - (ringPoints[0]?.[1] || 0)) * 1000).toFixed(1)).join(" ");
-            node.setAttribute("d", d);
-          } else if (node) node.setAttribute("d", "");
-        };
-        // Keep selected sections highlighted where their network geometry exists.
-        setFallbackPath("journeyRoundaboutEntryPath", routeEntry);
-        setFallbackPath("journeyRoundaboutPath", routeRing);
-        setFallbackPath("journeyRoundaboutExitPath", routeExit);
-        roundaboutGraphic.setAttribute("viewBox", "0 0 180 120");
+        // Never invent roundabout geometry. Clear the drawing and report that
+        // Roads-layer geometry could not be assembled.
+        setPath("journeyRoundaboutBaseRing", "");
+        setPath("journeyRoundaboutArms", "");
+        setPath("journeyRoundaboutEntryPath", "");
+        setPath("journeyRoundaboutPath", "");
+        setPath("journeyRoundaboutExitPath", "");
         roundaboutGraphic.hidden = false;
         if (roundaboutSlotStatus) {
           roundaboutSlotStatus.hidden = false;
-          roundaboutSlotStatus.textContent = "Schematic roundabout; network ring unavailable";
-        }
-        if (diagnostics) diagnostics.textContent = "Roundabout detected; showing schematic fallback.";
-      }
-      } catch (renderError) {
-        roundaboutGraphic.hidden = false;
-        roundaboutGraphic.setAttribute("viewBox","0 0 180 120");
-        $("journeyRoundaboutBaseRing")?.setAttribute("d","M 90 20 C 112 20 130 38 130 60 C 130 82 112 100 90 100 C 68 100 50 82 50 60 C 50 38 68 20 90 20 Z");
-        $("journeyRoundaboutArms")?.setAttribute("d","M 90 20 L 90 5 M 130 60 L 148 60 M 90 100 L 90 115 M 50 60 L 32 60");
-        $("journeyRoundaboutArms")?.setAttribute("d","M 90 20 L 90 5 M 130 60 L 148 60 M 90 100 L 90 115 M 50 60 L 32 60");
-        if (arrow) {
-          arrow.hidden = false;
-          arrow.textContent = "—";
-        }
-        if(roundaboutSlotStatus) {
-          roundaboutSlotStatus.hidden=false;
-          roundaboutSlotStatus.textContent="Roundabout drawing error";
+          roundaboutSlotStatus.textContent = "Roads-layer roundabout geometry unavailable";
         }
         if (diagnostics) diagnostics.textContent =
-          "Roundabout drawing error: " + String(renderError?.message || renderError);
+          "No complete Roads-layer ring and connected-arm geometry was available; no schematic has been substituted.";
+      }
+      } catch (renderError) {
+        // On rendering errors, clear all paths rather than drawing a fabricated
+        // circle or a fixed number of arms.
+        roundaboutGraphic.hidden = false;
+        setPath("journeyRoundaboutBaseRing", "");
+        setPath("journeyRoundaboutArms", "");
+        setPath("journeyRoundaboutEntryPath", "");
+        setPath("journeyRoundaboutPath", "");
+        setPath("journeyRoundaboutExitPath", "");
+        if (roundaboutSlotStatus) {
+          roundaboutSlotStatus.hidden = false;
+          roundaboutSlotStatus.textContent = "Roads-layer geometry rendering error";
+        }
+        if (diagnostics) diagnostics.textContent =
+          "Roundabout geometry rendering error: " + String(renderError?.message || renderError);
       }
     } else if (roundaboutSlotStatus) {
       roundaboutSlotStatus.hidden = false;
