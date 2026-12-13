@@ -30,7 +30,7 @@
 
   <link
     rel="stylesheet"
-    href="style.css?v=roundabout-svg-visible-4"
+    href="style.css?v=separate-navigation-displays-1"
   >
 <!-- LIBRARIES -->
 
@@ -209,10 +209,10 @@
   </aside>
 
 
-  <!-- Independent top-centred navigation guidance display. -->
-  <div id="journeyGuidance" class="journey-guidance navigation-guidance-display" hidden aria-live="polite">
-    <section id="journeyArrowSlot" class="journey-turn-slot journey-turn-slot--arrow" aria-label="Next ordinary junction turn">
-      <span class="journey-turn-slot__heading">Road turn</span>
+  <!-- Independent road-turn display. -->
+  <div id="journeyGuidance" class="journey-guidance navigation-guidance-display navigation-turn-display" hidden aria-live="polite">
+    <section id="journeyArrowSlot" class="journey-turn-slot journey-turn-slot--arrow" aria-label="Next road turn">
+      <span class="journey-turn-slot__heading">Next turn</span>
       <span class="journey-turn-slot__content">
         <span id="journeyDirectionArrow" class="journey-direction-arrow" aria-hidden="true">↑</span>
         <span class="journey-guidance__details">
@@ -221,10 +221,13 @@
         </span>
       </span>
     </section>
+  </div>
+  <!-- Independent roundabout display, shown only when the next manoeuvre is a roundabout. -->
+  <div id="journeyRoundaboutGuidance" class="journey-guidance navigation-guidance-display navigation-roundabout-display" hidden aria-live="polite">
     <section id="journeyRoundaboutSlot" class="journey-turn-slot journey-turn-slot--roundabout" aria-label="Next roundabout route">
-      <span class="journey-turn-slot__heading">Roundabout</span>
-      <span id="journeyRoundaboutSlotStatus" class="journey-turn-slot__status">No roundabout next</span>
-      <svg id="journeyRoundaboutGraphic" class="journey-roundabout-graphic" viewBox="0 0 180 120" role="img" aria-label="Full roundabout network with selected route highlighted" hidden>
+      <span class="journey-turn-slot__heading">Next roundabout</span>
+      <span id="journeyRoundaboutSlotStatus" class="journey-turn-slot__status">Waiting for roundabout</span>
+      <svg id="journeyRoundaboutGraphic" class="journey-roundabout-graphic" viewBox="0 0 180 120" role="img" aria-label="Roundabout Roads-layer geometry with selected route highlighted" hidden>
         <path id="journeyRoundaboutBaseRing" class="journey-roundabout-base-ring" d=""/>
         <path id="journeyRoundaboutArms" class="journey-roundabout-arms" d=""/>
         <path id="journeyRoundaboutEntryPath" class="journey-roundabout-selected" d=""/>
@@ -254,7 +257,7 @@
   </div>
 
   <script defer src="script/ui.js?v=bottom-sheet-swipe-direction-1"></script>
-  <script defer src="script/main.js?v=full-roundabout-hud-1"></script>
+  <script defer src="script/main.js?v=separate-navigation-displays-1"></script>
 
 </body>
 </html>
