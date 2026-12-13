@@ -614,7 +614,7 @@ function updateJourneyGuidance() {
   // until the vehicle has passed the final roundabout link.
   if (nextRoundabout) {
     const approachDistance = Math.max(0, nextRoundabout.metres - progress.m);
-    arrow.textContent = "⟳";
+    arrow.hidden = true;
     instruction.textContent = approachDistance > 8
       ? "Roundabout ahead" : "Enter roundabout";
     distanceLabel.textContent = Math.round(approachDistance) + " m";
@@ -662,12 +662,16 @@ function updateJourneyGuidance() {
         roundaboutGraphic.hidden = false;
       } else {
         roundaboutGraphic.hidden = true;
+        if (diagnostics) {
+          diagnostics.textContent = "Roundabout detected, but route geometry has fewer than two usable points.";
+        }
       }
     }
     hud.hidden = false;
     return;
   }
 
+  if (arrow) arrow.hidden = false;
   if (roundaboutGraphic) roundaboutGraphic.hidden = true;
   if (!nextJunction) {
     arrow.textContent = "↑";
