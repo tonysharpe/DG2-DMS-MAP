@@ -581,6 +581,31 @@ function isInsideProjectBoundary(latitude, longitude) {
 }
 
 function updateJourneyGuidance() {
+  try {
+    updateJourneyGuidanceCore();
+  } catch (error) {
+    const hud = $("journeyGuidance");
+    const arrow = $("journeyDirectionArrow");
+    const graphic = $("journeyRoundaboutGraphic");
+    const instruction = $("journeyDirectionText");
+    const distance = $("journeyDirectionDistance");
+    const diagnostics = $("journeyGuidanceDiagnostics");
+    if (!journeyStartConfirmed || !hud) return;
+    hud.hidden = false;
+    if (graphic) graphic.hidden = true;
+    if (arrow) {
+      arrow.hidden = false;
+      arrow.textContent = "↑";
+    }
+    if (instruction) instruction.textContent = "Navigation guidance unavailable";
+    if (distance) distance.textContent = "";
+    if (diagnostics) diagnostics.textContent =
+      "Guidance rendering error: " + String(error?.message || error);
+    console.error("Navigation guidance rendering failed:", error);
+  }
+}
+
+function updateJourneyGuidanceCore() {
   updateLiveMarkerHeading();
   const hud = $("journeyGuidance");
   if (!hud) return;
@@ -602,9 +627,31 @@ function updateJourneyGuidance() {
     )
   );
 
-  if (!journeyStartConfirmed || !insideProject || !routeLayer ||
-      !window.routeGuidancePlan?.points?.length) {
+  if (!journeyStartConfirmed) {
     hud.hidden = true;
+    return;
+  }
+  const showWaitingState = (label, detail) => {
+    hud.hidden = false;
+    if (arrow) {
+      arrow.hidden = false;
+      arrow.textContent = "↑";
+    }
+    if (roundaboutGraphic) roundaboutGraphic.hidden = true;
+    if (instruction) instruction.textContent = label;
+    if (distanceLabel) distanceLabel.textContent = "";
+    if (diagnostics) diagnostics.textContent = detail;
+  };
+  if (!livePosition) {
+    showWaitingState("Waiting for position", "Navigation is active; waiting for a location fix.");
+    return;
+  }
+  if (!routeLayer || !window.routeGuidancePlan?.points?.length) {
+    showWaitingState("Waiting for route", "Navigation is active; route guidance points are not available.");
+    return;
+  }
+  if (!insideProject) {
+    showWaitingState("Outside mapped area", "Position is outside the project boundary; turn guidance is paused.");
     return;
   }
 
@@ -638,7 +685,7 @@ function updateJourneyGuidance() {
     ].join("\\n");
   }
   if (!Number.isFinite(progress.m)) {
-    hud.hidden = true;
+    showWaitingState("Position not matched to route", "The current position could not be matched to the calculated route.");
     return;
   }
 
@@ -677,7 +724,10 @@ function updateJourneyGuidance() {
   // until the vehicle has passed the final roundabout link.
   if (nextRoundabout) {
     const approachDistance = Math.max(0, nextRoundabout.metres - progress.m);
-    arrow.hidden = true;
+    if (arrow) {
+      arrow.hidden = false;
+      arrow.textContent = "⟳";
+    }
     instruction.textContent = approachDistance > 8
       ? "Roundabout ahead" : "Enter roundabout";
     distanceLabel.textContent = Math.round(approachDistance) + " m";
@@ -731,7 +781,10 @@ function updateJourneyGuidance() {
           "; selected approach/ring/exit "+routeEntry.length+"/"+routeRing.length+"/"+routeExit.length+" points.";
       } else {
         roundaboutGraphic.hidden=true;
-        if(arrow)arrow.hidden=false;
+        if(arrow) {
+          arrow.hidden=false;
+          arrow.textContent="⟳";
+        }
         if(diagnostics)diagnostics.textContent="Roundabout detected, but complete network ring geometry is unavailable.";
       }
       } catch (renderError) {
@@ -753,16 +806,6 @@ function updateJourneyGuidance() {
 
   if (arrow) arrow.hidden = false;
   if (roundaboutGraphic) roundaboutGraphic.hidden = true;
-  if (!nextRoundabout && (window.routeGuidancePlan.roundaboutLinkCount || 0) > 0) {
-    arrow.hidden = true;
-    instruction.textContent = "Roundabout route geometry unavailable";
-    distanceLabel.textContent = "";
-    if (diagnostics) diagnostics.textContent =
-      "Roundabout links detected (" + window.routeGuidancePlan.roundaboutLinkCount +
-      "), but no traversal was built. Check route edge Name and geometry.";
-    hud.hidden = false;
-    return;
-  }
   if (!nextJunction) {
     arrow.textContent = "↑";
     instruction.textContent = "No further mapped junctions";
@@ -779,7 +822,7 @@ function updateJourneyGuidance() {
     uturn: {symbol: "↶", label: "Make a U-turn"}
   };
   const display = manoeuvres[nextJunction.instruction];
-  if (!display) {
+  if (!display || !arrow || !instruction) {
     hud.hidden = true;
     return;
   }
