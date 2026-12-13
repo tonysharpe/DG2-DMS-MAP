@@ -50,7 +50,7 @@
   <!-- Shared classic-script namespace: preserve this dependency order.
        main.js checks required globals before starting the application. -->
   <script defer src="script/app.js?v=road-transition-guidance-1"></script>
-  <script defer src="script/location.js?v=remove-roundabout-inspector-select-diagnostics-1"></script>
+  <script defer src="script/location.js?v=two-turn-slots-1"></script>
   <script defer src="script/routeDisplay.js?v=cleanup-20261116-1"></script>
   <script defer src="script/map.js?v=main-refactor-20261115"></script>
   <script defer src="script/routing.js?v=main-refactor-20261115"></script>
@@ -211,8 +211,19 @@
 
   <!-- Independent top-centred navigation guidance display. -->
   <div id="journeyGuidance" class="journey-guidance navigation-guidance-display" hidden aria-live="polite">
-    <span class="journey-maneuver-visual">
-      <span id="journeyDirectionArrow" class="journey-direction-arrow" aria-hidden="true">↑</span>
+    <section id="journeyArrowSlot" class="journey-turn-slot journey-turn-slot--arrow" aria-label="Next ordinary junction turn">
+      <span class="journey-turn-slot__heading">Road turn</span>
+      <span class="journey-turn-slot__content">
+        <span id="journeyDirectionArrow" class="journey-direction-arrow" aria-hidden="true">↑</span>
+        <span class="journey-guidance__details">
+          <span id="journeyDirectionText">Continue straight</span>
+          <span id="journeyDirectionDistance" class="journey-guidance__distance"></span>
+        </span>
+      </span>
+    </section>
+    <section id="journeyRoundaboutSlot" class="journey-turn-slot journey-turn-slot--roundabout" aria-label="Next roundabout route">
+      <span class="journey-turn-slot__heading">Roundabout</span>
+      <span id="journeyRoundaboutSlotStatus" class="journey-turn-slot__status">No roundabout next</span>
       <svg id="journeyRoundaboutGraphic" class="journey-roundabout-graphic" viewBox="0 0 180 120" role="img" aria-label="Full roundabout network with selected route highlighted" hidden>
         <path id="journeyRoundaboutBaseRing" class="journey-roundabout-base-ring" d=""/>
         <path id="journeyRoundaboutArms" class="journey-roundabout-arms" d=""/>
@@ -221,11 +232,7 @@
         <path id="journeyRoundaboutExitPath" class="journey-roundabout-selected" d=""/>
         <circle id="journeyRoundaboutCenter" class="journey-roundabout-center" cx="90" cy="60" r="18"/>
       </svg>
-    </span>
-    <span class="journey-guidance__details">
-      <span id="journeyDirectionText">Continue straight</span>
-      <span id="journeyDirectionDistance" class="journey-guidance__distance"></span>
-    </span>
+    </section>
     <span id="journeyGuidanceDiagnostics" class="journey-guidance__diagnostics">
       Roundabout scan: waiting for route
     </span>
