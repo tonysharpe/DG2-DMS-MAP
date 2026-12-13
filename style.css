@@ -3982,25 +3982,28 @@ body > #journeyGuidance.navigation-guidance-display[hidden] {
 #journeyGuidance.navigation-guidance-display .journey-roundabout-graphic[hidden] {
   display: none !important;
 }
-.journey-roundabout-ring {
+.journey-roundabout-entry-path,
+.journey-roundabout-exit-path {
   fill: none;
-  stroke: rgba(60, 70, 80, 0.35);
-  stroke-width: 5;
+  stroke: #18a058;
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .journey-roundabout-path {
   fill: none;
   stroke: #0878d1;
-  stroke-width: 5;
+  stroke-width: 6;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 .journey-roundabout-entry {
-  fill: #fff;
-  stroke: #0878d1;
+  fill: #18a058;
+  stroke: #fff;
   stroke-width: 2;
 }
 .journey-roundabout-exit {
-  fill: #18a058;
+  fill: #0878d1;
   stroke: #fff;
   stroke-width: 2;
 }
