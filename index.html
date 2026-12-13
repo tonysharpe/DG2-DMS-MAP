@@ -49,8 +49,8 @@
 
   <!-- Shared classic-script namespace: preserve this dependency order.
        main.js checks required globals before starting the application. -->
-  <script defer src="script/app.js?v=roundabout-route-edge-detection-6"></script>
-  <script defer src="script/location.js?v=demo-diagnostics-pause-1"></script>
+  <script defer src="script/app.js?v=roundabout-hud-render-fix-2"></script>
+  <script defer src="script/location.js?v=roundabout-hud-render-fix-2"></script>
   <script defer src="script/routeDisplay.js?v=cleanup-20261116-1"></script>
   <script defer src="script/map.js?v=main-refactor-20261115"></script>
   <script defer src="script/routing.js?v=main-refactor-20261115"></script>
@@ -211,19 +211,21 @@
 
   <!-- Independent top-centred navigation guidance display. -->
   <div id="journeyGuidance" class="journey-guidance navigation-guidance-display" hidden aria-live="polite">
-    <span id="journeyDirectionArrow" class="journey-direction-arrow" aria-hidden="true">↑</span>
+    <span class="journey-maneuver-visual">
+      <span id="journeyDirectionArrow" class="journey-direction-arrow" aria-hidden="true">↑</span>
+      <svg id="journeyRoundaboutGraphic" class="journey-roundabout-graphic" viewBox="0 0 180 120" role="img" aria-label="Full roundabout network with selected route highlighted" hidden>
+        <path id="journeyRoundaboutBaseRing" class="journey-roundabout-base-ring" d=""/>
+        <path id="journeyRoundaboutArms" class="journey-roundabout-arms" d=""/>
+        <path id="journeyRoundaboutEntryPath" class="journey-roundabout-selected" d=""/>
+        <path id="journeyRoundaboutPath" class="journey-roundabout-selected" d=""/>
+        <path id="journeyRoundaboutExitPath" class="journey-roundabout-selected" d=""/>
+        <circle id="journeyRoundaboutCenter" class="journey-roundabout-center" cx="90" cy="60" r="18"/>
+      </svg>
+    </span>
     <span class="journey-guidance__details">
       <span id="journeyDirectionText">Continue straight</span>
       <span id="journeyDirectionDistance" class="journey-guidance__distance"></span>
     </span>
-    <svg id="journeyRoundaboutGraphic" class="journey-roundabout-graphic" viewBox="0 0 180 120" role="img" aria-label="Full roundabout network with selected route highlighted" hidden>
-      <path id="journeyRoundaboutBaseRing" class="journey-roundabout-base-ring" d=""/>
-      <path id="journeyRoundaboutArms" class="journey-roundabout-arms" d=""/>
-      <path id="journeyRoundaboutEntryPath" class="journey-roundabout-selected" d=""/>
-      <path id="journeyRoundaboutPath" class="journey-roundabout-selected" d=""/>
-      <path id="journeyRoundaboutExitPath" class="journey-roundabout-selected" d=""/>
-      <circle id="journeyRoundaboutCenter" class="journey-roundabout-center" cx="90" cy="60" r="18"/>
-    </svg>
     <span id="journeyGuidanceDiagnostics" class="journey-guidance__diagnostics">
       Roundabout scan: waiting for route
     </span>
