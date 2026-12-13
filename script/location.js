@@ -596,7 +596,8 @@ function updateJourneyGuidance() {
     const nextText = nextRoundabout
       ? "Next: " + nextRoundabout.name + " (" +
         Math.max(0, Math.round(nextRoundabout.metres - progress.m)) + " m)"
-      : "Next: none on route";
+      : "Next: none on route · " + (window.routeGuidancePlan.roundabouts || []).length +
+        " traversal(s) built from " + detected + " detected link(s)";
     diagnostics.textContent =
       "Roundabout scan: " + detected + " link(s) detected across " +
       routeEdges + " route link(s) · " + nextText;
@@ -680,6 +681,16 @@ function updateJourneyGuidance() {
 
   if (arrow) arrow.hidden = false;
   if (roundaboutGraphic) roundaboutGraphic.hidden = true;
+  if (!nextRoundabout && (window.routeGuidancePlan.roundaboutLinkCount || 0) > 0) {
+    arrow.hidden = true;
+    instruction.textContent = "Roundabout route geometry unavailable";
+    distanceLabel.textContent = "";
+    if (diagnostics) diagnostics.textContent =
+      "Roundabout links detected (" + window.routeGuidancePlan.roundaboutLinkCount +
+      "), but no traversal was built. Check route edge Name and geometry.";
+    hud.hidden = false;
+    return;
+  }
   if (!nextJunction) {
     arrow.textContent = "↑";
     instruction.textContent = "No further mapped junctions";
