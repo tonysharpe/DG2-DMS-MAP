@@ -50,7 +50,7 @@
   <!-- Shared classic-script namespace: preserve this dependency order.
        main.js checks required globals before starting the application. -->
   <script defer src="script/app.js?v=road-transition-guidance-1"></script>
-  <script defer src="script/location.js?v=guidance-fallback-3"></script>
+  <script defer src="script/location.js?v=remove-roundabout-inspector-select-diagnostics-1"></script>
   <script defer src="script/routeDisplay.js?v=cleanup-20261116-1"></script>
   <script defer src="script/map.js?v=main-refactor-20261115"></script>
   <script defer src="script/routing.js?v=main-refactor-20261115"></script>
@@ -234,17 +234,6 @@
   <section id="navigationDiagnosticsReport" aria-live="polite" hidden>
     <header>Navigation diagnostics report</header>
     <pre id="navigationDiagnosticsText">Waiting for navigation.</pre>
-  </section>
-
-  <!-- Temporary independent roundabout geometry inspection window. -->
-  <section id="roundaboutDebugWindow" aria-live="polite" hidden>
-    <strong>Roundabout geometry inspection</strong>
-    <div id="roundaboutDebugSummary">Waiting for roundabout traversal.</div>
-    <svg id="roundaboutDebugSvg" viewBox="0 0 420 250" role="img" aria-label="Approach, roundabout route and exit geometry">
-      <path id="roundaboutDebugApproach" d=""/>
-      <path id="roundaboutDebugRing" d=""/>
-      <path id="roundaboutDebugExit" d=""/>
-    </svg>
   </section>
 
   <!-- MAP -->
