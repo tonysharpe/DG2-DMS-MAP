@@ -821,22 +821,6 @@ function updateJourneyGuidanceCore() {
         if (diagnostics) diagnostics.textContent =
           "Roundabout detected, but Roads-layer link coordinates are empty or invalid.";
       }
-      } else {
-        // Never invent roundabout geometry. Clear the drawing and report that
-        // Roads-layer geometry could not be assembled.
-        setPath("journeyRoundaboutBaseRing", "");
-        setPath("journeyRoundaboutArms", "");
-        setPath("journeyRoundaboutEntryPath", "");
-        setPath("journeyRoundaboutPath", "");
-        setPath("journeyRoundaboutExitPath", "");
-        roundaboutGraphic.hidden = false;
-        if (roundaboutSlotStatus) {
-          roundaboutSlotStatus.hidden = false;
-          roundaboutSlotStatus.textContent = "Roads-layer roundabout geometry unavailable";
-        }
-        if (diagnostics) diagnostics.textContent =
-          "No complete Roads-layer ring and connected-arm geometry was available; no schematic has been substituted.";
-      }
       } catch (renderError) {
         // On rendering errors, clear all paths rather than drawing a fabricated
         // circle or a fixed number of arms.
