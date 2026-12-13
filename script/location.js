@@ -745,7 +745,10 @@ function updateJourneyGuidanceCore() {
     if (roundaboutGraphic) {
       try {
       const valid = p => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]);
-      const ringLinks = (nextRoundabout.networkRingLinks || []).filter(link => Array.isArray(link.pts) && link.pts.length >= 2);
+      const ringLinks = (nextRoundabout.networkRingLinks?.length
+        ? nextRoundabout.networkRingLinks
+        : nextRoundabout.ringLinks || []
+      ).filter(link => Array.isArray(link.pts) && link.pts.length >= 2);
       const armLinks = (nextRoundabout.networkArms || []).filter(link => Array.isArray(link.pts) && link.pts.length >= 2);
       const routeEntry = (nextRoundabout.entryPoints || []).filter(valid);
       const routeRing = (nextRoundabout.points || []).filter(valid);
@@ -761,7 +764,7 @@ function updateJourneyGuidanceCore() {
         const cx=(minX+maxX)/2, cy=(minY+maxY)/2;
         const project=p=>[90+(p[0]-cx)*scale,60-(p[1]-cy)*scale];
         const pathData=points=>points.filter(valid).map((p,i)=>{const q=project(p);return (i?"L":"M")+q[0].toFixed(1)+" "+q[1].toFixed(1);}).join(" ");
-        const setPath=(id,d)=>$(id)?.setAttribute("d",d);
+        const setPath=(id,d)=>document.getElementById(id)?.setAttribute("d",d);
         const clipStub=(points,fromEnd,maxMetres)=>{
           if(points.length<2)return points;
           const ordered=fromEnd?[...points].reverse():[...points];
@@ -787,6 +790,11 @@ function updateJourneyGuidanceCore() {
         roundaboutGraphic.hidden=false;
         roundaboutGraphic.setAttribute("viewBox","0 0 180 120");
         if(arrow) { arrow.hidden=false; arrow.textContent="—"; }
+        if (roundaboutSlotStatus) {
+          roundaboutSlotStatus.hidden = false;
+          roundaboutSlotStatus.textContent = "Road geometry loaded: " + ringLinks.length +
+            " ring links, " + armLinks.length + " connecting arms";
+        }
         if(diagnostics)diagnostics.textContent=
           "Main HUD geometry: ring "+ringLinks.length+" links; arms "+armLinks.length+
           "; selected approach/ring/exit "+routeEntry.length+"/"+routeRing.length+"/"+routeExit.length+" points.";
@@ -821,6 +829,7 @@ function updateJourneyGuidanceCore() {
         }
         if (diagnostics) diagnostics.textContent =
           "Roundabout geometry rendering error: " + String(renderError?.message || renderError);
+        console.error("Roundabout HUD geometry rendering failed", renderError);
       }
     } else if (roundaboutSlotStatus) {
       roundaboutSlotStatus.hidden = false;
