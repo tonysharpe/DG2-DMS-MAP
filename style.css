@@ -4217,3 +4217,134 @@ body > #journeyGuidance.navigation-guidance-display[hidden] {
   -webkit-touch-callout: default;
   touch-action: pan-y;
 }
+
+/* Navigation HUD: permanently separate road-turn and roundabout display slots. */
+#journeyGuidance.navigation-guidance-display {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: stretch !important;
+  justify-content: center !important;
+  gap: 14px !important;
+  width: min(760px, calc(100vw - 32px)) !important;
+  padding: 12px 16px !important;
+}
+#journeyGuidance .journey-turn-slot {
+  display: flex !important;
+  flex: 1 1 0 !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 0 !important;
+  min-height: 112px !important;
+  box-sizing: border-box !important;
+  padding: 8px 10px !important;
+  border: 2px solid rgba(55,65,75,.58) !important;
+  border-radius: 12px !important;
+  background: rgba(255,255,255,.48) !important;
+  gap: 5px !important;
+}
+#journeyGuidance .journey-turn-slot__heading {
+  display: block !important;
+  align-self: stretch !important;
+  text-align: center !important;
+  color: #4b5560 !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  letter-spacing: .06em !important;
+  text-transform: uppercase !important;
+}
+#journeyGuidance .journey-turn-slot__content {
+  display: flex !important;
+  flex: 1 1 auto !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 12px !important;
+  min-width: 0 !important;
+}
+#journeyGuidance #journeyArrowSlot .journey-direction-arrow {
+  display: inline-flex !important;
+  flex: 0 0 66px !important;
+  width: 66px !important;
+  height: 66px !important;
+}
+#journeyGuidance #journeyArrowSlot .journey-guidance__details {
+  display: flex !important;
+  align-items: flex-start !important;
+  min-width: 0 !important;
+  text-align: left !important;
+}
+#journeyGuidance #journeyArrowSlot #journeyDirectionText {
+  font-size: clamp(15px, 1.8vw, 22px) !important;
+  text-align: left !important;
+}
+#journeyGuidance #journeyRoundaboutSlot {
+  position: relative !important;
+}
+#journeyGuidance #journeyRoundaboutSlot .journey-roundabout-graphic {
+  display: block !important;
+  flex: 0 1 190px !important;
+  width: min(190px, 100%) !important;
+  height: 112px !important;
+}
+#journeyGuidance #journeyRoundaboutSlot .journey-roundabout-graphic[hidden] {
+  display: none !important;
+}
+#journeyGuidance .journey-turn-slot__status {
+  display: block !important;
+  max-width: 100%;
+  color: #59616a;
+  font-size: 13px;
+  font-weight: 650;
+  text-align: center;
+}
+#journeyGuidance .journey-turn-slot__status[hidden] {
+  display: none !important;
+}
+@media(max-width:760px) {
+  #journeyGuidance.navigation-guidance-display {
+    width: calc(100vw - 16px) !important;
+    height: 20vh !important;
+    min-height: 130px !important;
+    max-height: 20vh !important;
+    gap: 7px !important;
+    padding: 7px !important;
+  }
+  #journeyGuidance .journey-turn-slot {
+    min-height: 0 !important;
+    padding: 5px !important;
+    border-width: 1.5px !important;
+    border-radius: 9px !important;
+  }
+  #journeyGuidance .journey-turn-slot__heading {
+    font-size: 9px !important;
+  }
+  #journeyGuidance #journeyArrowSlot .journey-turn-slot__content {
+    flex-direction: column !important;
+    gap: 3px !important;
+  }
+  #journeyGuidance #journeyArrowSlot .journey-direction-arrow {
+    flex-basis: min(12vw,50px) !important;
+    width: min(12vw,50px) !important;
+    height: min(12vw,50px) !important;
+    font-size: clamp(30px,8vw,42px) !important;
+  }
+  #journeyGuidance #journeyArrowSlot .journey-guidance__details {
+    align-items: center !important;
+    text-align: center !important;
+  }
+  #journeyGuidance #journeyArrowSlot #journeyDirectionText {
+    font-size: clamp(11px,3vw,15px) !important;
+    text-align: center !important;
+  }
+  #journeyGuidance #journeyArrowSlot .journey-guidance__distance {
+    font-size: 11px !important;
+  }
+  #journeyGuidance #journeyRoundaboutSlot .journey-roundabout-graphic {
+    width: 100% !important;
+    height: 12vh !important;
+    max-height: 94px !important;
+  }
+  #journeyGuidance .journey-turn-slot__status {
+    font-size: 10px !important;
+  }
+}
