@@ -1776,40 +1776,6 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
       prefixMetres += edge.length || 0;
     }
 
-    for (let i = 0; i < edges.length; i++) {
-      const edge = edges[i];
-      const road = roadById.get(edge.roadId);
-      if (road?.roundabout) {
-        const name = road.name || "Roundabout";
-        let traversal = routeRoundabouts[routeRoundabouts.length - 1];
-        if (!traversal || traversal.endIndex !== i - 1) {
-          const previousPoints = i > 0 ? (edges[i - 1].pts || []) : [];
-          traversal = {
-            name,
-            metres: prefixMetres,
-            length: 0,
-            startIndex: i,
-            endIndex: i,
-            entryPoint: previousPoints.length
-              ? previousPoints[previousPoints.length - 1] : null,
-            exitPoint: null,
-            points: []
-          };
-          routeRoundabouts.push(traversal);
-        }
-        traversal.endIndex = i;
-        traversal.length += edge.length || 0;
-        for (const point of edge.pts || []) {
-          const last = traversal.points[traversal.points.length - 1];
-          if (!last || dist(last, point) > 0.000001) {
-            traversal.points.push(point);
-          }
-        }
-        const followingPoints = i + 1 < edges.length ? (edges[i + 1].pts || []) : [];
-        traversal.exitPoint = followingPoints.length ? followingPoints[0] : null;
-      }
-      prefixMetres += edge.length || 0;
-    }
 
     for (let i = 0; i < edges.length; i++) {
       const edge = edges[i];
