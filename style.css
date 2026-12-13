@@ -3924,21 +3924,6 @@ body > #journeyControls.journey-controls #journeyGuidance:not([hidden]) {
 }
 
 
-/* Temporary standalone roundabout geometry inspection window. */
-#roundaboutDebugWindow {
-  position: fixed; z-index: 2200; right: 14px; bottom: 14px;
-  width: min(460px, calc(100vw - 28px)); max-height: 48vh; overflow: auto;
-  box-sizing: border-box; padding: 12px; border: 2px solid #455a64;
-  border-radius: 10px; background: rgba(255,255,255,.96); color: #202124;
-  box-shadow: 0 4px 18px rgba(0,0,0,.3); font: 12px/1.35 system-ui,sans-serif;
-  pointer-events: auto;
-}
-#roundaboutDebugWindow[hidden] { display:none !important; }
-#roundaboutDebugSummary { margin: 6px 0; white-space: pre-line; }
-#roundaboutDebugSvg { display:block; width:100%; height:auto; min-height:150px; background:#f4f6f8; border-radius:6px; }
-#roundaboutDebugApproach, #roundaboutDebugExit { fill:none; stroke:#18a058; stroke-width:7; stroke-linecap:round; stroke-linejoin:round; }
-#roundaboutDebugRing { fill:none; stroke:#0878d1; stroke-width:7; stroke-linecap:round; stroke-linejoin:round; }
-
 /* Independent navigation HUD: separate from journey start/stop controls. */
 body > #journeyGuidance.navigation-guidance-display {
   position: fixed !important;
@@ -4220,4 +4205,15 @@ body > #journeyGuidance.navigation-guidance-display[hidden] {
     max-height: 32vh;
     font-size: 10px;
   }
+}
+/* Allow selecting and copying diagnostic text, including on touch screens. */
+#navigationDiagnosticsReport,
+#navigationDiagnosticsReport * {
+  -webkit-user-select: text !important;
+  user-select: text !important;
+}
+#navigationDiagnosticsText {
+  cursor: text;
+  -webkit-touch-callout: default;
+  touch-action: pan-y;
 }
