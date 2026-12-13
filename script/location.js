@@ -41,13 +41,14 @@ let liveJourneyStartPending = false;
  */
 let demoAnimationFrame = null;
 let demoRunning = false;
+let demoPaused = false;
 let demoPreviousLivePosition = null;
 let demoPreviousNavigationState = null;
 let demoMarker = null;
 let demoRouteSegments = [];
 let demoRouteLength = 0;
 let demoLastFrameTime = 0;
-const DEMO_SPEED_METRES_PER_SECOND = 30;
+const DEMO_SPEED_METRES_PER_SECOND = 10;
 
 function setDemoMarker(point, heading) {
   const latlng = ll(point);
@@ -102,6 +103,7 @@ function demoPointAt(distanceAlongRoute) {
 function stopDemoJourney(completed = false) {
   if (!demoRunning) return;
   demoRunning = false;
+  demoPaused = false;
   if (demoAnimationFrame !== null) cancelAnimationFrame(demoAnimationFrame);
   demoAnimationFrame = null;
   clearDemoMarker();
@@ -115,6 +117,7 @@ function stopDemoJourney(completed = false) {
   demoPreviousNavigationState = null;
   if ($("startDemoJourney")) $("startDemoJourney").hidden = false;
   if ($("stopDemoJourney")) $("stopDemoJourney").hidden = true;
+  if ($("pauseDemoJourney")) { $("pauseDemoJourney").hidden = true; $("pauseDemoJourney").textContent = "Pause"; }
   if ($("startLiveRoute")) $("startLiveRoute").disabled = false;
   if ($("journeyStage")) $("journeyStage").textContent = completed ? "Demo complete" : "Live Routing";
   if (!journeyStartConfirmed && $("journeyGuidance")) $("journeyGuidance").hidden = true;
@@ -125,7 +128,7 @@ function stopDemoJourney(completed = false) {
 }
 
 function animateDemoJourney(timestamp) {
-  if (!demoRunning) return;
+  if (!demoRunning || demoPaused) return;
   if (!demoLastFrameTime) demoLastFrameTime = timestamp;
   const elapsedSeconds = Math.min(0.1, Math.max(0, (timestamp - demoLastFrameTime) / 1000));
   demoLastFrameTime = timestamp;
@@ -190,6 +193,7 @@ function startDemoJourney() {
     liveCameraFollowEnabled
   };
   demoRunning = true;
+  demoPaused = false;
   demoDistanceTravelled = 0;
   demoLastFrameTime = 0;
   journeyStartConfirmed = true;
@@ -197,6 +201,7 @@ function startDemoJourney() {
   liveCameraFollowEnabled = true;
   if ($("startDemoJourney")) $("startDemoJourney").hidden = true;
   if ($("stopDemoJourney")) $("stopDemoJourney").hidden = false;
+  if ($("pauseDemoJourney")) { $("pauseDemoJourney").hidden = false; $("pauseDemoJourney").textContent = "Pause"; }
   if ($("startLiveRoute")) $("startLiveRoute").disabled = true;
   if ($("journeyStage")) {
     $("journeyStage").textContent = "SIMULATION · " + DEMO_SPEED_METRES_PER_SECOND + " m/s";
@@ -217,6 +222,24 @@ function startDemoJourney() {
 }
 
 
+
+function toggleDemoPause() {
+  if (!demoRunning) return;
+  const button = $("pauseDemoJourney");
+  if (!demoPaused) {
+    demoPaused = true;
+    if (demoAnimationFrame !== null) cancelAnimationFrame(demoAnimationFrame);
+    demoAnimationFrame = null;
+    if (button) button.textContent = "Resume";
+    if ($("journeyStage")) $("journeyStage").textContent = "SIMULATION PAUSED · " + DEMO_SPEED_METRES_PER_SECOND + " m/s";
+  } else {
+    demoPaused = false;
+    demoLastFrameTime = 0;
+    if (button) button.textContent = "Pause";
+    if ($("journeyStage")) $("journeyStage").textContent = "SIMULATION · " + DEMO_SPEED_METRES_PER_SECOND + " m/s";
+    demoAnimationFrame = requestAnimationFrame(animateDemoJourney);
+  }
+}
 
 function locationStatus(_text) {
   // Location feedback is intentionally not rendered in the side menu.
@@ -598,9 +621,18 @@ function updateJourneyGuidance() {
         Math.max(0, Math.round(nextRoundabout.metres - progress.m)) + " m)"
       : "Next: none on route · " + (window.routeGuidancePlan.roundabouts || []).length +
         " traversal(s) built from " + detected + " detected link(s)";
+    const plan = window.routeGuidancePlan;
+    const routePointCount = plan.points?.length || 0;
+    const junctionCount = plan.junctions?.length || 0;
+    const traversalCount = plan.roundabouts?.length || 0;
+    const progressText = Number.isFinite(progress.m) ? progress.m.toFixed(1) + " m" : "invalid";
+    const nextGeometry = nextRoundabout
+      ? "geometry E/R/X " + (nextRoundabout.entryPoints?.length || 0) + "/" + (nextRoundabout.points?.length || 0) + "/" + (nextRoundabout.exitPoints?.length || 0) + " pts"
+      : "geometry n/a";
     diagnostics.textContent =
-      "Roundabout scan: " + detected + " link(s) detected across " +
-      routeEdges + " route link(s) · " + nextText;
+      "Progress " + progressText + " · route " + routePointCount + " pts · " + routeEdges + " edges · " + junctionCount + " junctions\n" +
+      "Roundabouts: " + detected + " links / " + traversalCount + " traversals · " + nextText + "\n" +
+      nextGeometry + " · demo " + (demoRunning ? (demoPaused ? "paused" : "running") : "off") + " · " + DEMO_SPEED_METRES_PER_SECOND + " m/s";
   }
   if (!Number.isFinite(progress.m)) {
     hud.hidden = true;
@@ -672,8 +704,7 @@ function updateJourneyGuidance() {
     if (!geometryDrawn) {
       if (roundaboutGraphic) roundaboutGraphic.hidden = true;
       if (diagnostics) diagnostics.textContent =
-        "Roundabout link found, but route geometry is incomplete: " +
-        ((nextRoundabout.points || []).length) + " roundabout points.";
+        "Geometry incomplete · entry " + entryPoints.length + " · ring " + ringPoints.length + " · exit " + exitPoints.length + " · name " + String(nextRoundabout.name || "(unnamed)");
     }
     hud.hidden = false;
     return;
@@ -1298,4 +1329,5 @@ document.addEventListener("laar-route-state-change", () => {
 document.addEventListener("DOMContentLoaded", () => {
   $("startDemoJourney")?.addEventListener("click", startDemoJourney);
   $("stopDemoJourney")?.addEventListener("click", () => stopDemoJourney(false));
+  $("pauseDemoJourney")?.addEventListener("click", toggleDemoPause);
 });
