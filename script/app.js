@@ -1765,16 +1765,24 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
           const entryEdge = [...edges.slice(0, i)].reverse().find(candidate =>
             !isRoundaboutRouteEdge(candidate) && !candidate.topologyConnection && candidate.pts?.length >= 2
           );
-          const roundaboutNetworkRoads = roads.filter(candidate => candidate.roundabout);
-          const roundaboutNodeIds = new Set(roundaboutNetworkRoads.flatMap(candidate =>
-            (candidate.cuts || []).map(cut => cut.node)
-          ));
-          const networkRingLinks = roundaboutNetworkRoads.map(candidate => ({
-            roadId: candidate.id,
-            name: candidate.name,
-            length: candidate.length,
-            pts: candidate.pts
-          }));
+          // Build the complete ring from the original Roads-layer feature
+          // geometry, not only vehicle-accessible routing edges.
+          const roundaboutNetworkRoads = allRoadCandidates.filter(candidate =>
+            isRoundaboutLink(candidate.properties)
+          );
+          const roundaboutNodeIds = new Set(roads
+            .filter(candidate => candidate.roundabout)
+            .flatMap(candidate => (candidate.cuts || []).map(cut => cut.node))
+          );
+          const networkRingLinks = roundaboutNetworkRoads.map(candidate => {
+            const routed = roads.find(road => road.id === candidate.id);
+            return {
+              roadId: candidate.id,
+              name: candidate.properties?.Name || candidate.properties?.name || candidate.id,
+              length: routed?.length || 0,
+              pts: candidate.pts
+            };
+          });
           const networkArms = [];
           for (const candidate of roads) {
             if (candidate.roundabout) continue;
@@ -1815,7 +1823,8 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
             name: edge.name || road?.name || "Unnamed roundabout link",
             roadId: edge.roadId,
             length: edge.length || 0,
-            pointCount: edge.pts.length
+            pointCount: edge.pts.length,
+            pts: edge.pts
           });
           for (const point of edge.pts) {
             const last = activeRoundabout.points[activeRoundabout.points.length - 1];
