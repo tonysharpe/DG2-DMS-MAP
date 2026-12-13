@@ -565,7 +565,9 @@ function updateJourneyGuidance() {
   const arrow = $("journeyDirectionArrow");
   const instruction = $("journeyDirectionText");
   const distanceLabel = $("journeyDirectionDistance");
-  const insideProject = Boolean(
+  // Simulations follow the complete route, which may begin outside the
+  // project polygon. Keep the boundary restriction for real GPS guidance.
+  const insideProject = demoRunning || Boolean(
     livePosition && isInsideProjectBoundary(
       livePosition.latitude,
       livePosition.longitude
@@ -573,9 +575,18 @@ function updateJourneyGuidance() {
   );
 
   if (!journeyStartConfirmed || !insideProject || !routeLayer ||
-      !window.routeGuidancePlan?.points?.length ||
-      !window.routeGuidancePlan?.junctions?.length) {
+      !window.routeGuidancePlan?.points?.length) {
     hud.hidden = true;
+    return;
+  }
+
+  // Report missing junction metadata during a demo rather than silently
+  // hiding the guidance panel.
+  if (!window.routeGuidancePlan.junctions?.length) {
+    arrow.textContent = "↑";
+    instruction.textContent = "No mapped junctions detected on this route";
+    distanceLabel.textContent = "";
+    hud.hidden = false;
     return;
   }
 
