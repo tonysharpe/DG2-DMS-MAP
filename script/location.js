@@ -566,6 +566,10 @@ function updateJourneyGuidance() {
   const instruction = $("journeyDirectionText");
   const distanceLabel = $("journeyDirectionDistance");
   const diagnostics = $("journeyGuidanceDiagnostics");
+  const roundaboutGraphic = $("journeyRoundaboutGraphic");
+  const roundaboutPath = $("journeyRoundaboutPath");
+  const roundaboutEntry = $("journeyRoundaboutEntry");
+  const roundaboutExit = $("journeyRoundaboutExit");
   // Simulations follow the complete route, which may begin outside the
   // project polygon. Keep the boundary restriction for real GPS guidance.
   const insideProject = demoRunning || Boolean(
@@ -578,16 +582,6 @@ function updateJourneyGuidance() {
   if (!journeyStartConfirmed || !insideProject || !routeLayer ||
       !window.routeGuidancePlan?.points?.length) {
     hud.hidden = true;
-    return;
-  }
-
-  // Report missing junction metadata during a demo rather than silently
-  // hiding the guidance panel.
-  if (!window.routeGuidancePlan.junctions?.length) {
-    arrow.textContent = "↑";
-    instruction.textContent = "No mapped junctions detected on this route";
-    distanceLabel.textContent = "";
-    hud.hidden = false;
     return;
   }
 
@@ -612,11 +606,65 @@ function updateJourneyGuidance() {
     return;
   }
 
-  const nextJunction = window.routeGuidancePlan.junctions.find(item =>
+  const nextRoundabout = roundabouts.find(item =>
+    item.metres + item.length >= progress.m - 2
+  );
+  const nextJunction = (window.routeGuidancePlan.junctions || []).find(item =>
     item.metres >= progress.m - 2
   );
+
+  // Show the roundabout maneuver in preference to a generic junction turn
+  // until the vehicle has passed the final roundabout link.
+  if (nextRoundabout) {
+    const approachDistance = Math.max(0, nextRoundabout.metres - progress.m);
+    arrow.textContent = "⟳";
+    instruction.textContent = approachDistance > 8
+      ? "Roundabout ahead" : "Enter roundabout";
+    distanceLabel.textContent = Math.round(approachDistance) + " m";
+
+    if (roundaboutGraphic && roundaboutPath) {
+      const geometry = [
+        nextRoundabout.entryPoint,
+        ...(nextRoundabout.points || []),
+        nextRoundabout.exitPoint
+      ].filter(point => Array.isArray(point) &&
+        Number.isFinite(point[0]) && Number.isFinite(point[1]));
+      if (geometry.length >= 2) {
+        const xs = geometry.map(point => point[0]);
+        const ys = geometry.map(point => point[1]);
+        const minX = Math.min(...xs), maxX = Math.max(...xs);
+        const minY = Math.min(...ys), maxY = Math.max(...ys);
+        const spanX = Math.max(maxX - minX, 0.000001);
+        const spanY = Math.max(maxY - minY, 0.000001);
+        const scale = Math.min(132 / spanX, 82 / spanY);
+        const offsetX = (160 - spanX * scale) / 2;
+        const offsetY = (100 - spanY * scale) / 2;
+        const svgPoints = geometry.map(point => [
+          offsetX + (point[0] - minX) * scale,
+          9 + offsetY + (maxY - point[1]) * scale
+        ]);
+        roundaboutPath.setAttribute("d", svgPoints.map((point, index) =>
+          (index ? "L" : "M") + point[0].toFixed(1) + " " + point[1].toFixed(1)
+        ).join(" "));
+        roundaboutEntry.setAttribute("cx", svgPoints[0][0]);
+        roundaboutEntry.setAttribute("cy", svgPoints[0][1]);
+        roundaboutExit.setAttribute("cx", svgPoints[svgPoints.length - 1][0]);
+        roundaboutExit.setAttribute("cy", svgPoints[svgPoints.length - 1][1]);
+        roundaboutGraphic.hidden = false;
+      } else {
+        roundaboutGraphic.hidden = true;
+      }
+    }
+    hud.hidden = false;
+    return;
+  }
+
+  if (roundaboutGraphic) roundaboutGraphic.hidden = true;
   if (!nextJunction) {
-    hud.hidden = true;
+    arrow.textContent = "↑";
+    instruction.textContent = "No further mapped junctions";
+    distanceLabel.textContent = "";
+    hud.hidden = false;
     return;
   }
 
