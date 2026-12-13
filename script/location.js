@@ -580,6 +580,92 @@ function isInsideProjectBoundary(latitude, longitude) {
   return inspectGeometry(data);
 }
 
+function updateNavigationDiagnosticsReport(extra = {}) {
+  const panel = $("navigationDiagnosticsReport");
+  const output = $("navigationDiagnosticsText");
+  if (!panel || !output) return;
+  if (!journeyStartConfirmed) {
+    panel.hidden = true;
+    return;
+  }
+  panel.hidden = false;
+  const plan = window.routeGuidancePlan || null;
+  const position = livePosition;
+  const point = position?.point;
+  let progress = null;
+  let offset = null;
+  if (plan?.points?.length >= 2 && Array.isArray(point)) {
+    const match = nearest(point, plan.points);
+    progress = Number.isFinite(match.m) ? match.m : null;
+    offset = Number.isFinite(match.offset) ? match.offset : null;
+  }
+  const junctions = plan?.junctions || [];
+  const upcoming = Number.isFinite(progress)
+    ? junctions.find(item => item.metres >= progress - 2)
+    : null;
+  const roundabouts = plan?.roundabouts || [];
+  const nextRoundabout = Number.isFinite(progress)
+    ? roundabouts.find(item => item.metres + item.length >= progress - 2)
+    : null;
+  const build = plan?.diagnostics || {};
+  const counts = build.turnCounts || {};
+  const lines = [
+    "RUNTIME",
+    "Navigation started: " + journeyStartConfirmed,
+    "Demo: " + (demoRunning ? (demoPaused ? "paused" : "running") : "off") +
+      " | speed: " + DEMO_SPEED_METRES_PER_SECOND + " m/s",
+    "Position object: " + Boolean(position) +
+      " | projected point: " + (Array.isArray(point) ? point.join(", ") : "missing"),
+    "Inside project boundary: " + (demoRunning ? "simulation bypass" : (position ? isInsideProjectBoundary(position.latitude, position.longitude) : "no position")),
+    "Route layer: " + Boolean(routeLayer) +
+      " | route plan: " + Boolean(plan),
+    "Route points: " + (plan?.points?.length || 0) +
+      " | route edges: " + (plan?.routeEdgeCount ?? "n/a"),
+    "Matched progress: " + (progress === null ? "unavailable" : progress.toFixed(1) + " m") +
+      " | lateral offset: " + (offset === null ? "unavailable" : offset.toFixed(1) + " m"),
+    "",
+    "ROUTE-BUILD TURN DIAGNOSTICS",
+    "Built at: " + (build.builtAt || "not recorded"),
+    "Transitions checked: " + (counts.transitionsChecked ?? "n/a"),
+    "Degree junctions: " + (counts.degreeJunctions ?? "n/a") +
+      " | road-link transitions: " + (counts.roadLinkTransitions ?? "n/a"),
+    "Turns added: " + (counts.added ?? junctions.length) +
+      " | insufficient geometry: " + (counts.missingGeometry ?? "n/a"),
+    "Skipped topology: " + (counts.skippedTopology ?? "n/a") +
+      " | same road: " + (counts.skippedSameRoad ?? "n/a") +
+      " | roundabout: " + (counts.skippedRoundabout ?? "n/a"),
+    "Junction instructions stored: " + junctions.length,
+    "Next turn: " + (upcoming ? upcoming.instruction + " in " + Math.round(upcoming.metres - progress) + " m" : "none"),
+    "Next roundabout: " + (nextRoundabout ? nextRoundabout.name + " in " + Math.round(nextRoundabout.metres - progress) + " m" : "none"),
+    "",
+    "GENERATED TURN LIST"
+  ];
+  if (junctions.length) {
+    junctions.slice(0, 30).forEach((item,index) => lines.push(
+      (index+1)+". "+item.instruction+" at "+Number(item.metres).toFixed(1)+" m"+
+      " | "+(item.turnDegrees ?? "?")+" deg"+
+      " | roads "+(item.incomingRoadId ?? "?")+" -> "+(item.outgoingRoadId ?? "?")
+    ));
+  } else lines.push("No turn instructions were generated for this route.");
+  lines.push("", "ROUTE TRANSITION TRACE (first 40)");
+  const transitions = build.transitions || [];
+  if (transitions.length) transitions.slice(0,40).forEach((item,index) => lines.push(
+    (index+1)+". "+Number(item.metres).toFixed(1)+" m | "+item.result+
+    " | "+item.reason+" | "+item.incomingRoad+" -> "+item.outgoingRoad+
+    " | degree "+item.neighbourCount+
+    " | pts "+item.incomingPointCount+"/"+item.outgoingPointCount+
+    " | bearings "+(item.incomingBearing ?? "?")+"/"+(item.outgoingBearing ?? "?")
+  ));
+  else lines.push("No transition trace recorded.");
+  lines.push("", "CURRENT DISPLAY");
+  lines.push("HUD visible: " + Boolean($("journeyGuidance") && !$("journeyGuidance").hidden));
+  lines.push("Arrow hidden: " + Boolean($("journeyDirectionArrow")?.hidden));
+  lines.push("Instruction text: " + ($("journeyDirectionText")?.textContent || "missing"));
+  lines.push("Roundabout SVG hidden: " + Boolean($("journeyRoundaboutGraphic")?.hidden));
+  if (extra.error) lines.push("Last error: " + extra.error);
+  output.textContent = lines.join("\n");
+}
+
 function updateJourneyGuidance() {
   try {
     updateJourneyGuidanceCore();
@@ -601,12 +687,14 @@ function updateJourneyGuidance() {
     if (distance) distance.textContent = "";
     if (diagnostics) diagnostics.textContent =
       "Guidance rendering error: " + String(error?.message || error);
+    updateNavigationDiagnosticsReport({error: String(error?.message || error)});
     console.error("Navigation guidance rendering failed:", error);
   }
 }
 
 function updateJourneyGuidanceCore() {
   updateLiveMarkerHeading();
+  updateNavigationDiagnosticsReport();
   const hud = $("journeyGuidance");
   if (!hud) return;
 
@@ -833,6 +921,7 @@ function updateJourneyGuidanceCore() {
   instruction.textContent = display.label;
   distanceLabel.textContent = Math.round(remaining) + " m";
   hud.hidden = false;
+  updateNavigationDiagnosticsReport();
 }
 
 async function requestScreenWakeLock() {
