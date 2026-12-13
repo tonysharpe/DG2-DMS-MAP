@@ -30,7 +30,7 @@
 
   <link
     rel="stylesheet"
-    href="style.css?v=show-turn-hud-2"
+    href="style.css?v=top-centred-guidance-1"
   >
 <!-- LIBRARIES -->
 
@@ -209,6 +209,15 @@
   </aside>
 
 
+  <!-- Independent top-centred navigation guidance display. -->
+  <div id="journeyGuidance" class="journey-guidance navigation-guidance-display" hidden aria-live="polite">
+    <span id="journeyDirectionArrow" class="journey-direction-arrow" aria-hidden="true">↑</span>
+    <span class="journey-guidance__details">
+      <span id="journeyDirectionText">Continue straight</span>
+      <span id="journeyDirectionDistance" class="journey-guidance__distance"></span>
+    </span>
+  </div>
+
   <!-- MAP -->
 
   <main
@@ -224,13 +233,6 @@
       <button id="stopLiveRoute" type="button" class="stop-routing-button" hidden>Stop</button>
       <button id="startDemoJourney" type="button" class="demo-routing-button">Start Demo</button>
       <button id="stopDemoJourney" type="button" class="stop-routing-button" hidden>Stop Demo</button>
-    </div>
-    <div id="journeyGuidance" class="journey-guidance" hidden aria-live="polite">
-      <span id="journeyDirectionArrow" class="journey-direction-arrow" aria-hidden="true">↑</span>
-      <span class="journey-guidance__details">
-        <span id="journeyDirectionText">Continue straight</span>
-        <span id="journeyDirectionDistance" class="journey-guidance__distance"></span>
-      </span>
     </div>
   </div>
 
