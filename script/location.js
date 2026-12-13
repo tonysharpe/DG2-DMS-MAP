@@ -788,7 +788,29 @@ function updateJourneyGuidanceCore() {
         const ringDiameter = Math.max(spanX, spanY);
         const scale = 50 / ringDiameter;
         const cx = (minX+maxX)/2, cy = (minY+maxY)/2;
-        const project = p => [50+(p[0]-cx)*scale,50-(p[1]-cy)*scale];
+        const projectUnrotated = p => [50+(p[0]-cx)*scale,50-(p[1]-cy)*scale];
+        // Rotate the complete diagram so the approach road points upward
+        // from the bottom of the display toward the roundabout.
+        let approachRotation = 0;
+        if (routeEntry.length >= 2) {
+          const approachOuter = projectUnrotated(routeEntry[0]);
+          const approachJoin = projectUnrotated(routeEntry[routeEntry.length-1]);
+          const dx = approachOuter[0] - approachJoin[0];
+          const dy = approachOuter[1] - approachJoin[1];
+          if (Math.hypot(dx,dy) > 1e-9) {
+            approachRotation = Math.PI/2 - Math.atan2(dy,dx);
+          }
+        }
+        const cosRotation = Math.cos(approachRotation);
+        const sinRotation = Math.sin(approachRotation);
+        const project = p => {
+          const q = projectUnrotated(p);
+          const x = q[0]-50, y = q[1]-50;
+          return [
+            50 + x*cosRotation - y*sinRotation,
+            50 + x*sinRotation + y*cosRotation
+          ];
+        };
         const addLine = (points, stroke, width) => {
           if (points.length < 2) return;
           const polyline = document.createElementNS(svgNS, "polyline");
