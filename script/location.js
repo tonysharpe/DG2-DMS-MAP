@@ -678,49 +678,56 @@ function updateJourneyGuidance() {
     distanceLabel.textContent = Math.round(approachDistance) + " m";
 
     if (roundaboutGraphic) {
-      const valid = point => Array.isArray(point) && Number.isFinite(point[0]) && Number.isFinite(point[1]);
+      const valid = p => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]);
       const ringLinks = (nextRoundabout.networkRingLinks || []).filter(link => Array.isArray(link.pts) && link.pts.length >= 2);
       const armLinks = (nextRoundabout.networkArms || []).filter(link => Array.isArray(link.pts) && link.pts.length >= 2);
       const routeEntry = (nextRoundabout.entryPoints || []).filter(valid);
       const routeRing = (nextRoundabout.points || []).filter(valid);
       const routeExit = (nextRoundabout.exitPoints || []).filter(valid);
-      const allNetwork = [...ringLinks.flatMap(link => link.pts.filter(valid)), ...armLinks.flatMap(link => link.pts.filter(valid))];
-      const selectedRoute = [...routeEntry, ...routeRing, ...routeExit];
-      const allPoints = [...allNetwork, ...selectedRoute];
-      if (allPoints.length >= 2) {
-        // Fixed viewBox and scale make every roundabout the same apparent size.
-        // Fit the complete network ring, while drawing only short stubs for arms.
-        const xs = allPoints.map(p => p[0]), ys = allPoints.map(p => p[1]);
-        const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
-        const spanX = Math.max(maxX-minX, 0.000001), spanY = Math.max(maxY-minY, 0.000001);
-        const scale = Math.min(116/spanX, 82/spanY);
-        const ox = (180-spanX*scale)/2, oy = (120-spanY*scale)/2;
-        const project = p => [ox+(p[0]-minX)*scale, oy+(maxY-p[1])*scale];
-        const pathData = points => points.filter(valid).map((p,i) => { const q=project(p); return (i?"L":"M")+q[0].toFixed(1)+" "+q[1].toFixed(1); }).join(" ");
-        const setPath = (id,d) => $(id)?.setAttribute("d",d);
-        // Neutral full ring and every connected arm.
-        setPath("journeyRoundaboutBaseRing", ringLinks.map(link=>pathData(link.pts)).join(" "));
-        setPath("journeyRoundaboutArms", armLinks.map(link=>pathData(link.pts)).join(" "));
-        // Highlight the selected directed approach, circulation and departure.
-        setPath("journeyRoundaboutEntryPath", pathData(routeEntry));
-        setPath("journeyRoundaboutPath", pathData(routeRing));
-        setPath("journeyRoundaboutExitPath", pathData(routeExit));
-        const centerPoints = ringLinks.flatMap(link=>link.pts.filter(valid));
-        if (centerPoints.length) {
-          const cx=centerPoints.reduce((n,p)=>n+project(p)[0],0)/centerPoints.length;
-          const cy=centerPoints.reduce((n,p)=>n+project(p)[1],0)/centerPoints.length;
-          const circle=$("journeyRoundaboutCenter");
-          if(circle){circle.setAttribute("cx",cx);circle.setAttribute("cy",cy);}
-        }
+      const ringPoints = ringLinks.flatMap(link => link.pts.filter(valid));
+      if (ringPoints.length >= 2) {
+        const minX=Math.min(...ringPoints.map(p=>p[0])), maxX=Math.max(...ringPoints.map(p=>p[0]));
+        const minY=Math.min(...ringPoints.map(p=>p[1])), maxY=Math.max(...ringPoints.map(p=>p[1]));
+        const spanX=Math.max(maxX-minX,0.000001), spanY=Math.max(maxY-minY,0.000001);
+        // The ring always occupies the same 76 px maximum diameter in the fixed SVG.
+        const scale=76/Math.max(spanX,spanY);
+        const cx=(minX+maxX)/2, cy=(minY+maxY)/2;
+        const project=p=>[90+(p[0]-cx)*scale,60-(p[1]-cy)*scale];
+        const pathData=points=>points.filter(valid).map((p,i)=>{const q=project(p);return (i?"L":"M")+q[0].toFixed(1)+" "+q[1].toFixed(1);}).join(" ");
+        const setPath=(id,d)=>$(id)?.setAttribute("d",d);
+        const clipStub=(points,fromEnd,maxMetres)=>{
+          if(points.length<2)return points;
+          const ordered=fromEnd?[...points].reverse():[...points];
+          const out=[ordered[0]]; let total=0;
+          for(let i=1;i<ordered.length;i++){
+            const a=ordered[i-1],b=ordered[i],length=dist(a,b);
+            if(!Number.isFinite(length)||length<=0)continue;
+            if(total+length<=maxMetres){out.push(b);total+=length;continue;}
+            const fraction=(maxMetres-total)/length;
+            out.push([a[0]+(b[0]-a[0])*fraction,a[1]+(b[1]-a[1])*fraction]);
+            break;
+          }
+          return fromEnd?out.reverse():out;
+        };
+        // Neutral complete roundabout and every connected arm.
+        setPath("journeyRoundaboutBaseRing",ringLinks.map(link=>pathData(link.pts)).join(" "));
+        setPath("journeyRoundaboutArms",armLinks.map(link=>pathData(link.pts)).join(" "));
+        // Blue only the route's short approach stub, ring traversal and exit stub.
+        setPath("journeyRoundaboutEntryPath",pathData(clipStub(routeEntry,true,25)));
+        setPath("journeyRoundaboutPath",pathData(routeRing));
+        setPath("journeyRoundaboutExitPath",pathData(clipStub(routeExit,false,25)));
+        roundaboutGraphic.hidden=false;
         roundaboutGraphic.setAttribute("viewBox","0 0 180 120");
-        roundaboutGraphic.hidden = false;
-        if (arrow) arrow.hidden = true;
-        if (diagnostics) diagnostics.textContent =
-          "Network roundabout: " + ringLinks.length + " ring links, " + armLinks.length +
-          " arms; selected route " + routeEntry.length + "/" + routeRing.length + "/" + routeExit.length + " points.";
+        if(arrow)arrow.hidden=true;
+        if(diagnostics)diagnostics.textContent=
+          "Main HUD geometry: ring "+ringLinks.length+" links; arms "+armLinks.length+
+          "; selected approach/ring/exit "+routeEntry.length+"/"+routeRing.length+"/"+routeExit.length+" points.";
+      } else {
+        roundaboutGraphic.hidden=true;
+        if(arrow)arrow.hidden=false;
+        if(diagnostics)diagnostics.textContent="Roundabout detected, but complete network ring geometry is unavailable.";
       }
-    }
-    hud.hidden = false;
+    }    hud.hidden = false;
     return;
   }
 
