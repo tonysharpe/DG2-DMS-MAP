@@ -748,56 +748,79 @@ function updateJourneyGuidanceCore() {
       const ringLinks = (nextRoundabout.networkRingLinks?.length
         ? nextRoundabout.networkRingLinks
         : nextRoundabout.ringLinks || []
-      ).filter(link => Array.isArray(link.pts) && link.pts.length >= 2);
-      const armLinks = (nextRoundabout.networkArms || []).filter(link => Array.isArray(link.pts) && link.pts.length >= 2);
+      ).filter(link => Array.isArray(link.pts) && link.pts.filter(valid).length >= 2);
+      const armLinks = (nextRoundabout.networkArms || [])
+        .filter(link => Array.isArray(link.pts) && link.pts.filter(valid).length >= 2);
       const routeEntry = (nextRoundabout.entryPoints || []).filter(valid);
       const routeRing = (nextRoundabout.points || []).filter(valid);
       const routeExit = (nextRoundabout.exitPoints || []).filter(valid);
-      const ringPoints = ringLinks.flatMap(link => link.pts.filter(valid));
-      if (ringPoints.length >= 2) {
-        const minX=Math.min(...ringPoints.map(p=>p[0])), maxX=Math.max(...ringPoints.map(p=>p[0]));
-        const minY=Math.min(...ringPoints.map(p=>p[1])), maxY=Math.max(...ringPoints.map(p=>p[1]));
-        const spanX=Math.max(maxX-minX,0.000001), spanY=Math.max(maxY-minY,0.000001);
-        // Normalize the ring to a stable 68 px diameter. Clip connected arm
-        // stubs to a short network-distance segment so the full junction fits.
-        const scale=68/Math.max(spanX,spanY);
-        const cx=(minX+maxX)/2, cy=(minY+maxY)/2;
-        const project=p=>[90+(p[0]-cx)*scale,60-(p[1]-cy)*scale];
-        const pathData=points=>points.filter(valid).map((p,i)=>{const q=project(p);return (i?"L":"M")+q[0].toFixed(1)+" "+q[1].toFixed(1);}).join(" ");
-        const setPath=(id,d)=>document.getElementById(id)?.setAttribute("d",d);
-        const clipStub=(points,fromEnd,maxMetres)=>{
-          if(points.length<2)return points;
-          const ordered=fromEnd?[...points].reverse():[...points];
-          const out=[ordered[0]]; let total=0;
-          for(let i=1;i<ordered.length;i++){
-            const a=ordered[i-1],b=ordered[i];
-            const length=Math.hypot(b[0]-a[0],b[1]-a[1]);
-            if(!Number.isFinite(length)||length<=0)continue;
-            if(total+length<=maxMetres){out.push(b);total+=length;continue;}
-            const fraction=(maxMetres-total)/length;
-            out.push([a[0]+(b[0]-a[0])*fraction,a[1]+(b[1]-a[1])*fraction]);
-            break;
-          }
-          return fromEnd?out.reverse():out;
+      const allLines = [
+        ...ringLinks.map(link => link.pts.filter(valid)),
+        ...armLinks.map(link => link.pts.filter(valid)),
+        routeEntry, routeRing, routeExit
+      ].filter(points => points.length >= 2);
+      const allPoints = allLines.flat();
+      const svgNS = "http://www.w3.org/2000/svg";
+      const oldGroup = roundaboutGraphic.querySelector("#journeyRoundaboutRenderedGeometry");
+      if (oldGroup) oldGroup.remove();
+      const group = document.createElementNS(svgNS, "g");
+      group.setAttribute("id", "journeyRoundaboutRenderedGeometry");
+      group.setAttribute("fill", "none");
+      group.setAttribute("stroke-linecap", "round");
+      group.setAttribute("stroke-linejoin", "round");
+      if (allPoints.length >= 2) {
+        const minX = Math.min(...allPoints.map(p => p[0]));
+        const maxX = Math.max(...allPoints.map(p => p[0]));
+        const minY = Math.min(...allPoints.map(p => p[1]));
+        const maxY = Math.max(...allPoints.map(p => p[1]));
+        const spanX = Math.max(maxX-minX, 1e-9);
+        const spanY = Math.max(maxY-minY, 1e-9);
+        const scale = Math.min(150/spanX, 92/spanY);
+        const cx = (minX+maxX)/2, cy = (minY+maxY)/2;
+        const project = p => [90+(p[0]-cx)*scale,60-(p[1]-cy)*scale];
+        const addLine = (points, stroke, width) => {
+          if (points.length < 2) return;
+          const polyline = document.createElementNS(svgNS, "polyline");
+          polyline.setAttribute("points", points.map(p => {
+            const q=project(p); return q[0].toFixed(2)+","+q[1].toFixed(2);
+          }).join(" "));
+          polyline.setAttribute("fill","none");
+          polyline.setAttribute("stroke",stroke);
+          polyline.setAttribute("stroke-width",String(width));
+          polyline.setAttribute("stroke-linecap","round");
+          polyline.setAttribute("stroke-linejoin","round");
+          polyline.setAttribute("vector-effect","non-scaling-stroke");
+          group.appendChild(polyline);
         };
-        // Neutral complete roundabout and every connected arm.
-        setPath("journeyRoundaboutBaseRing",ringLinks.map(link=>pathData(link.pts)).join(" "));
-        setPath("journeyRoundaboutArms",armLinks.map(link=>pathData(clipStub(link.pts,false,18))).join(" "));
-        // Blue only the route's short approach stub, ring traversal and exit stub.
-        setPath("journeyRoundaboutEntryPath",pathData(clipStub(routeEntry,true,18)));
-        setPath("journeyRoundaboutPath",pathData(routeRing));
-        setPath("journeyRoundaboutExitPath",pathData(clipStub(routeExit,false,18)));
-        roundaboutGraphic.hidden=false;
+        ringLinks.forEach(link => addLine(link.pts.filter(valid), "#89929b", 3));
+        armLinks.forEach(link => addLine(link.pts.filter(valid), "#89929b", 3));
+        addLine(routeEntry, "#0878d1", 5.5);
+        addLine(routeRing, "#0878d1", 5.5);
+        addLine(routeExit, "#0878d1", 5.5);
         roundaboutGraphic.setAttribute("viewBox","0 0 180 120");
-        if(arrow) { arrow.hidden=false; arrow.textContent="—"; }
+        roundaboutGraphic.setAttribute("preserveAspectRatio","xMidYMid meet");
+        roundaboutGraphic.setAttribute("width","180");
+        roundaboutGraphic.setAttribute("height","120");
+        roundaboutGraphic.appendChild(group);
+        roundaboutGraphic.hidden = false;
         if (roundaboutSlotStatus) {
           roundaboutSlotStatus.hidden = false;
-          roundaboutSlotStatus.textContent = "Road geometry loaded: " + ringLinks.length +
-            " ring links, " + armLinks.length + " connecting arms";
+          roundaboutSlotStatus.textContent = "Rendered Roads geometry: " + ringLinks.length +
+            " ring links, " + armLinks.length + " arms; selected route " +
+            [routeEntry.length,routeRing.length,routeExit.length].join("/") + " points";
         }
-        if(diagnostics)diagnostics.textContent=
-          "Main HUD geometry: ring "+ringLinks.length+" links; arms "+armLinks.length+
-          "; selected approach/ring/exit "+routeEntry.length+"/"+routeRing.length+"/"+routeExit.length+" points.";
+        if (diagnostics) diagnostics.textContent =
+          "SVG geometry rendered: " + allPoints.length + " points across " +
+          ringLinks.length + " ring links and " + armLinks.length + " connecting arms.";
+      } else {
+        roundaboutGraphic.hidden = false;
+        if (roundaboutSlotStatus) {
+          roundaboutSlotStatus.hidden = false;
+          roundaboutSlotStatus.textContent = "No drawable Roads-layer coordinates";
+        }
+        if (diagnostics) diagnostics.textContent =
+          "Roundabout detected, but Roads-layer link coordinates are empty or invalid.";
+      }
       } else {
         // Never invent roundabout geometry. Clear the drawing and report that
         // Roads-layer geometry could not be assembled.
