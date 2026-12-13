@@ -565,6 +565,7 @@ function updateJourneyGuidance() {
   const arrow = $("journeyDirectionArrow");
   const instruction = $("journeyDirectionText");
   const distanceLabel = $("journeyDirectionDistance");
+  const diagnostics = $("journeyGuidanceDiagnostics");
   // Simulations follow the complete route, which may begin outside the
   // project polygon. Keep the boundary restriction for real GPS guidance.
   const insideProject = demoRunning || Boolean(
@@ -591,6 +592,21 @@ function updateJourneyGuidance() {
   }
 
   const progress = nearest(livePosition.point, window.routeGuidancePlan.points);
+  const roundabouts = window.routeGuidancePlan.roundabouts || [];
+  const nextRoundabout = roundabouts.find(item =>
+    item.metres + item.length >= progress.m - 2
+  );
+  if (diagnostics) {
+    const detected = window.routeGuidancePlan.roundaboutLinkCount || 0;
+    const routeEdges = window.routeGuidancePlan.routeEdgeCount || 0;
+    const nextText = nextRoundabout
+      ? "Next: " + nextRoundabout.name + " (" +
+        Math.max(0, Math.round(nextRoundabout.metres - progress.m)) + " m)"
+      : "Next: none on route";
+    diagnostics.textContent =
+      "Roundabout scan: " + detected + " link(s) detected across " +
+      routeEdges + " route link(s) · " + nextText;
+  }
   if (!Number.isFinite(progress.m)) {
     hud.hidden = true;
     return;
