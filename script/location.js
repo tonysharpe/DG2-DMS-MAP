@@ -609,6 +609,11 @@ function updateJourneyGuidance() {
   }
 
   const progress = nearest(livePosition.point, window.routeGuidancePlan.points);
+  // Keep the HUD visible once a valid route position exists. A drawing error
+  // must never suppress ordinary turn guidance.
+  if (Number.isFinite(progress.m)) hud.hidden = false;
+  if (arrow) arrow.hidden = false;
+  if (roundaboutGraphic) roundaboutGraphic.hidden = true;
   const roundabouts = window.routeGuidancePlan.roundabouts || [];
   const nextRoundabout = roundabouts.find(item =>
     item.metres + item.length >= progress.m - 2
@@ -678,6 +683,7 @@ function updateJourneyGuidance() {
     distanceLabel.textContent = Math.round(approachDistance) + " m";
 
     if (roundaboutGraphic) {
+      try {
       const valid = p => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]);
       const ringLinks = (nextRoundabout.networkRingLinks || []).filter(link => Array.isArray(link.pts) && link.pts.length >= 2);
       const armLinks = (nextRoundabout.networkArms || []).filter(link => Array.isArray(link.pts) && link.pts.length >= 2);
@@ -700,7 +706,8 @@ function updateJourneyGuidance() {
           const ordered=fromEnd?[...points].reverse():[...points];
           const out=[ordered[0]]; let total=0;
           for(let i=1;i<ordered.length;i++){
-            const a=ordered[i-1],b=ordered[i],length=dist(a,b);
+            const a=ordered[i-1],b=ordered[i];
+            const length=Math.hypot(b[0]-a[0],b[1]-a[1]);
             if(!Number.isFinite(length)||length<=0)continue;
             if(total+length<=maxMetres){out.push(b);total+=length;continue;}
             const fraction=(maxMetres-total)/length;
@@ -727,7 +734,20 @@ function updateJourneyGuidance() {
         if(arrow)arrow.hidden=false;
         if(diagnostics)diagnostics.textContent="Roundabout detected, but complete network ring geometry is unavailable.";
       }
-    }    hud.hidden = false;
+      } catch (renderError) {
+        roundaboutGraphic.hidden = true;
+        if (arrow) {
+          arrow.hidden = false;
+          arrow.textContent = "⟳";
+        }
+        if (diagnostics) diagnostics.textContent =
+          "Roundabout drawing error: " + String(renderError?.message || renderError);
+      }
+    } else if (arrow) {
+      arrow.hidden = false;
+      arrow.textContent = "⟳";
+    }
+    hud.hidden = false;
     return;
   }
 
@@ -764,6 +784,8 @@ function updateJourneyGuidance() {
     return;
   }
 
+  arrow.hidden = false;
+  if (roundaboutGraphic) roundaboutGraphic.hidden = true;
   arrow.textContent = display.symbol;
   instruction.textContent = display.label;
   distanceLabel.textContent = Math.round(remaining) + " m";
