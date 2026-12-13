@@ -3889,3 +3889,14 @@ body {
 #journeyDirectionText {
   display: block !important;
 }
+
+
+/* Route simulation controls */
+.journey-controls .demo-routing-button {
+  background: #E8F0FE;
+  color: #174EA6;
+  border: 1px solid #AECBFA;
+}
+.journey-controls .demo-routing-button:hover:not(:disabled) {
+  background: #D2E3FC;
+}
