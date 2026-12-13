@@ -717,10 +717,13 @@ function updateJourneyGuidanceCore() {
   );
   if (roundaboutIsNext) {
     const approachDistance = Math.max(0, nextRoundabout.metres - progress.m);
+    // Keep the road-turn slot as a simple roundabout indicator; the full
+    // network diagram belongs in the separate roundabout slot.
     if (arrow) {
       arrow.hidden = false;
       arrow.textContent = "—";
     }
+    if (roundaboutGraphic) roundaboutGraphic.hidden = false;
     if (roundaboutSlotStatus) {
       roundaboutSlotStatus.hidden = true;
       roundaboutSlotStatus.textContent = approachDistance > 8
@@ -792,7 +795,9 @@ function updateJourneyGuidanceCore() {
         if(diagnostics)diagnostics.textContent="Roundabout detected, but complete network ring geometry is unavailable.";
       }
       } catch (renderError) {
-        roundaboutGraphic.hidden = true;
+        roundaboutGraphic.hidden = false;
+        $("journeyRoundaboutBaseRing")?.setAttribute("d","M 90 20 C 112 20 130 38 130 60 C 130 82 112 100 90 100 C 68 100 50 82 50 60 C 50 38 68 20 90 20 Z");
+        $("journeyRoundaboutArms")?.setAttribute("d","M 90 20 L 90 5 M 130 60 L 148 60 M 90 100 L 90 115 M 50 60 L 32 60");
         if (arrow) {
           arrow.hidden = false;
           arrow.textContent = "—";
