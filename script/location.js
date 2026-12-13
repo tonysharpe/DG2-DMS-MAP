@@ -606,9 +606,6 @@ function updateJourneyGuidance() {
     return;
   }
 
-  const nextRoundabout = roundabouts.find(item =>
-    item.metres + item.length >= progress.m - 2
-  );
   const nextJunction = (window.routeGuidancePlan.junctions || []).find(item =>
     item.metres >= progress.m - 2
   );
