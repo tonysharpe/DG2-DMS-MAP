@@ -1765,18 +1765,45 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
           const entryEdge = [...edges.slice(0, i)].reverse().find(candidate =>
             !isRoundaboutRouteEdge(candidate) && !candidate.topologyConnection && candidate.pts?.length >= 2
           );
-          // Build the complete ring from the original Roads-layer feature
-          // geometry, not only vehicle-accessible routing edges.
-          const roundaboutNetworkRoads = allRoadCandidates.filter(candidate =>
-            isRoundaboutLink(candidate.properties)
+          // Restrict the Roads-layer ring geometry to the connected component
+          // containing this route's roundabout edge. The Roads layer can contain
+          // many unrelated roundabouts, so using every matching feature distorts
+          // the scale and produces scattered fragments in the HUD.
+          const roundaboutNetworkRoads = allRoadCandidates
+            .filter(candidate => isRoundaboutLink(candidate.properties) &&
+              Array.isArray(candidate.pts) && candidate.pts.length >= 2)
+            .map(candidate => ({
+              candidate,
+              link: prebuiltRoutingLinks.get(candidate.sourceFeatureIndex + ":" + candidate.sourcePartIndex)
+            }))
+            .filter(item => item.link);
+          const routeSeed = roundaboutNetworkRoads.find(item =>
+            String(item.candidate.id) === String(edge.roadId)
           );
+          const connectedRingRoads = [];
           const roundaboutNodeIds = new Set();
-          for (const candidate of roundaboutNetworkRoads) {
-            const link = prebuiltRoutingLinks.get(candidate.sourceFeatureIndex + ":" + candidate.sourcePartIndex);
-            if (link?.startNode != null) roundaboutNodeIds.add(link.startNode);
-            if (link?.endNode != null) roundaboutNodeIds.add(link.endNode);
+          if (routeSeed) {
+            const pending = [routeSeed];
+            const visited = new Set();
+            while (pending.length) {
+              const item = pending.pop();
+              const id = String(item.candidate.id);
+              if (visited.has(id)) continue;
+              visited.add(id);
+              connectedRingRoads.push(item);
+              const endpoints = [item.link.startNode, item.link.endNode]
+                .filter(node => node != null);
+              for (const node of endpoints) roundaboutNodeIds.add(node);
+              for (const other of roundaboutNetworkRoads) {
+                if (visited.has(String(other.candidate.id))) continue;
+                if (endpoints.includes(other.link.startNode) ||
+                    endpoints.includes(other.link.endNode)) {
+                  pending.push(other);
+                }
+              }
+            }
           }
-          const networkRingLinks = roundaboutNetworkRoads.map(candidate => {
+          const networkRingLinks = connectedRingRoads.map(({candidate}) => {
             const routed = roads.find(road => road.id === candidate.id);
             return {
               roadId: candidate.id,
@@ -1787,10 +1814,12 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
           });
           const networkArms = [];
           for (const candidate of allRoadCandidates) {
-            if (isRoundaboutLink(candidate.properties) || !Array.isArray(candidate.pts) || candidate.pts.length < 2) continue;
+            if (isRoundaboutLink(candidate.properties) ||
+                !Array.isArray(candidate.pts) || candidate.pts.length < 2) continue;
             const link = prebuiltRoutingLinks.get(candidate.sourceFeatureIndex + ":" + candidate.sourcePartIndex);
             if (!link) continue;
-            if (!roundaboutNodeIds.has(link.startNode) && !roundaboutNodeIds.has(link.endNode)) continue;
+            if (!roundaboutNodeIds.has(link.startNode) &&
+                !roundaboutNodeIds.has(link.endNode)) continue;
             networkArms.push({
               roadId: candidate.id,
               name: candidate.properties?.Name || candidate.properties?.name || candidate.id,
