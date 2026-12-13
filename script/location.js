@@ -620,13 +620,13 @@ function updateJourneyGuidance() {
     distanceLabel.textContent = Math.round(approachDistance) + " m";
 
     if (roundaboutGraphic && roundaboutPath) {
-      const geometry = [
-        nextRoundabout.entryPoint,
-        ...(nextRoundabout.points || []),
-        nextRoundabout.exitPoint
-      ].filter(point => Array.isArray(point) &&
-        Number.isFinite(point[0]) && Number.isFinite(point[1]));
-      if (geometry.length >= 2) {
+      const valid = point => Array.isArray(point) &&
+        Number.isFinite(point[0]) && Number.isFinite(point[1]);
+      const ringPoints = (nextRoundabout.points || []).filter(valid);
+      const entryPoints = [nextRoundabout.entryPoint, ringPoints[0]].filter(valid);
+      const exitPoints = [ringPoints[ringPoints.length - 1], nextRoundabout.exitPoint].filter(valid);
+      const geometry = [...entryPoints, ...ringPoints, ...exitPoints];
+      if (ringPoints.length >= 2) {
         const xs = geometry.map(point => point[0]);
         const ys = geometry.map(point => point[1]);
         const minX = Math.min(...xs), maxX = Math.max(...xs);
@@ -636,17 +636,29 @@ function updateJourneyGuidance() {
         const scale = Math.min(132 / spanX, 82 / spanY);
         const offsetX = (160 - spanX * scale) / 2;
         const offsetY = (100 - spanY * scale) / 2;
-        const svgPoints = geometry.map(point => [
+        const project = point => [
           offsetX + (point[0] - minX) * scale,
           9 + offsetY + (maxY - point[1]) * scale
-        ]);
-        roundaboutPath.setAttribute("d", svgPoints.map((point, index) =>
-          (index ? "L" : "M") + point[0].toFixed(1) + " " + point[1].toFixed(1)
-        ).join(" "));
-        roundaboutEntry.setAttribute("cx", svgPoints[0][0]);
-        roundaboutEntry.setAttribute("cy", svgPoints[0][1]);
-        roundaboutExit.setAttribute("cx", svgPoints[svgPoints.length - 1][0]);
-        roundaboutExit.setAttribute("cy", svgPoints[svgPoints.length - 1][1]);
+        ];
+        const pathData = points => points.map((point, index) => {
+          const p = project(point);
+          return (index ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1);
+        }).join(" ");
+        const entryPath = $("journeyRoundaboutEntryPath");
+        const exitPath = $("journeyRoundaboutExitPath");
+        if (entryPath) entryPath.setAttribute("d", pathData(entryPoints));
+        roundaboutPath.setAttribute("d", pathData(ringPoints));
+        if (exitPath) exitPath.setAttribute("d", pathData(exitPoints));
+        if (valid(nextRoundabout.entryPoint)) {
+          const p = project(nextRoundabout.entryPoint);
+          roundaboutEntry.setAttribute("cx", p[0]);
+          roundaboutEntry.setAttribute("cy", p[1]);
+        }
+        if (valid(nextRoundabout.exitPoint)) {
+          const p = project(nextRoundabout.exitPoint);
+          roundaboutExit.setAttribute("cx", p[0]);
+          roundaboutExit.setAttribute("cy", p[1]);
+        }
         roundaboutGraphic.hidden = false;
       } else {
         roundaboutGraphic.hidden = true;
