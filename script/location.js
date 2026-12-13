@@ -724,6 +724,7 @@ function updateJourneyGuidanceCore() {
   );
   if (roundaboutIsNext) {
     roundaboutHud.hidden = false;
+    roundaboutHud.removeAttribute("hidden");
     const approachDistance = Math.max(0, nextRoundabout.metres - progress.m);
     // Keep the road-turn slot as a simple roundabout indicator; the full
     // network diagram belongs in the separate roundabout slot.
@@ -731,7 +732,13 @@ function updateJourneyGuidanceCore() {
       arrow.hidden = false;
       arrow.textContent = "—";
     }
-    if (roundaboutGraphic) roundaboutGraphic.hidden = false;
+    if (roundaboutGraphic) {
+      roundaboutGraphic.hidden = false;
+      roundaboutGraphic.removeAttribute("hidden");
+      roundaboutGraphic.style.setProperty("display", "block", "important");
+      roundaboutGraphic.style.setProperty("visibility", "visible", "important");
+      roundaboutGraphic.style.setProperty("opacity", "1", "important");
+    }
     if (roundaboutSlotStatus) {
       roundaboutSlotStatus.hidden = true;
       roundaboutSlotStatus.textContent = approachDistance > 8
