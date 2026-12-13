@@ -1735,43 +1735,50 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
       (Math.atan2(b[0] - a[0], b[1] - a[1]) * 180 / Math.PI + 360) % 360;
     const turnDifference = angle => ((angle + 540) % 360) - 180;
 
-    // Build roundabout traversal geometry from directed route edges.
+    // Collect only the directed route geometry for each roundabout traversal.
+    // Zero-length topology connectors may carry a roundabout road ID, but
+    // have no geometry and must not inject an entire source road into the path.
     let prefixMetres = 0;
+    let activeRoundabout = null;
     for (let i = 0; i < edges.length; i++) {
       const edge = edges[i];
       const road = roadById.get(edge.roadId);
       if (road?.roundabout) {
-        let traversal = routeRoundabouts[routeRoundabouts.length - 1];
-        const previousEdge = i > 0 ? edges[i - 1] : null;
-        const previousRoad = previousEdge ? roadById.get(previousEdge.roadId) : null;
-        const joinsPrevious = traversal && traversal.endIndex === i - 1 &&
-          (previousRoad?.roundabout || previousEdge?.topologyConnection);
-        if (!joinsPrevious) {
-          const before = i > 0 ? (edges[i - 1].pts || []) : [];
-          traversal = {
+        if (!activeRoundabout) {
+          let entryPoints = [];
+          for (let j = i - 1; j >= 0; j--) {
+            const candidate = edges[j];
+            const candidateRoad = roadById.get(candidate.roadId);
+            if (!candidateRoad?.roundabout && candidate.pts?.length >= 2) {
+              entryPoints = candidate.pts;
+              break;
+            }
+          }
+          activeRoundabout = {
             name: road.name || "Roundabout",
             metres: prefixMetres,
             length: 0,
-            startIndex: i,
-            endIndex: i,
-            entryPoint: before.length ? before[before.length - 1] : null,
-            exitPoint: null,
+            entryPoints,
+            exitPoints: [],
             points: []
           };
-          routeRoundabouts.push(traversal);
+          routeRoundabouts.push(activeRoundabout);
         }
-        traversal.endIndex = i;
-        traversal.length += edge.length || 0;
-        const geometry = edge.pts?.length >= 2 ? edge.pts : road.pts;
-        for (const point of geometry || []) {
-          const last = traversal.points[traversal.points.length - 1];
-          if (!last || dist(last, point) > 0.000001) traversal.points.push(point);
+        if (!edge.topologyConnection && edge.pts?.length >= 2) {
+          activeRoundabout.length += edge.length || 0;
+          for (const point of edge.pts) {
+            const last = activeRoundabout.points[activeRoundabout.points.length - 1];
+            if (!last || dist(last, point) > 0.000001) activeRoundabout.points.push(point);
+          }
         }
-        const after = i + 1 < edges.length ? (edges[i + 1].pts || []) : [];
-        if (after.length) traversal.exitPoint = after[0];
+      } else if (activeRoundabout) {
+        if (edge.pts?.length >= 2) activeRoundabout.exitPoints = edge.pts;
+        activeRoundabout = null;
       }
       prefixMetres += edge.length || 0;
     }
+    if (activeRoundabout) activeRoundabout.exitPoints = [];
+
 
     for (let i = 0; i < edges.length; i++) {
       const edge = edges[i];
