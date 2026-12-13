@@ -3972,6 +3972,16 @@ body > #journeyGuidance.navigation-guidance-display[hidden] {
   font-weight: 750;
   line-height: 1.15;
 }
+#journeyGuidance.navigation-guidance-display .journey-guidance__diagnostics {
+  display: block;
+  grid-column: 1 / -1;
+  margin-top: 4px;
+  font-size: 11px;
+  line-height: 1.25;
+  font-weight: 500;
+  opacity: 0.82;
+  overflow-wrap: anywhere;
+}
 #journeyGuidance.navigation-guidance-display .journey-guidance__distance {
   font-size: clamp(16px, 1.7vw, 21px);
   font-weight: 700;
