@@ -722,20 +722,26 @@ function updateJourneyGuidanceCore() {
   const roundaboutIsNext = Boolean(
     nextRoundabout && (!nextJunction || nextRoundabout.metres <= nextJunction.metres)
   );
-  if (nextRoundabout) {
+  if (roundaboutIsNext) {
     roundaboutHud.hidden = false;
     const approachDistance = Math.max(0, nextRoundabout.metres - progress.m);
-    // The roundabout diagram is independent of the ordinary turn arrow.
-    // Only replace the turn arrow when the roundabout is the next manoeuvre.
-    if (roundaboutIsNext) {
-      if (arrow) {
-        arrow.hidden = false;
-        arrow.textContent = "—";
-      }
-      instruction.textContent = approachDistance > 8
-        ? "Roundabout ahead" : "Enter roundabout";
-      distanceLabel.textContent = Math.round(approachDistance) + " m";
+    // Keep the road-turn slot as a simple roundabout indicator; the full
+    // network diagram belongs in the separate roundabout slot.
+    if (arrow) {
+      arrow.hidden = false;
+      arrow.textContent = "—";
     }
+    if (roundaboutGraphic) roundaboutGraphic.hidden = false;
+    if (roundaboutSlotStatus) {
+      roundaboutSlotStatus.hidden = true;
+      roundaboutSlotStatus.textContent = approachDistance > 8
+        ? "Roundabout ahead · " + Math.round(approachDistance) + " m"
+        : "Enter roundabout";
+    }
+    instruction.textContent = approachDistance > 8
+      ? "Roundabout ahead" : "Enter roundabout";
+    distanceLabel.textContent = Math.round(approachDistance) + " m";
+
     if (roundaboutGraphic) {
       try {
       const valid = p => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]);
@@ -832,9 +838,7 @@ function updateJourneyGuidanceCore() {
       roundaboutSlotStatus.textContent = "Roundabout geometry element missing";
     }
     hud.hidden = false;
-    if (roundaboutIsNext) return;
-  }
-
+    return;
   }
 
   if (arrow) arrow.hidden = false;
