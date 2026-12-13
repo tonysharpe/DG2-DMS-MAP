@@ -4016,6 +4016,7 @@ body > #journeyGuidance.navigation-guidance-display[hidden] {
   font-weight: 500;
   opacity: 0.82;
   overflow-wrap: anywhere;
+  white-space: pre-line;
 }
 #journeyGuidance.navigation-guidance-display .journey-guidance__distance {
   font-size: clamp(16px, 1.7vw, 21px);
