@@ -4104,3 +4104,40 @@ body > #journeyGuidance.navigation-guidance-display[hidden] {
     max-height: 118px;
   }
 }
+/* Corrected maneuver visual slot: the roundabout network occupies the arrow position. */
+#journeyGuidance .journey-maneuver-visual {
+  position: relative !important;
+  display: block !important;
+  flex: 0 0 190px !important;
+  width: 190px !important;
+  height: 126px !important;
+}
+#journeyGuidance .journey-maneuver-visual #journeyDirectionArrow[hidden] {
+  display: none !important;
+}
+#journeyGuidance .journey-maneuver-visual #journeyRoundaboutGraphic {
+  position: absolute !important;
+  inset: 0 !important;
+  display: block !important;
+  width: 190px !important;
+  height: 126px !important;
+  max-width: none !important;
+}
+#journeyGuidance .journey-maneuver-visual #journeyRoundaboutGraphic[hidden] {
+  display: none !important;
+}
+#journeyGuidance .journey-maneuver-visual #journeyDirectionArrow:not([hidden]) {
+  display: inline-flex !important;
+}
+@media (max-width:760px) {
+  #journeyGuidance .journey-maneuver-visual {
+    flex-basis: min(36vw,180px) !important;
+    width: min(36vw,180px) !important;
+    height: 20vh !important;
+    max-height: 118px !important;
+  }
+  #journeyGuidance .journey-maneuver-visual #journeyRoundaboutGraphic {
+    width: 100% !important;
+    height: 100% !important;
+  }
+}
