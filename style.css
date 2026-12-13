@@ -4141,3 +4141,44 @@ body > #journeyGuidance.navigation-guidance-display[hidden] {
     height: 100% !important;
   }
 }
+/* Final visibility safeguards for the independent navigation HUD. */
+#journeyGuidance:not([hidden]) {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+#journeyGuidance .journey-maneuver-visual {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 190px !important;
+  width: 190px !important;
+  min-width: 0 !important;
+  height: 126px !important;
+}
+#journeyGuidance .journey-maneuver-visual #journeyDirectionArrow:not([hidden]) {
+  display: inline-flex !important;
+  visibility: visible !important;
+}
+#journeyGuidance .journey-maneuver-visual #journeyDirectionArrow[hidden],
+#journeyGuidance .journey-maneuver-visual #journeyRoundaboutGraphic[hidden] {
+  display: none !important;
+}
+#journeyGuidance .journey-maneuver-visual #journeyRoundaboutGraphic:not([hidden]) {
+  display: block !important;
+  visibility: visible !important;
+}
+#journeyGuidance .journey-guidance__details,
+#journeyGuidance #journeyDirectionText,
+#journeyGuidance #journeyDirectionDistance,
+#journeyGuidance #journeyGuidanceDiagnostics {
+  visibility: visible !important;
+}
+@media (max-width:760px) {
+  #journeyGuidance .journey-maneuver-visual {
+    flex-basis: min(36vw,180px) !important;
+    width: min(36vw,180px) !important;
+    height: 17vh !important;
+    max-height: 118px !important;
+  }
+}
