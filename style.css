@@ -3922,3 +3922,81 @@ body > #journeyControls.journey-controls #journeyGuidance:not([hidden]) {
   display: block !important;
   visibility: visible !important;
 }
+
+
+/* Independent navigation HUD: separate from journey start/stop controls. */
+body > #journeyGuidance.navigation-guidance-display {
+  position: fixed !important;
+  z-index: 1600 !important;
+  top: max(14px, env(safe-area-inset-top)) !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: auto !important;
+  transform: translateX(-50%) !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  box-sizing: border-box;
+  width: min(680px, calc(100vw - 40px));
+  min-height: 112px;
+  margin: 0 !important;
+  padding: 18px 28px;
+  border: 1px solid rgba(50, 60, 70, 0.18);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.84);
+  color: #202124;
+  box-shadow: 0 5px 22px rgba(20, 30, 40, 0.18);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  text-align: center;
+  pointer-events: none;
+}
+body > #journeyGuidance.navigation-guidance-display[hidden] {
+  display: none !important;
+}
+#journeyGuidance.navigation-guidance-display .journey-direction-arrow {
+  flex: 0 0 76px;
+  width: 76px;
+  height: 76px;
+  border-radius: 14px;
+  font-size: 58px;
+}
+#journeyGuidance.navigation-guidance-display .journey-guidance__details {
+  align-items: center;
+  gap: 5px;
+}
+#journeyGuidance.navigation-guidance-display #journeyDirectionText {
+  display: block !important;
+  font-size: clamp(20px, 2.3vw, 30px);
+  font-weight: 750;
+  line-height: 1.15;
+}
+#journeyGuidance.navigation-guidance-display .journey-guidance__distance {
+  font-size: clamp(16px, 1.7vw, 21px);
+  font-weight: 700;
+}
+@media (max-width: 760px) {
+  body > #journeyGuidance.navigation-guidance-display {
+    top: max(8px, env(safe-area-inset-top)) !important;
+    width: calc(100vw - 20px);
+    height: 20vh;
+    min-height: 112px;
+    max-height: 20vh;
+    gap: 14px;
+    padding: 10px 14px;
+    border-radius: 13px;
+  }
+  #journeyGuidance.navigation-guidance-display .journey-direction-arrow {
+    flex-basis: min(22vw, 76px);
+    width: min(22vw, 76px);
+    height: min(22vw, 76px);
+    font-size: clamp(42px, 11vw, 58px);
+  }
+  #journeyGuidance.navigation-guidance-display #journeyDirectionText {
+    font-size: clamp(18px, 5vw, 24px);
+  }
+  #journeyGuidance.navigation-guidance-display .journey-guidance__distance {
+    font-size: clamp(15px, 4vw, 19px);
+  }
+}
