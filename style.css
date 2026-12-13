@@ -3972,6 +3972,38 @@ body > #journeyGuidance.navigation-guidance-display[hidden] {
   font-weight: 750;
   line-height: 1.15;
 }
+#journeyGuidance.navigation-guidance-display .journey-roundabout-graphic {
+  display: block;
+  flex: 0 1 160px;
+  width: min(160px, 24vw);
+  height: 118px;
+  overflow: visible;
+}
+#journeyGuidance.navigation-guidance-display .journey-roundabout-graphic[hidden] {
+  display: none !important;
+}
+.journey-roundabout-ring {
+  fill: none;
+  stroke: rgba(60, 70, 80, 0.35);
+  stroke-width: 5;
+}
+.journey-roundabout-path {
+  fill: none;
+  stroke: #0878d1;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.journey-roundabout-entry {
+  fill: #fff;
+  stroke: #0878d1;
+  stroke-width: 2;
+}
+.journey-roundabout-exit {
+  fill: #18a058;
+  stroke: #fff;
+  stroke-width: 2;
+}
 #journeyGuidance.navigation-guidance-display .journey-guidance__diagnostics {
   display: block;
   grid-column: 1 / -1;
@@ -4002,6 +4034,11 @@ body > #journeyGuidance.navigation-guidance-display[hidden] {
     width: min(22vw, 76px);
     height: min(22vw, 76px);
     font-size: clamp(42px, 11vw, 58px);
+  }
+  #journeyGuidance.navigation-guidance-display .journey-roundabout-graphic {
+    flex-basis: min(30vw, 140px);
+    width: min(30vw, 140px);
+    height: 88px;
   }
   #journeyGuidance.navigation-guidance-display #journeyDirectionText {
     font-size: clamp(18px, 5vw, 24px);
