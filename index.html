@@ -216,12 +216,13 @@
       <span id="journeyDirectionText">Continue straight</span>
       <span id="journeyDirectionDistance" class="journey-guidance__distance"></span>
     </span>
-    <svg id="journeyRoundaboutGraphic" class="journey-roundabout-graphic" viewBox="0 0 160 118" role="img" aria-label="Route path through the roundabout" hidden>
-      <path id="journeyRoundaboutEntryPath" class="journey-roundabout-entry-path" d=""/>
-      <path id="journeyRoundaboutPath" class="journey-roundabout-path" d=""/>
-      <path id="journeyRoundaboutExitPath" class="journey-roundabout-exit-path" d=""/>
-      <circle id="journeyRoundaboutEntry" class="journey-roundabout-entry" cx="80" cy="59" r="5"/>
-      <circle id="journeyRoundaboutExit" class="journey-roundabout-exit" cx="80" cy="59" r="5"/>
+    <svg id="journeyRoundaboutGraphic" class="journey-roundabout-graphic" viewBox="0 0 180 120" role="img" aria-label="Full roundabout network with selected route highlighted" hidden>
+      <path id="journeyRoundaboutBaseRing" class="journey-roundabout-base-ring" d=""/>
+      <path id="journeyRoundaboutArms" class="journey-roundabout-arms" d=""/>
+      <path id="journeyRoundaboutEntryPath" class="journey-roundabout-selected" d=""/>
+      <path id="journeyRoundaboutPath" class="journey-roundabout-selected" d=""/>
+      <path id="journeyRoundaboutExitPath" class="journey-roundabout-selected" d=""/>
+      <circle id="journeyRoundaboutCenter" class="journey-roundabout-center" cx="90" cy="60" r="18"/>
     </svg>
     <span id="journeyGuidanceDiagnostics" class="journey-guidance__diagnostics">
       Roundabout scan: waiting for route
@@ -259,7 +260,7 @@
   </div>
 
   <script defer src="script/ui.js?v=bottom-sheet-swipe-direction-1"></script>
-  <script defer src="script/main.js?v=roundabout-debug-window-1"></script>
+  <script defer src="script/main.js?v=full-roundabout-hud-1"></script>
 
 </body>
 </html>
