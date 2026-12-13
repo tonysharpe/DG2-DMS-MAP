@@ -3900,3 +3900,25 @@ body {
 .journey-controls .demo-routing-button:hover:not(:disabled) {
   background: #D2E3FC;
 }
+
+
+/* The manoeuvre HUD was intentionally suppressed by older desktop/mobile
+   overrides. Restore it whenever the guidance script unhides the element. */
+body > #journeyControls.journey-controls #journeyGuidance:not([hidden]) {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+#journeyControls #journeyGuidance .journey-direction-arrow {
+  display: inline-flex !important;
+  visibility: visible !important;
+}
+#journeyControls #journeyGuidance #journeyDirectionText {
+  display: block !important;
+  visibility: visible !important;
+}
+#journeyControls #journeyGuidance .journey-guidance__details,
+#journeyControls #journeyGuidance .journey-guidance__distance {
+  display: block !important;
+  visibility: visible !important;
+}
