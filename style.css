@@ -4432,3 +4432,39 @@ body > #journeyGuidance.navigation-guidance-display:not([hidden]) {
     max-height: 88px !important;
   }
 }
+
+
+/* The roundabout slot must show its own graphic whenever roundabout guidance is active. */
+#journeyGuidance #journeyRoundaboutSlot #journeyRoundaboutGraphic:not([hidden]) {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  width: min(190px, 100%) !important;
+  height: 112px !important;
+  flex: 0 1 190px !important;
+}
+#journeyGuidance #journeyRoundaboutSlot #journeyRoundaboutGraphic[hidden] {
+  display: none !important;
+}
+#journeyGuidance #journeyRoundaboutSlot .journey-roundabout-base-ring,
+#journeyGuidance #journeyRoundaboutSlot .journey-roundabout-arms {
+  fill: none !important;
+  stroke: #8b9299 !important;
+  stroke-width: 3.2 !important;
+  stroke-linecap: round !important;
+  stroke-linejoin: round !important;
+}
+#journeyGuidance #journeyRoundaboutSlot .journey-roundabout-selected {
+  fill: none !important;
+  stroke: #0878d1 !important;
+  stroke-width: 5.5 !important;
+  stroke-linecap: round !important;
+  stroke-linejoin: round !important;
+}
+@media(max-width:760px) {
+  #journeyGuidance #journeyRoundaboutSlot #journeyRoundaboutGraphic:not([hidden]) {
+    width: 100% !important;
+    height: min(12vh, 88px) !important;
+    max-height: 88px !important;
+  }
+}
