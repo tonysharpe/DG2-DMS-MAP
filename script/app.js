@@ -1735,8 +1735,7 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
       (Math.atan2(b[0] - a[0], b[1] - a[1]) * 180 / Math.PI + 360) % 360;
     const turnDifference = angle => ((angle + 540) % 360) - 180;
 
-    // Group every consecutive roundabout edge into one traversal, even when
-    // the roundabout is split into several Roads-layer features.
+    // Build roundabout traversal geometry from directed route edges.
     let prefixMetres = 0;
     for (let i = 0; i < edges.length; i++) {
       const edge = edges[i];
@@ -1745,10 +1744,9 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
         let traversal = routeRoundabouts[routeRoundabouts.length - 1];
         const previousEdge = i > 0 ? edges[i - 1] : null;
         const previousRoad = previousEdge ? roadById.get(previousEdge.roadId) : null;
-        const canJoinAcrossTopology = traversal &&
-          traversal.endIndex === i - 1 &&
-          (previousRoad?.roundabout || (previousEdge?.length || 0) === 0);
-        if (!traversal || (!canJoinAcrossTopology && traversal.endIndex !== i - 1)) {
+        const joinsPrevious = traversal && traversal.endIndex === i - 1 &&
+          (previousRoad?.roundabout || previousEdge?.topologyConnection);
+        if (!joinsPrevious) {
           const before = i > 0 ? (edges[i - 1].pts || []) : [];
           traversal = {
             name: road.name || "Roundabout",
@@ -1764,18 +1762,16 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
         }
         traversal.endIndex = i;
         traversal.length += edge.length || 0;
-        const linkGeometry = (edge.pts && edge.pts.length >= 2)
-          ? edge.pts : (road.pts || []);
-        for (const point of linkGeometry) {
+        const geometry = edge.pts?.length >= 2 ? edge.pts : road.pts;
+        for (const point of geometry || []) {
           const last = traversal.points[traversal.points.length - 1];
           if (!last || dist(last, point) > 0.000001) traversal.points.push(point);
         }
         const after = i + 1 < edges.length ? (edges[i + 1].pts || []) : [];
-        traversal.exitPoint = after.length ? after[0] : null;
+        if (after.length) traversal.exitPoint = after[0];
       }
       prefixMetres += edge.length || 0;
     }
-
 
     for (let i = 0; i < edges.length; i++) {
       const edge = edges[i];
