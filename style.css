@@ -3844,3 +3844,39 @@ body {
 }
 
 
+
+
+/* LIVE GUIDANCE · Manoeuvre symbol and distance */
+.journey-guidance {
+  align-items: center;
+  gap: 14px;
+}
+
+.journey-direction-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 58px;
+  width: 58px;
+  height: 58px;
+  border-radius: 12px;
+  background: #e8f0fe;
+  color: #1558b0;
+  font-size: 42px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.journey-guidance__details {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.journey-guidance__distance {
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
