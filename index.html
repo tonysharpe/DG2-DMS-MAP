@@ -217,10 +217,11 @@
       <span id="journeyDirectionDistance" class="journey-guidance__distance"></span>
     </span>
     <svg id="journeyRoundaboutGraphic" class="journey-roundabout-graphic" viewBox="0 0 160 118" role="img" aria-label="Route path through the roundabout" hidden>
-      <circle cx="80" cy="59" r="27" class="journey-roundabout-ring"/>
+      <path id="journeyRoundaboutEntryPath" class="journey-roundabout-entry-path" d=""/>
       <path id="journeyRoundaboutPath" class="journey-roundabout-path" d=""/>
-      <circle id="journeyRoundaboutEntry" class="journey-roundabout-entry" cx="80" cy="59" r="4"/>
-      <circle id="journeyRoundaboutExit" class="journey-roundabout-exit" cx="80" cy="59" r="4"/>
+      <path id="journeyRoundaboutExitPath" class="journey-roundabout-exit-path" d=""/>
+      <circle id="journeyRoundaboutEntry" class="journey-roundabout-entry" cx="80" cy="59" r="5"/>
+      <circle id="journeyRoundaboutExit" class="journey-roundabout-exit" cx="80" cy="59" r="5"/>
     </svg>
     <span id="journeyGuidanceDiagnostics" class="journey-guidance__diagnostics">
       Roundabout scan: waiting for route
