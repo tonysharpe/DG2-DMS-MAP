@@ -589,6 +589,7 @@ function updateJourneyGuidance() {
     updateJourneyGuidanceCore();
   } catch (error) {
     const hud = $("journeyGuidance");
+    const roundaboutHud = $("journeyRoundaboutGuidance");
     const arrow = $("journeyDirectionArrow");
     const graphic = $("journeyRoundaboutGraphic");
     const instruction = $("journeyDirectionText");
@@ -596,6 +597,7 @@ function updateJourneyGuidance() {
     const diagnostics = $("journeyGuidanceDiagnostics");
     if (!journeyStartConfirmed || !hud) return;
     hud.hidden = false;
+    if (roundaboutHud) roundaboutHud.hidden = true;
     if (graphic) graphic.hidden = true;
     if (arrow) {
       arrow.hidden = false;
@@ -614,7 +616,8 @@ function updateJourneyGuidanceCore() {
   updateLiveMarkerHeading();
   updateNavigationDiagnosticsReport();
   const hud = $("journeyGuidance");
-  if (!hud) return;
+  const roundaboutHud = $("journeyRoundaboutGuidance");
+  if (!hud || !roundaboutHud) return;
 
   const arrow = $("journeyDirectionArrow");
   const instruction = $("journeyDirectionText");
@@ -638,10 +641,12 @@ function updateJourneyGuidanceCore() {
 
   if (!journeyStartConfirmed) {
     hud.hidden = true;
+    roundaboutHud.hidden = true;
     return;
   }
   const showWaitingState = (label, detail) => {
     hud.hidden = false;
+    roundaboutHud.hidden = true;
     if (arrow) {
       arrow.hidden = false;
       arrow.textContent = "↑";
@@ -672,6 +677,8 @@ function updateJourneyGuidanceCore() {
   // Keep the HUD visible once a valid route position exists. A drawing error
   // must never suppress ordinary turn guidance.
   if (Number.isFinite(progress.m)) hud.hidden = false;
+  roundaboutHud.hidden = true;
+  roundaboutHud.hidden = true;
   if (arrow) arrow.hidden = false;
   if (roundaboutGraphic) roundaboutGraphic.hidden = true;
   if (roundaboutSlotStatus) {
@@ -716,6 +723,7 @@ function updateJourneyGuidanceCore() {
     nextRoundabout && (!nextJunction || nextRoundabout.metres <= nextJunction.metres)
   );
   if (roundaboutIsNext) {
+    roundaboutHud.hidden = false;
     const approachDistance = Math.max(0, nextRoundabout.metres - progress.m);
     // Keep the road-turn slot as a simple roundabout indicator; the full
     // network diagram belongs in the separate roundabout slot.
