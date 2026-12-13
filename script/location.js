@@ -580,90 +580,8 @@ function isInsideProjectBoundary(latitude, longitude) {
   return inspectGeometry(data);
 }
 
-function updateNavigationDiagnosticsReport(extra = {}) {
-  const panel = $("navigationDiagnosticsReport");
-  const output = $("navigationDiagnosticsText");
-  if (!panel || !output) return;
-  if (!journeyStartConfirmed) {
-    panel.hidden = true;
-    return;
-  }
-  panel.hidden = false;
-  const plan = window.routeGuidancePlan || null;
-  const position = livePosition;
-  const point = position?.point;
-  let progress = null;
-  let offset = null;
-  if (plan?.points?.length >= 2 && Array.isArray(point)) {
-    const match = nearest(point, plan.points);
-    progress = Number.isFinite(match.m) ? match.m : null;
-    offset = Number.isFinite(match.offset) ? match.offset : null;
-  }
-  const junctions = plan?.junctions || [];
-  const upcoming = Number.isFinite(progress)
-    ? junctions.find(item => item.metres >= progress - 2)
-    : null;
-  const roundabouts = plan?.roundabouts || [];
-  const nextRoundabout = Number.isFinite(progress)
-    ? roundabouts.find(item => item.metres + item.length >= progress - 2)
-    : null;
-  const build = plan?.diagnostics || {};
-  const counts = build.turnCounts || {};
-  const lines = [
-    "RUNTIME",
-    "Navigation started: " + journeyStartConfirmed,
-    "Demo: " + (demoRunning ? (demoPaused ? "paused" : "running") : "off") +
-      " | speed: " + DEMO_SPEED_METRES_PER_SECOND + " m/s",
-    "Position object: " + Boolean(position) +
-      " | projected point: " + (Array.isArray(point) ? point.join(", ") : "missing"),
-    "Inside project boundary: " + (demoRunning ? "simulation bypass" : (position ? isInsideProjectBoundary(position.latitude, position.longitude) : "no position")),
-    "Route layer: " + Boolean(routeLayer) +
-      " | route plan: " + Boolean(plan),
-    "Route points: " + (plan?.points?.length || 0) +
-      " | route edges: " + (plan?.routeEdgeCount ?? "n/a"),
-    "Matched progress: " + (progress === null ? "unavailable" : progress.toFixed(1) + " m") +
-      " | lateral offset: " + (offset === null ? "unavailable" : offset.toFixed(1) + " m"),
-    "",
-    "ROUTE-BUILD TURN DIAGNOSTICS",
-    "Built at: " + (build.builtAt || "not recorded"),
-    "Transitions checked: " + (counts.transitionsChecked ?? "n/a"),
-    "Degree junctions: " + (counts.degreeJunctions ?? "n/a") +
-      " | road-link transitions: " + (counts.roadLinkTransitions ?? "n/a"),
-    "Turns added: " + (counts.added ?? junctions.length) +
-      " | insufficient geometry: " + (counts.missingGeometry ?? "n/a"),
-    "Skipped topology: " + (counts.skippedTopology ?? "n/a") +
-      " | same road: " + (counts.skippedSameRoad ?? "n/a") +
-      " | roundabout: " + (counts.skippedRoundabout ?? "n/a"),
-    "Junction instructions stored: " + junctions.length,
-    "Next turn: " + (upcoming ? upcoming.instruction + " in " + Math.round(upcoming.metres - progress) + " m" : "none"),
-    "Next roundabout: " + (nextRoundabout ? nextRoundabout.name + " in " + Math.round(nextRoundabout.metres - progress) + " m" : "none"),
-    "",
-    "GENERATED TURN LIST"
-  ];
-  if (junctions.length) {
-    junctions.slice(0, 30).forEach((item,index) => lines.push(
-      (index+1)+". "+item.instruction+" at "+Number(item.metres).toFixed(1)+" m"+
-      " | "+(item.turnDegrees ?? "?")+" deg"+
-      " | roads "+(item.incomingRoadId ?? "?")+" -> "+(item.outgoingRoadId ?? "?")
-    ));
-  } else lines.push("No turn instructions were generated for this route.");
-  lines.push("", "ROUTE TRANSITION TRACE (first 40)");
-  const transitions = build.transitions || [];
-  if (transitions.length) transitions.slice(0,40).forEach((item,index) => lines.push(
-    (index+1)+". "+Number(item.metres).toFixed(1)+" m | "+item.result+
-    " | "+item.reason+" | "+item.incomingRoad+" -> "+item.outgoingRoad+
-    " | degree "+item.neighbourCount+
-    " | pts "+item.incomingPointCount+"/"+item.outgoingPointCount+
-    " | bearings "+(item.incomingBearing ?? "?")+"/"+(item.outgoingBearing ?? "?")
-  ));
-  else lines.push("No transition trace recorded.");
-  lines.push("", "CURRENT DISPLAY");
-  lines.push("HUD visible: " + Boolean($("journeyGuidance") && !$("journeyGuidance").hidden));
-  lines.push("Arrow hidden: " + Boolean($("journeyDirectionArrow")?.hidden));
-  lines.push("Instruction text: " + ($("journeyDirectionText")?.textContent || "missing"));
-  lines.push("Roundabout SVG hidden: " + Boolean($("journeyRoundaboutGraphic")?.hidden));
-  if (extra.error) lines.push("Last error: " + extra.error);
-  output.textContent = lines.join("\n");
+function updateNavigationDiagnosticsReport() {
+  // The standalone diagnostics report has been removed from the navigation UI.
 }
 
 function updateJourneyGuidance() {
@@ -826,8 +744,9 @@ function updateJourneyGuidanceCore() {
         const minX=Math.min(...ringPoints.map(p=>p[0])), maxX=Math.max(...ringPoints.map(p=>p[0]));
         const minY=Math.min(...ringPoints.map(p=>p[1])), maxY=Math.max(...ringPoints.map(p=>p[1]));
         const spanX=Math.max(maxX-minX,0.000001), spanY=Math.max(maxY-minY,0.000001);
-        // The ring always occupies the same 76 px maximum diameter in the fixed SVG.
-        const scale=76/Math.max(spanX,spanY);
+        // Normalize the ring to a stable 68 px diameter. Clip connected arm
+        // stubs to a short network-distance segment so the full junction fits.
+        const scale=68/Math.max(spanX,spanY);
         const cx=(minX+maxX)/2, cy=(minY+maxY)/2;
         const project=p=>[90+(p[0]-cx)*scale,60-(p[1]-cy)*scale];
         const pathData=points=>points.filter(valid).map((p,i)=>{const q=project(p);return (i?"L":"M")+q[0].toFixed(1)+" "+q[1].toFixed(1);}).join(" ");
@@ -849,11 +768,11 @@ function updateJourneyGuidanceCore() {
         };
         // Neutral complete roundabout and every connected arm.
         setPath("journeyRoundaboutBaseRing",ringLinks.map(link=>pathData(link.pts)).join(" "));
-        setPath("journeyRoundaboutArms",armLinks.map(link=>pathData(link.pts)).join(" "));
+        setPath("journeyRoundaboutArms",armLinks.map(link=>pathData(clipStub(link.pts,false,18))).join(" "));
         // Blue only the route's short approach stub, ring traversal and exit stub.
-        setPath("journeyRoundaboutEntryPath",pathData(clipStub(routeEntry,true,25)));
+        setPath("journeyRoundaboutEntryPath",pathData(clipStub(routeEntry,true,18)));
         setPath("journeyRoundaboutPath",pathData(routeRing));
-        setPath("journeyRoundaboutExitPath",pathData(clipStub(routeExit,false,25)));
+        setPath("journeyRoundaboutExitPath",pathData(clipStub(routeExit,false,18)));
         roundaboutGraphic.hidden=false;
         roundaboutGraphic.setAttribute("viewBox","0 0 180 120");
         if(arrow) { arrow.hidden=false; arrow.textContent="—"; }
