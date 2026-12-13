@@ -1770,10 +1770,12 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
           const roundaboutNetworkRoads = allRoadCandidates.filter(candidate =>
             isRoundaboutLink(candidate.properties)
           );
-          const roundaboutNodeIds = new Set(roads
-            .filter(candidate => candidate.roundabout)
-            .flatMap(candidate => (candidate.cuts || []).map(cut => cut.node))
-          );
+          const roundaboutNodeIds = new Set();
+          for (const candidate of roundaboutNetworkRoads) {
+            const link = prebuiltRoutingLinks.get(candidate.sourceFeatureIndex + ":" + candidate.sourcePartIndex);
+            if (link?.startNode != null) roundaboutNodeIds.add(link.startNode);
+            if (link?.endNode != null) roundaboutNodeIds.add(link.endNode);
+          }
           const networkRingLinks = roundaboutNetworkRoads.map(candidate => {
             const routed = roads.find(road => road.id === candidate.id);
             return {
@@ -1784,21 +1786,17 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
             };
           });
           const networkArms = [];
-          for (const candidate of roads) {
-            if (candidate.roundabout) continue;
-            for (const cut of candidate.cuts || []) {
-              if (!roundaboutNodeIds.has(cut.node)) continue;
-              const total = candidate.ms[candidate.ms.length - 1];
-              const fromM = Math.max(0, cut.m - 25);
-              const toM = Math.min(total, cut.m + 25);
-              const armPoints = section(candidate, fromM, toM);
-              if (armPoints.length >= 2) networkArms.push({
-                roadId: candidate.id,
-                name: candidate.name,
-                length: Math.max(0, toM - fromM) * candidate.length / total,
-                pts: armPoints
-              });
-            }
+          for (const candidate of allRoadCandidates) {
+            if (isRoundaboutLink(candidate.properties) || !Array.isArray(candidate.pts) || candidate.pts.length < 2) continue;
+            const link = prebuiltRoutingLinks.get(candidate.sourceFeatureIndex + ":" + candidate.sourcePartIndex);
+            if (!link) continue;
+            if (!roundaboutNodeIds.has(link.startNode) && !roundaboutNodeIds.has(link.endNode)) continue;
+            networkArms.push({
+              roadId: candidate.id,
+              name: candidate.properties?.Name || candidate.properties?.name || candidate.id,
+              length: 0,
+              pts: candidate.pts
+            });
           }
           activeRoundabout = {
             name: edge.name || road?.name || "Roundabout",
