@@ -4491,3 +4491,76 @@ body > #journeyGuidance.navigation-guidance-display:not([hidden]) {
   fill:none !important; stroke:#0878d1 !important; stroke-width:5.5 !important;
   stroke-linecap:round !important; stroke-linejoin:round !important;
 }
+
+
+/* Two independent navigation displays: road turn and next roundabout. */
+body > #journeyGuidance.navigation-turn-display,
+body > #journeyRoundaboutGuidance.navigation-roundabout-display {
+  position: fixed !important;
+  z-index: 1600 !important;
+  top: max(14px, env(safe-area-inset-top)) !important;
+  bottom: auto !important;
+  transform: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+  width: min(360px, calc(50vw - 24px)) !important;
+  min-height: 118px !important;
+  margin: 0 !important;
+  padding: 10px !important;
+  border: 1px solid rgba(50,60,70,.2) !important;
+  border-radius: 14px !important;
+  background: rgba(255,255,255,.86) !important;
+  color: #202124 !important;
+  box-shadow: 0 5px 22px rgba(20,30,40,.18) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  pointer-events: none !important;
+}
+body > #journeyGuidance.navigation-turn-display { left: max(12px, calc(50% - 372px)) !important; right: auto !important; }
+body > #journeyRoundaboutGuidance.navigation-roundabout-display { right: max(12px, calc(50% - 372px)) !important; left: auto !important; }
+body > #journeyGuidance.navigation-turn-display[hidden],
+body > #journeyRoundaboutGuidance.navigation-roundabout-display[hidden] { display:none !important; }
+#journeyGuidance .journey-turn-slot,
+#journeyRoundaboutGuidance .journey-turn-slot {
+  display:flex !important; flex-direction:column !important; align-items:center !important;
+  justify-content:center !important; width:100% !important; min-width:0 !important;
+  min-height:96px !important; padding:8px !important; border:2px solid rgba(55,65,75,.5) !important;
+  border-radius:10px !important; background:rgba(255,255,255,.4) !important; box-sizing:border-box !important;
+}
+#journeyGuidance .journey-turn-slot__heading,
+#journeyRoundaboutGuidance .journey-turn-slot__heading {
+  display:block !important; font-size:11px !important; font-weight:800 !important;
+  letter-spacing:.06em; text-transform:uppercase; text-align:center;
+}
+#journeyGuidance .journey-turn-slot__content { display:flex !important; align-items:center !important; justify-content:center !important; gap:10px; }
+#journeyGuidance .journey-direction-arrow { display:inline-flex !important; flex:0 0 64px !important; width:64px !important; height:64px !important; }
+#journeyGuidance .journey-guidance__details { display:flex !important; flex-direction:column; align-items:flex-start !important; min-width:0; }
+#journeyGuidance #journeyDirectionText { display:block !important; font-size:clamp(16px,2vw,23px) !important; font-weight:750; }
+#journeyGuidance .journey-guidance__distance { font-size:16px !important; font-weight:700; }
+#journeyRoundaboutGuidance #journeyRoundaboutGraphic:not([hidden]) {
+  display:block !important; visibility:visible !important; opacity:1 !important;
+  width:100% !important; max-width:190px !important; height:112px !important; min-height:96px !important;
+}
+#journeyRoundaboutGuidance #journeyRoundaboutGraphic[hidden] { display:none !important; }
+#journeyRoundaboutGuidance .journey-roundabout-base-ring,
+#journeyRoundaboutGuidance .journey-roundabout-arms { fill:none !important; stroke:#89929b !important; stroke-width:3.2 !important; stroke-linecap:round !important; stroke-linejoin:round !important; }
+#journeyRoundaboutGuidance .journey-roundabout-selected { fill:none !important; stroke:#0878d1 !important; stroke-width:5.5 !important; stroke-linecap:round !important; stroke-linejoin:round !important; }
+@media(max-width:760px) {
+  body > #journeyGuidance.navigation-turn-display,
+  body > #journeyRoundaboutGuidance.navigation-roundabout-display {
+    top:max(8px,env(safe-area-inset-top)) !important;
+    width:calc(50vw - 12px) !important; min-height:112px !important; max-height:20vh !important;
+    height:20vh !important; padding:5px !important; border-radius:10px !important;
+  }
+  body > #journeyGuidance.navigation-turn-display { left:6px !important; }
+  body > #journeyRoundaboutGuidance.navigation-roundabout-display { right:6px !important; }
+  #journeyGuidance .journey-turn-slot,
+  #journeyRoundaboutGuidance .journey-turn-slot { min-height:0 !important; padding:4px !important; }
+  #journeyGuidance .journey-turn-slot__content { flex-direction:column !important; gap:2px !important; }
+  #journeyGuidance .journey-direction-arrow { flex-basis:44px !important; width:44px !important; height:44px !important; font-size:34px !important; }
+  #journeyGuidance #journeyDirectionText { font-size:clamp(10px,2.8vw,14px) !important; text-align:center !important; }
+  #journeyGuidance .journey-guidance__details { align-items:center !important; text-align:center !important; }
+  #journeyRoundaboutGuidance #journeyRoundaboutGraphic:not([hidden]) { height:12vh !important; min-height:72px !important; max-height:88px !important; }
+}
