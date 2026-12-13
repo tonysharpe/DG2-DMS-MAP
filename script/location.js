@@ -789,16 +789,31 @@ function updateJourneyGuidanceCore() {
         const scale = 50 / ringDiameter;
         const cx = (minX+maxX)/2, cy = (minY+maxY)/2;
         const projectUnrotated = p => [50+(p[0]-cx)*scale,50-(p[1]-cy)*scale];
-        // Rotate the complete diagram so the approach road points upward
-        // from the bottom of the display toward the roundabout.
+        // Rotate the complete diagram so the approach points vertically
+        // upward from the bottom edge into the centre of the roundabout.
+        // Determine the ring-side endpoint geometrically rather than assuming
+        // that routeEntry coordinates are stored in travel order.
         let approachRotation = 0;
-        if (routeEntry.length >= 2) {
-          const approachOuter = projectUnrotated(routeEntry[0]);
-          const approachJoin = projectUnrotated(routeEntry[routeEntry.length-1]);
-          const dx = approachOuter[0] - approachJoin[0];
-          const dy = approachOuter[1] - approachJoin[1];
+        if (routeEntry.length >= 2 && ringPoints.length) {
+          const endpointDistanceToRing = point => {
+            let nearest = Infinity;
+            for (const ringPoint of ringPoints) {
+              const dx = point[0] - ringPoint[0];
+              const dy = point[1] - ringPoint[1];
+              nearest = Math.min(nearest, dx*dx + dy*dy);
+            }
+            return nearest;
+          };
+          const first = routeEntry[0];
+          const last = routeEntry[routeEntry.length-1];
+          const firstIsRingSide = endpointDistanceToRing(first) <= endpointDistanceToRing(last);
+          const ringEnd = projectUnrotated(firstIsRingSide ? first : last);
+          const outerEnd = projectUnrotated(firstIsRingSide ? last : first);
+          const dx = ringEnd[0] - outerEnd[0];
+          const dy = ringEnd[1] - outerEnd[1];
           if (Math.hypot(dx,dy) > 1e-9) {
-            approachRotation = Math.PI/2 - Math.atan2(dy,dx);
+            const approachAngle = Math.atan2(dy,dx);
+            approachRotation = -Math.PI/2 - approachAngle;
           }
         }
         const cosRotation = Math.cos(approachRotation);
