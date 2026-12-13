@@ -677,59 +677,48 @@ function updateJourneyGuidance() {
       ? "Roundabout ahead" : "Enter roundabout";
     distanceLabel.textContent = Math.round(approachDistance) + " m";
 
-    let geometryDrawn = false;
-    if (roundaboutGraphic && roundaboutPath) {
-      const valid = point => Array.isArray(point) &&
-        Number.isFinite(point[0]) && Number.isFinite(point[1]);
-      const entryPoints = (nextRoundabout.entryPoints || []).filter(valid);
-      const ringPoints = (nextRoundabout.points || []).filter(valid);
-      const exitPoints = (nextRoundabout.exitPoints || []).filter(valid);
-      if (ringPoints.length >= 2) {
-        const allPoints = [...entryPoints, ...ringPoints, ...exitPoints];
-        const xs = allPoints.map(point => point[0]);
-        const ys = allPoints.map(point => point[1]);
-        const minX = Math.min(...xs), maxX = Math.max(...xs);
-        const minY = Math.min(...ys), maxY = Math.max(...ys);
-        const spanX = Math.max(maxX - minX, 0.000001);
-        const spanY = Math.max(maxY - minY, 0.000001);
-        const scale = Math.min(132 / spanX, 82 / spanY);
-        const offsetX = (160 - spanX * scale) / 2;
-        const offsetY = (100 - spanY * scale) / 2;
-        const project = point => [
-          offsetX + (point[0] - minX) * scale,
-          9 + offsetY + (maxY - point[1]) * scale
-        ];
-        const pathData = points => points.map((point, index) => {
-          const p = project(point);
-          return (index ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1);
-        }).join(" ");
-        const entryPath = $("journeyRoundaboutEntryPath");
-        const exitPath = $("journeyRoundaboutExitPath");
-        if (entryPath) entryPath.setAttribute("d", entryPoints.length >= 2 ? pathData(entryPoints) : "");
-        roundaboutPath.setAttribute("d", pathData(ringPoints));
-        if (exitPath) exitPath.setAttribute("d", exitPoints.length >= 2 ? pathData(exitPoints) : "");
-        if (roundaboutEntry && entryPoints.length) {
-          const p = project(entryPoints[entryPoints.length - 1]);
-          roundaboutEntry.setAttribute("cx", p[0]);
-          roundaboutEntry.setAttribute("cy", p[1]);
+    if (roundaboutGraphic) {
+      const valid = point => Array.isArray(point) && Number.isFinite(point[0]) && Number.isFinite(point[1]);
+      const ringLinks = (nextRoundabout.networkRingLinks || []).filter(link => Array.isArray(link.pts) && link.pts.length >= 2);
+      const armLinks = (nextRoundabout.networkArms || []).filter(link => Array.isArray(link.pts) && link.pts.length >= 2);
+      const routeEntry = (nextRoundabout.entryPoints || []).filter(valid);
+      const routeRing = (nextRoundabout.points || []).filter(valid);
+      const routeExit = (nextRoundabout.exitPoints || []).filter(valid);
+      const allNetwork = [...ringLinks.flatMap(link => link.pts.filter(valid)), ...armLinks.flatMap(link => link.pts.filter(valid))];
+      const selectedRoute = [...routeEntry, ...routeRing, ...routeExit];
+      const allPoints = [...allNetwork, ...selectedRoute];
+      if (allPoints.length >= 2) {
+        // Fixed viewBox and scale make every roundabout the same apparent size.
+        // Fit the complete network ring, while drawing only short stubs for arms.
+        const xs = allPoints.map(p => p[0]), ys = allPoints.map(p => p[1]);
+        const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+        const spanX = Math.max(maxX-minX, 0.000001), spanY = Math.max(maxY-minY, 0.000001);
+        const scale = Math.min(116/spanX, 82/spanY);
+        const ox = (180-spanX*scale)/2, oy = (120-spanY*scale)/2;
+        const project = p => [ox+(p[0]-minX)*scale, oy+(maxY-p[1])*scale];
+        const pathData = points => points.filter(valid).map((p,i) => { const q=project(p); return (i?"L":"M")+q[0].toFixed(1)+" "+q[1].toFixed(1); }).join(" ");
+        const setPath = (id,d) => $(id)?.setAttribute("d",d);
+        // Neutral full ring and every connected arm.
+        setPath("journeyRoundaboutBaseRing", ringLinks.map(link=>pathData(link.pts)).join(" "));
+        setPath("journeyRoundaboutArms", armLinks.map(link=>pathData(link.pts)).join(" "));
+        // Highlight the selected directed approach, circulation and departure.
+        setPath("journeyRoundaboutEntryPath", pathData(routeEntry));
+        setPath("journeyRoundaboutPath", pathData(routeRing));
+        setPath("journeyRoundaboutExitPath", pathData(routeExit));
+        const centerPoints = ringLinks.flatMap(link=>link.pts.filter(valid));
+        if (centerPoints.length) {
+          const cx=centerPoints.reduce((n,p)=>n+project(p)[0],0)/centerPoints.length;
+          const cy=centerPoints.reduce((n,p)=>n+project(p)[1],0)/centerPoints.length;
+          const circle=$("journeyRoundaboutCenter");
+          if(circle){circle.setAttribute("cx",cx);circle.setAttribute("cy",cy);}
         }
-        if (roundaboutExit && exitPoints.length) {
-          const p = project(exitPoints[0]);
-          roundaboutExit.setAttribute("cx", p[0]);
-          roundaboutExit.setAttribute("cy", p[1]);
-        }
+        roundaboutGraphic.setAttribute("viewBox","0 0 180 120");
         roundaboutGraphic.hidden = false;
-        geometryDrawn = true;
+        if (arrow) arrow.hidden = true;
         if (diagnostics) diagnostics.textContent =
-          "Network geometry · approach " + entryPoints.length +
-          " points · roundabout " + ringPoints.length +
-          " points · exit " + exitPoints.length + " points";
+          "Network roundabout: " + ringLinks.length + " ring links, " + armLinks.length +
+          " arms; selected route " + routeEntry.length + "/" + routeRing.length + "/" + routeExit.length + " points.";
       }
-    }
-    if (!geometryDrawn) {
-      if (roundaboutGraphic) roundaboutGraphic.hidden = true;
-      if (diagnostics) diagnostics.textContent =
-        "Geometry incomplete · entry " + entryPoints.length + " · ring " + ringPoints.length + " · exit " + exitPoints.length + " · name " + String(nextRoundabout.name || "(unnamed)");
     }
     hud.hidden = false;
     return;
