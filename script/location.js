@@ -783,20 +783,39 @@ function updateJourneyGuidanceCore() {
           "Main HUD geometry: ring "+ringLinks.length+" links; arms "+armLinks.length+
           "; selected approach/ring/exit "+routeEntry.length+"/"+routeRing.length+"/"+routeExit.length+" points.";
       } else {
-        roundaboutGraphic.hidden=true;
-        if(arrow) {
-          arrow.hidden=false;
-          arrow.textContent="—";
+        // Always draw a visible roundabout in the dedicated slot. If the
+        // Roads layer did not supply a complete ring, use a stable schematic
+        // ring and four arm stubs rather than hiding the SVG.
+        const base = $("journeyRoundaboutBaseRing");
+        const arms = $("journeyRoundaboutArms");
+        const schematicRing = "M 90 20 C 112 20 130 38 130 60 C 130 82 112 100 90 100 C 68 100 50 82 50 60 C 50 38 68 20 90 20 Z";
+        const schematicArms = "M 90 20 L 90 5 M 130 60 L 148 60 M 90 100 L 90 115 M 50 60 L 32 60";
+        if (base) base.setAttribute("d", schematicRing);
+        if (arms) arms.setAttribute("d", schematicArms);
+        const setFallbackPath = (id, points) => {
+          const node = $(id);
+          if (node && points.length >= 2) {
+            const d = points.map((p,i) => (i ? "L" : "M") + (90 + (p[0] - (ringPoints[0]?.[0] || 0)) * 1000).toFixed(1) + " " + (60 - (p[1] - (ringPoints[0]?.[1] || 0)) * 1000).toFixed(1)).join(" ");
+            node.setAttribute("d", d);
+          } else if (node) node.setAttribute("d", "");
+        };
+        // Keep selected sections highlighted where their network geometry exists.
+        setFallbackPath("journeyRoundaboutEntryPath", routeEntry);
+        setFallbackPath("journeyRoundaboutPath", routeRing);
+        setFallbackPath("journeyRoundaboutExitPath", routeExit);
+        roundaboutGraphic.setAttribute("viewBox", "0 0 180 120");
+        roundaboutGraphic.hidden = false;
+        if (roundaboutSlotStatus) {
+          roundaboutSlotStatus.hidden = false;
+          roundaboutSlotStatus.textContent = "Schematic roundabout; network ring unavailable";
         }
-        if(roundaboutSlotStatus) {
-          roundaboutSlotStatus.hidden=false;
-          roundaboutSlotStatus.textContent="Roundabout detected; network ring geometry unavailable";
-        }
-        if(diagnostics)diagnostics.textContent="Roundabout detected, but complete network ring geometry is unavailable.";
+        if (diagnostics) diagnostics.textContent = "Roundabout detected; showing schematic fallback.";
       }
       } catch (renderError) {
         roundaboutGraphic.hidden = false;
+        roundaboutGraphic.setAttribute("viewBox","0 0 180 120");
         $("journeyRoundaboutBaseRing")?.setAttribute("d","M 90 20 C 112 20 130 38 130 60 C 130 82 112 100 90 100 C 68 100 50 82 50 60 C 50 38 68 20 90 20 Z");
+        $("journeyRoundaboutArms")?.setAttribute("d","M 90 20 L 90 5 M 130 60 L 148 60 M 90 100 L 90 115 M 50 60 L 32 60");
         $("journeyRoundaboutArms")?.setAttribute("d","M 90 20 L 90 5 M 130 60 L 148 60 M 90 100 L 90 115 M 50 60 L 32 60");
         if (arrow) {
           arrow.hidden = false;
