@@ -614,8 +614,7 @@ function updateJourneyGuidance() {
   // until the vehicle has passed the final roundabout link.
   if (nextRoundabout) {
     const approachDistance = Math.max(0, nextRoundabout.metres - progress.m);
-    arrow.hidden = false;
-    arrow.textContent = "⟳";
+    arrow.hidden = true;
     instruction.textContent = approachDistance > 8
       ? "Roundabout ahead" : "Enter roundabout";
     distanceLabel.textContent = Math.round(approachDistance) + " m";
@@ -625,12 +624,12 @@ function updateJourneyGuidance() {
       const valid = point => Array.isArray(point) &&
         Number.isFinite(point[0]) && Number.isFinite(point[1]);
       const ringPoints = (nextRoundabout.points || []).filter(valid);
-      const entryPoints = [nextRoundabout.entryPoint, ringPoints[0]].filter(valid);
-      const exitPoints = [ringPoints[ringPoints.length - 1], nextRoundabout.exitPoint].filter(valid);
-      const geometry = [...entryPoints, ...ringPoints, ...exitPoints];
+      const entry = valid(nextRoundabout.entryPoint) ? nextRoundabout.entryPoint : null;
+      const exit = valid(nextRoundabout.exitPoint) ? nextRoundabout.exitPoint : null;
       if (ringPoints.length >= 2) {
-        const xs = geometry.map(point => point[0]);
-        const ys = geometry.map(point => point[1]);
+        const allPoints = [...(entry ? [entry] : []), ...ringPoints, ...(exit ? [exit] : [])];
+        const xs = allPoints.map(point => point[0]);
+        const ys = allPoints.map(point => point[1]);
         const minX = Math.min(...xs), maxX = Math.max(...xs);
         const minY = Math.min(...ys), maxY = Math.max(...ys);
         const spanX = Math.max(maxX - minX, 0.000001);
@@ -648,29 +647,32 @@ function updateJourneyGuidance() {
         }).join(" ");
         const entryPath = $("journeyRoundaboutEntryPath");
         const exitPath = $("journeyRoundaboutExitPath");
-        if (entryPath) entryPath.setAttribute("d", pathData(entryPoints));
+        if (entryPath) entryPath.setAttribute("d", entry ? pathData([entry, ringPoints[0]]) : "");
         roundaboutPath.setAttribute("d", pathData(ringPoints));
-        if (exitPath) exitPath.setAttribute("d", pathData(exitPoints));
-        if (valid(nextRoundabout.entryPoint)) {
-          const p = project(nextRoundabout.entryPoint);
+        if (exitPath) exitPath.setAttribute("d", exit ? pathData([ringPoints[ringPoints.length - 1], exit]) : "");
+        if (roundaboutEntry && entry) {
+          const p = project(entry);
           roundaboutEntry.setAttribute("cx", p[0]);
           roundaboutEntry.setAttribute("cy", p[1]);
         }
-        if (valid(nextRoundabout.exitPoint)) {
-          const p = project(nextRoundabout.exitPoint);
+        if (roundaboutExit && exit) {
+          const p = project(exit);
           roundaboutExit.setAttribute("cx", p[0]);
           roundaboutExit.setAttribute("cy", p[1]);
         }
         roundaboutGraphic.hidden = false;
         geometryDrawn = true;
-      } else {
-        roundaboutGraphic.hidden = true;
-        if (diagnostics) {
-          diagnostics.textContent = "Roundabout detected, but route geometry has fewer than two usable points.";
-        }
+        if (diagnostics) diagnostics.textContent =
+          "Roundabout geometry: " + ringPoints.length + " route points · entry " +
+          (entry ? "mapped" : "not linked") + " · exit " + (exit ? "mapped" : "not linked");
       }
     }
-    if (geometryDrawn) arrow.hidden = true;
+    if (!geometryDrawn) {
+      if (roundaboutGraphic) roundaboutGraphic.hidden = true;
+      if (diagnostics) diagnostics.textContent =
+        "Roundabout detected, but no usable route geometry was supplied (" +
+        ((nextRoundabout.points || []).length) + " points).";
+    }
     hud.hidden = false;
     return;
   }
