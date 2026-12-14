@@ -209,31 +209,21 @@
   </aside>
 
 
-  <!-- Independent road-turn display. -->
+  <!-- Unified navigation HUD: one manoeuvre image and its description. -->
   <div id="journeyGuidance" class="journey-guidance navigation-guidance-display navigation-turn-display" hidden aria-live="polite">
-    <section id="journeyArrowSlot" class="journey-turn-slot journey-turn-slot--arrow" aria-label="Next road turn">
-      <span class="journey-turn-slot__heading">Next turn</span>
-      <span class="journey-turn-slot__content">
-        <span id="journeyDirectionArrow" class="journey-direction-arrow" aria-hidden="true">↑</span>
-        <span class="journey-guidance__details">
-          <span id="journeyDirectionText">Continue straight</span>
-          <span id="journeyDirectionDistance" class="journey-guidance__distance"></span>
-        </span>
-      </span>
-    </section>
-  </div>
-  <!-- Independent roundabout display, shown only when the next manoeuvre is a roundabout. -->
-  <div id="journeyRoundaboutGuidance" class="journey-guidance navigation-guidance-display navigation-roundabout-display" hidden aria-live="polite">
-    <section id="journeyRoundaboutSlot" class="journey-turn-slot journey-turn-slot--roundabout" aria-label="Next roundabout route">
-      <span class="journey-turn-slot__heading">Next roundabout</span>
-      <span id="journeyRoundaboutSlotStatus" class="journey-turn-slot__status">Waiting for roundabout</span>
-      <svg id="journeyRoundaboutGraphic" class="journey-roundabout-graphic" viewBox="0 0 180 120" role="img" aria-label="Roundabout Roads-layer geometry with selected route highlighted" hidden>
+    <section id="journeyArrowSlot" class="journey-turn-slot journey-turn-slot--arrow" aria-label="Next manoeuvre image">
+      <span id="journeyDirectionArrow" class="journey-direction-arrow" aria-hidden="true">↑</span>
+      <svg id="journeyRoundaboutGraphic" class="journey-roundabout-graphic" viewBox="0 0 100 100" role="img" aria-label="Roundabout Roads-layer geometry with selected route highlighted" hidden>
         <path id="journeyRoundaboutBaseRing" class="journey-roundabout-base-ring" d=""/>
         <path id="journeyRoundaboutArms" class="journey-roundabout-arms" d=""/>
         <path id="journeyRoundaboutEntryPath" class="journey-roundabout-selected" d=""/>
         <path id="journeyRoundaboutPath" class="journey-roundabout-selected" d=""/>
         <path id="journeyRoundaboutExitPath" class="journey-roundabout-selected" d=""/>
       </svg>
+    </section>
+    <section class="journey-guidance__details" aria-label="Next junction details">
+      <span id="journeyDirectionText">Continue straight</span>
+      <span id="journeyDirectionDistance" class="journey-guidance__distance"></span>
     </section>
   </div>
   <!-- MAP -->
