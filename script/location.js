@@ -857,15 +857,18 @@ function updateJourneyGuidanceCore() {
           const type = String(link.properties?.type || "").trim().toLowerCase();
           const colors = roadPalette[type] || ["--map-road-outline", "--map-unknown-road"];
           const points = link.pts.filter(valid);
-          // The casing and surface together retain an 11 px road width.
-          addLine(points, roadColor(colors[0]), 11);
+          // Every HUD road uses the minor-road casing. Rounded caps and joins
+          // overlap at shared nodes so connected casings blend together.
+          addLine(points, roadColor("--map-road-outline"), 11);
           addLine(points, roadColor(colors[1]), 7.5);
         };
         ringLinks.forEach(addStyledRoad);
         armLinks.forEach(addStyledRoad);
-        addLine(routeEntry, "#0878d1", 11);
-        addLine(routeRing, "#0878d1", 11);
-        addLine(routeExit, "#0878d1", 11);
+        // White route casing first, then the main-navigation blue centre.
+        for (const routePoints of [routeEntry, routeRing, routeExit]) {
+          addLine(routePoints, "#ffffff", 13);
+          addLine(routePoints, "#0878d1", 9);
+        }
         roundaboutGraphic.setAttribute("viewBox","0 0 100 100");
         roundaboutGraphic.setAttribute("preserveAspectRatio","xMidYMid meet");
         roundaboutGraphic.setAttribute("width","100");
@@ -1023,13 +1026,17 @@ function updateJourneyGuidanceCore() {
           const type = String(road.properties?.type || "").trim().toLowerCase();
           const colors = palette[type] || ["--map-road-outline", "--map-unknown-road"];
           const roadPoints = road.pts.filter(validPoint);
-          addLine(roadPoints, cssColor(colors[0]), 11);
+          // Use the minor-road casing for every connected road in the HUD.
+          addLine(roadPoints, cssColor("--map-road-outline"), 11);
           addLine(roadPoints, cssColor(colors[1]), 7.5);
         }
 
         // Overlay the actual route through the junction in blue.
-        addLine(incomingPoints, "#0878d1", 11);
-        addLine(outgoingPoints, "#0878d1", 11);
+        // White outline beneath the same blue used by the main route display.
+        addLine(incomingPoints, "#ffffff", 13);
+        addLine(outgoingPoints, "#ffffff", 13);
+        addLine(incomingPoints, "#0878d1", 9);
+        addLine(outgoingPoints, "#0878d1", 9);
 
         roundaboutGraphic.setAttribute("viewBox", "0 0 100 100");
         roundaboutGraphic.setAttribute("preserveAspectRatio", "xMidYMid meet");
