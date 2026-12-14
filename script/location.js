@@ -857,9 +857,14 @@ function updateJourneyGuidanceCore() {
         for (const points of styledRoads) {
           addLine(points, roadColor("--map-public-road"), 7.5);
         }
-        // White route casing first, then the main-navigation blue centre.
-        for (const routePoints of [routeEntry, routeRing, routeExit]) {
+        // Draw the complete route casing first, then its blue centreline.
+        // This keeps the entry, ring and exit visually joined at transitions.
+        const roundaboutRouteParts = [routeEntry, routeRing, routeExit]
+          .filter(points => points.length >= 2);
+        for (const routePoints of roundaboutRouteParts) {
           addLine(routePoints, "#ffffff", 13);
+        }
+        for (const routePoints of roundaboutRouteParts) {
           addLine(routePoints, "#0878d1", 9);
         }
         roundaboutGraphic.setAttribute("viewBox","0 0 100 100");
