@@ -684,19 +684,16 @@ function updateJourneyGuidanceCore() {
       : item.metres + Math.max(0, Number(item.length) || 0);
     return progress.m <= end;
   });
-  // Show the roundabout diagram only while route progress is on its entry link
-  // or within the roundabout itself; suppress it once the exit link begins.
-  const roundaboutApproachStart = nextRoundabout
-    ? nextRoundabout.metres - Math.max(0, Number(nextRoundabout.entryLength) || 0)
-    : Infinity;
+  // Show the roundabout diagram as soon as this is the next guided
+  // roundabout and its countdown is active. Keep it visible before the
+  // entry link as well as on the ring, but hide it after the recorded exit.
   const roundaboutEnd = nextRoundabout
     ? (Number.isFinite(Number(nextRoundabout.endMetres))
         ? Number(nextRoundabout.endMetres)
         : nextRoundabout.metres + Math.max(0, Number(nextRoundabout.length) || 0))
     : -Infinity;
   const onRoundaboutApproachOrRing = Boolean(
-    nextRoundabout && progress.m >= roundaboutApproachStart - 2 &&
-    progress.m <= roundaboutEnd
+    nextRoundabout && progress.m <= roundaboutEnd
   );
   if (diagnostics) {
     const detected = window.routeGuidancePlan.roundaboutLinkCount || 0;
