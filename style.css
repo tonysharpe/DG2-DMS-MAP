@@ -4605,9 +4605,9 @@ body > #journeyRoundaboutGuidance.navigation-roundabout-display[hidden] { displa
 /* Compact independent roundabout geometry window, fixed to the lower-left. */
 body > #journeyRoundaboutGuidance.navigation-roundabout-display {
   position:fixed !important;
-  left:max(8px,env(safe-area-inset-left)) !important;
-  bottom:max(8px,env(safe-area-inset-bottom)) !important;
-  top:auto !important;
+  left:50% !important;
+  top:max(8px,env(safe-area-inset-top)) !important;
+  bottom:auto !important;
   right:auto !important;
   transform:none !important;
   width:100px !important;
@@ -4666,14 +4666,16 @@ body > #journeyRoundaboutGuidance.navigation-roundabout-display[hidden] { displa
   body > #journeyRoundaboutGuidance.navigation-roundabout-display {
     width:100px !important; height:100px !important;
     min-width:100px !important; min-height:100px !important;
-    left:max(6px,env(safe-area-inset-left)) !important;
-    bottom:max(6px,env(safe-area-inset-bottom)) !important;
+    left:50% !important;
+    top:max(6px,env(safe-area-inset-top)) !important;
+    bottom:auto !important;
     top:auto !important; right:auto !important;
   }
 }
 
 
 
+/* Unified navigation HUD: centred at the top of the screen. */
 /* Unified navigation HUD: 100x100 manoeuvre image beside live instruction. */
 body > #journeyGuidance.navigation-guidance-display:not([hidden]) {
   position:fixed !important;
@@ -4681,7 +4683,7 @@ body > #journeyGuidance.navigation-guidance-display:not([hidden]) {
   bottom:max(8px,env(safe-area-inset-bottom)) !important;
   top:auto !important;
   right:auto !important;
-  transform:none !important;
+  transform:translateX(-50%) !important;
   display:flex !important;
   flex-direction:row !important;
   align-items:center !important;
