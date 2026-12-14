@@ -4799,3 +4799,28 @@ body > #journeyGuidance.navigation-guidance-display[hidden] { display:none !impo
   #journeyGuidance #journeyDirectionText { font-size:clamp(14px,4vw,19px) !important; }
   #journeyGuidance #journeyDirectionDistance { font-size:15px !important; }
 }
+
+
+/* Final position override: centred at the top on desktop and mobile.
+   This intentionally follows legacy bottom-left HUD rules. */
+body > #journeyGuidance.navigation-guidance-display:not([hidden]),
+#journeyGuidance.navigation-guidance-display:not([hidden]) {
+  position:fixed !important;
+  top:max(10px,env(safe-area-inset-top)) !important;
+  left:50% !important;
+  right:auto !important;
+  bottom:auto !important;
+  margin-left:0 !important;
+  margin-right:0 !important;
+  transform:translateX(-50%) !important;
+}
+@media (max-width:760px) {
+  body > #journeyGuidance.navigation-guidance-display:not([hidden]),
+  #journeyGuidance.navigation-guidance-display:not([hidden]) {
+    top:max(8px,env(safe-area-inset-top)) !important;
+    left:50% !important;
+    right:auto !important;
+    bottom:auto !important;
+    transform:translateX(-50%) !important;
+  }
+}
