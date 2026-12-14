@@ -4824,3 +4824,40 @@ body > #journeyGuidance.navigation-guidance-display:not([hidden]),
     transform:translateX(-50%) !important;
   }
 }
+
+
+/* Final single-image slot: arrow and roundabout occupy the exact same 100px
+   square. Hidden state always wins, preventing stacked/duplicate visuals. */
+#journeyGuidance #journeyArrowSlot {
+  position:relative !important;
+  display:block !important;
+  flex:0 0 100px !important;
+  width:100px !important;
+  min-width:100px !important;
+  max-width:100px !important;
+  height:100px !important;
+  min-height:100px !important;
+  max-height:100px !important;
+  overflow:hidden !important;
+}
+#journeyGuidance #journeyDirectionArrow:not([hidden]),
+#journeyGuidance #journeyRoundaboutGraphic:not([hidden]) {
+  position:absolute !important;
+  inset:0 !important;
+  display:flex !important;
+  width:100px !important;
+  min-width:100px !important;
+  max-width:100px !important;
+  height:100px !important;
+  min-height:100px !important;
+  max-height:100px !important;
+  margin:0 !important;
+}
+#journeyGuidance #journeyRoundaboutGraphic:not([hidden]) {
+  display:block !important;
+}
+#journeyGuidance #journeyDirectionArrow[hidden],
+#journeyGuidance #journeyRoundaboutGraphic[hidden] {
+  display:none !important;
+  visibility:hidden !important;
+}
