@@ -670,23 +670,29 @@ function updateJourneyGuidanceCore() {
   if (arrow) arrow.hidden = false;
   if (roundaboutGraphic) {
     roundaboutGraphic.hidden = true;
-    roundaboutGraphic.style.removeProperty("display");
-    roundaboutGraphic.style.removeProperty("visibility");
-    roundaboutGraphic.style.removeProperty("opacity");
+    roundaboutGraphic.setAttribute("hidden", "");
+    roundaboutGraphic.style.setProperty("display", "none", "important");
+    roundaboutGraphic.style.setProperty("visibility", "hidden", "important");
+    roundaboutGraphic.style.setProperty("opacity", "0", "important");
   }
   const roundabouts = window.routeGuidancePlan.roundabouts || [];
   // Once progress passes the recorded end of a roundabout traversal,
   // stop considering that traversal current. This lets the next junction take over.
-  const nextRoundabout = roundabouts.find(item =>
-    progress.m <= item.metres + Math.max(0, Number(item.length) || 0)
-  );
+  const nextRoundabout = roundabouts.find(item => {
+    const end = Number.isFinite(Number(item.endMetres))
+      ? Number(item.endMetres)
+      : item.metres + Math.max(0, Number(item.length) || 0);
+    return progress.m <= end;
+  });
   // Show the roundabout diagram only while route progress is on its entry link
   // or within the roundabout itself; suppress it once the exit link begins.
   const roundaboutApproachStart = nextRoundabout
     ? nextRoundabout.metres - Math.max(0, Number(nextRoundabout.entryLength) || 0)
     : Infinity;
   const roundaboutEnd = nextRoundabout
-    ? nextRoundabout.metres + Math.max(0, Number(nextRoundabout.length) || 0)
+    ? (Number.isFinite(Number(nextRoundabout.endMetres))
+        ? Number(nextRoundabout.endMetres)
+        : nextRoundabout.metres + Math.max(0, Number(nextRoundabout.length) || 0))
     : -Infinity;
   const onRoundaboutApproachOrRing = Boolean(
     nextRoundabout && progress.m >= roundaboutApproachStart - 2 &&
@@ -736,6 +742,9 @@ function updateJourneyGuidanceCore() {
     if (roundaboutGraphic) {
       roundaboutGraphic.hidden = false;
       roundaboutGraphic.removeAttribute("hidden");
+      roundaboutGraphic.style.removeProperty("display");
+      roundaboutGraphic.style.removeProperty("visibility");
+      roundaboutGraphic.style.removeProperty("opacity");
     }
     instruction.textContent = approachDistance > 8
       ? "Roundabout" : "At roundabout";
@@ -857,7 +866,13 @@ function updateJourneyGuidanceCore() {
   hud.hidden = false;
   if (roundaboutIsNext) {
     if (arrow) arrow.hidden = true;
-    if (roundaboutGraphic) roundaboutGraphic.hidden = true;
+    if (roundaboutGraphic) {
+    roundaboutGraphic.hidden = true;
+    roundaboutGraphic.setAttribute("hidden", "");
+    roundaboutGraphic.style.setProperty("display", "none", "important");
+    roundaboutGraphic.style.setProperty("visibility", "hidden", "important");
+    roundaboutGraphic.style.setProperty("opacity", "0", "important");
+  }
     instruction.textContent = "Roundabout";
     distanceLabel.textContent = Math.ceil(Math.max(0, nextRoundabout.metres - progress.m) / 10) * 10 + " m";
     return;
