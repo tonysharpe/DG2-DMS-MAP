@@ -1869,6 +1869,9 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
           }
         }
       } else if (activeRoundabout) {
+        // This prefix distance is the exact point where the route leaves the
+        // roundabout and starts its exit link, including topology connectors.
+        activeRoundabout.endMetres = prefixMetres;
         if (!edge.topologyConnection && edge.pts?.length >= 2) {
           activeRoundabout.exitPoints = edge.pts;
           activeRoundabout.exitName = edge.name || road?.name || "Unknown exit link";
@@ -1877,6 +1880,10 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
         activeRoundabout = null;
       }
       prefixMetres += edge.length || 0;
+    }
+    // A route may terminate while still on a roundabout.
+    if (activeRoundabout && !Number.isFinite(activeRoundabout.endMetres)) {
+      activeRoundabout.endMetres = prefixMetres;
     }
 
     for (let i = 0; i < edges.length; i++) {
