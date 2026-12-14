@@ -1060,21 +1060,19 @@ function updateJourneyGuidanceCore() {
   }
 
   const manoeuvres = {
-    straight: {symbol: "↑", label: "Continue straight"},
-    left: {symbol: "↰", label: "Turn left"},
-    right: {symbol: "↱", label: "Turn right"},
-    uturn: {symbol: "↶", label: "Make a U-turn"}
+    straight: "Continue straight",
+    left: "Turn left",
+    right: "Turn right",
+    uturn: "Make a U-turn"
   };
   const display = manoeuvres[nextJunction.instruction];
-  if (!display || !arrow || !instruction) {
+  if (!display || !instruction || !roundaboutGraphic) {
     hud.hidden = true;
     return;
   }
 
-  arrow.hidden = false;
-  if (roundaboutGraphic) roundaboutGraphic.hidden = true;
-  arrow.textContent = display.symbol;
-  instruction.textContent = display.label;
+  roundaboutGraphic.hidden = false;
+  instruction.textContent = display;
   distanceLabel.textContent = Math.ceil(remaining / 10) * 10 + " m";
   hud.hidden = false;
   updateNavigationDiagnosticsReport();
