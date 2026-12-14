@@ -675,8 +675,10 @@ function updateJourneyGuidanceCore() {
     roundaboutGraphic.style.removeProperty("opacity");
   }
   const roundabouts = window.routeGuidancePlan.roundabouts || [];
+  // Once progress passes the recorded end of a roundabout traversal,
+  // stop considering that traversal current. This lets the next junction take over.
   const nextRoundabout = roundabouts.find(item =>
-    item.metres + item.length >= progress.m - 2
+    progress.m <= item.metres + Math.max(0, Number(item.length) || 0)
   );
   // Show the roundabout diagram only while route progress is on its entry link
   // or within the roundabout itself; suppress it once the exit link begins.
@@ -723,7 +725,7 @@ function updateJourneyGuidanceCore() {
   const roundaboutIsNext = Boolean(
     nextRoundabout && (!nextJunction || nextRoundabout.metres <= nextJunction.metres)
   );
-  if (onRoundaboutApproachOrRing) {
+  if (onRoundaboutApproachOrRing && roundaboutIsNext) {
     const approachDistance = Math.max(0, nextRoundabout.metres - progress.m);
     // Keep the road-turn slot as a simple roundabout indicator; the full
     // network diagram belongs in the separate roundabout slot.
