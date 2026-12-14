@@ -991,15 +991,8 @@ function updateJourneyGuidanceCore() {
           ];
         };
 
-        const palette = {
-          major: ["--map-major-road-outline", "--map-major-road"],
-          main: ["--map-major-road-outline", "--map-major-road"],
-          minor: ["--map-road-outline", "--map-public-road"],
-          local: ["--map-road-outline", "--map-public-road"],
-          public: ["--map-road-outline", "--map-public-road"],
-          haul: ["--map-road-outline", "--map-haul-road"],
-          community: ["--map-road-outline", "--map-haul-road"]
-        };
+        // Turn-image roads all use the minor-road map styling, regardless
+        // of the source road classification.
         const cssColor = variable => {
           const value = getComputedStyle(document.documentElement)
             .getPropertyValue(variable).trim();
@@ -1021,14 +1014,11 @@ function updateJourneyGuidanceCore() {
           group.appendChild(polyline);
         };
 
-        // Draw all connected Roads-layer links with the main-map road palette.
+        // Draw every connected Roads-layer link in the minor-road style.
         for (const road of junctionRoads) {
-          const type = String(road.properties?.type || "").trim().toLowerCase();
-          const colors = palette[type] || ["--map-road-outline", "--map-unknown-road"];
           const roadPoints = road.pts.filter(validPoint);
-          // Use the minor-road casing for every connected road in the HUD.
           addLine(roadPoints, cssColor("--map-road-outline"), 11);
-          addLine(roadPoints, cssColor(colors[1]), 7.5);
+          addLine(roadPoints, cssColor("--map-public-road"), 7.5);
         }
 
         // Overlay the actual route through the junction in blue.
