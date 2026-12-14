@@ -897,6 +897,146 @@ function updateJourneyGuidanceCore() {
   }
 
   const remaining = Math.max(0, nextJunction.metres - progress.m);
+
+  // Render the next ordinary junction from the actual Roads-layer geometry
+  // collected for this route node. Keep the same SVG image slot used by the
+  // roundabout diagram so the HUD displays only one junction image at a time.
+  if (roundaboutGraphic && Array.isArray(nextJunction.roads) &&
+      nextJunction.roads.length) {
+    try {
+      roundaboutGraphic.querySelector("#journeyRoundaboutRenderedGeometry")?.remove();
+      const svgNS = "http://www.w3.org/2000/svg";
+      const group = document.createElementNS(svgNS, "g");
+      group.setAttribute("id", "journeyRoundaboutRenderedGeometry");
+      group.setAttribute("fill", "none");
+      group.setAttribute("stroke-linecap", "round");
+      group.setAttribute("stroke-linejoin", "round");
+
+      const validPoint = point => Array.isArray(point) &&
+        Number.isFinite(point[0]) && Number.isFinite(point[1]);
+      const junctionRoads = nextJunction.roads.filter(road =>
+        Array.isArray(road.pts) && road.pts.filter(validPoint).length >= 2
+      );
+      const incomingPoints = (nextJunction.incomingPoints || []).filter(validPoint);
+      const outgoingPoints = (nextJunction.outgoingPoints || []).filter(validPoint);
+      const points = junctionRoads.flatMap(road => road.pts.filter(validPoint));
+      if (points.length >= 2) {
+        const minX = Math.min(...points.map(point => point[0]));
+        const maxX = Math.max(...points.map(point => point[0]));
+        const minY = Math.min(...points.map(point => point[1]));
+        const maxY = Math.max(...points.map(point => point[1]));
+        const span = Math.max(maxX - minX, maxY - minY, 1e-6);
+        const scale = 76 / span;
+        const centreX = (minX + maxX) / 2;
+        const centreY = (minY + maxY) / 2;
+        const projectUnrotated = point => [
+          50 + (point[0] - centreX) * scale,
+          50 - (point[1] - centreY) * scale
+        ];
+
+        // Orient the incoming route toward the top of the diagram.
+        let rotation = 0;
+        if (incomingPoints.length >= 2) {
+          const latest = incomingPoints[incomingPoints.length - 1];
+          let previous = null;
+          for (let i = incomingPoints.length - 2; i >= 0; i--) {
+            if (Math.hypot(
+              latest[0] - incomingPoints[i][0],
+              latest[1] - incomingPoints[i][1]
+            ) > 1e-9) {
+              previous = incomingPoints[i];
+              break;
+            }
+          }
+          if (previous) {
+            const a = projectUnrotated(previous);
+            const b = projectUnrotated(latest);
+            rotation = -Math.PI / 2 - Math.atan2(b[1] - a[1], b[0] - a[0]);
+          }
+        }
+        const cosine = Math.cos(rotation);
+        const sine = Math.sin(rotation);
+        const project = point => {
+          const p = projectUnrotated(point);
+          const x = p[0] - 50;
+          const y = p[1] - 50;
+          return [
+            50 + x * cosine - y * sine,
+            50 + x * sine + y * cosine
+          ];
+        };
+
+        const palette = {
+          major: ["--map-major-road-outline", "--map-major-road"],
+          main: ["--map-major-road-outline", "--map-major-road"],
+          minor: ["--map-road-outline", "--map-public-road"],
+          local: ["--map-road-outline", "--map-public-road"],
+          public: ["--map-road-outline", "--map-public-road"],
+          haul: ["--map-road-outline", "--map-haul-road"],
+          community: ["--map-road-outline", "--map-haul-road"]
+        };
+        const cssColor = variable => {
+          const value = getComputedStyle(document.documentElement)
+            .getPropertyValue(variable).trim();
+          return value || "#89929b";
+        };
+        const addLine = (linePoints, color, width) => {
+          if (linePoints.length < 2) return;
+          const polyline = document.createElementNS(svgNS, "polyline");
+          polyline.setAttribute("points", linePoints.map(point => {
+            const p = project(point);
+            return p[0].toFixed(2) + "," + p[1].toFixed(2);
+          }).join(" "));
+          polyline.setAttribute("fill", "none");
+          polyline.setAttribute("stroke", color);
+          polyline.setAttribute("stroke-width", String(width));
+          polyline.setAttribute("stroke-linecap", "round");
+          polyline.setAttribute("stroke-linejoin", "round");
+          polyline.setAttribute("vector-effect", "non-scaling-stroke");
+          group.appendChild(polyline);
+        };
+
+        // Draw all connected Roads-layer links with the main-map road palette.
+        for (const road of junctionRoads) {
+          const type = String(road.properties?.type || "").trim().toLowerCase();
+          const colors = palette[type] || ["--map-road-outline", "--map-unknown-road"];
+          const roadPoints = road.pts.filter(validPoint);
+          addLine(roadPoints, cssColor(colors[0]), 11);
+          addLine(roadPoints, cssColor(colors[1]), 7.5);
+        }
+
+        // Overlay the actual route through the junction in blue.
+        addLine(incomingPoints, "#0878d1", 11);
+        addLine(outgoingPoints, "#0878d1", 11);
+
+        roundaboutGraphic.setAttribute("viewBox", "0 0 100 100");
+        roundaboutGraphic.setAttribute("preserveAspectRatio", "xMidYMid meet");
+        roundaboutGraphic.setAttribute("width", "100");
+        roundaboutGraphic.setAttribute("height", "100");
+        roundaboutGraphic.appendChild(group);
+        roundaboutGraphic.hidden = false;
+        roundaboutGraphic.removeAttribute("hidden");
+        roundaboutGraphic.style.removeProperty("display");
+        roundaboutGraphic.style.removeProperty("visibility");
+        roundaboutGraphic.style.removeProperty("opacity");
+        if (diagnostics) diagnostics.textContent =
+          "Turn junction geometry rendered: " + points.length +
+          " points across " + junctionRoads.length + " Roads-layer links.";
+      } else {
+        roundaboutGraphic.hidden = true;
+        if (diagnostics) diagnostics.textContent =
+          "Turn junction detected, but Roads-layer geometry is unavailable.";
+      }
+    } catch (renderError) {
+      roundaboutGraphic.querySelector("#journeyRoundaboutRenderedGeometry")?.remove();
+      console.error("Turn junction HUD geometry rendering failed:", renderError);
+      if (diagnostics) diagnostics.textContent =
+        "Turn junction geometry rendering error: " + String(renderError?.message || renderError);
+    }
+  } else if (roundaboutGraphic) {
+    roundaboutGraphic.hidden = true;
+  }
+
   const manoeuvres = {
     straight: {symbol: "↑", label: "Continue straight"},
     left: {symbol: "↰", label: "Turn left"},
