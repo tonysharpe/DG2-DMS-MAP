@@ -2089,6 +2089,116 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
       routeDistanceMetres += edge.length || 0;
     }
 
+    // Detect significant bends inside a single directed road edge. The route
+    // geometry is sampled in 5 m increments using 10 m tangents on either
+    // side; nearby detections are consolidated into one guidance event.
+    let bendRouteOffset = 0;
+    const bendCandidates = [];
+    for (const edge of edges) {
+      const points = edge.pts || [];
+      const isRoundabout = isRoundaboutRouteEdge(edge);
+      if (!edge.topologyConnection && !isRoundabout && points.length >= 2) {
+        const measures = [0];
+        for (let i = 1; i < points.length; i++) {
+          measures.push(measures[i - 1] + dist(points[i - 1], points[i]));
+        }
+        const geometryLength = measures[measures.length - 1];
+        if (geometryLength >= 30) {
+          const geometry = {pts: points, ms: measures};
+          const localDetections = [];
+          for (let position = 15; position <= geometryLength - 15; position += 5) {
+            const before = at(geometry, position - 10);
+            const pivot = at(geometry, position);
+            const after = at(geometry, position + 10);
+            const incomingBearing = projectedBearing(before, pivot);
+            const outgoingBearing = projectedBearing(pivot, after);
+            const delta = turnDifference(outgoingBearing - incomingBearing);
+            const magnitude = Math.abs(delta);
+            if (magnitude <= 35) continue;
+            const instruction = magnitude >= 150
+              ? "uturn" : delta < 0 ? "left" : "right";
+            const event = {
+              position,
+              magnitude,
+              delta,
+              instruction,
+              incomingBearing,
+              outgoingBearing
+            };
+            const previous = localDetections[localDetections.length - 1];
+            if (previous && position - previous.position <= 40) {
+              if (magnitude > previous.magnitude) localDetections[localDetections.length - 1] = event;
+            } else {
+              localDetections.push(event);
+            }
+          }
+          for (const detection of localDetections) {
+            // A bend close to a mapped route junction belongs to the junction
+            // instruction, not to a second independent bend instruction.
+            const metres = bendRouteOffset +
+              (edge.length || geometryLength) * detection.position / geometryLength;
+            if (routeGuidanceJunctions.some(junction =>
+              Math.abs(junction.metres - metres) < 20
+            )) continue;
+            const incomingPoints = section(
+              geometry, Math.max(0, detection.position - 20), detection.position
+            );
+            const outgoingPoints = section(
+              geometry, detection.position, Math.min(geometryLength, detection.position + 20)
+            );
+            if (incomingPoints.length < 2 || outgoingPoints.length < 2) continue;
+            const bendPoint = incomingPoints[incomingPoints.length - 1];
+            const bendRoads = [];
+            for (const candidate of allRoadCandidates) {
+              if (!Array.isArray(candidate.pts) || candidate.pts.length < 2) continue;
+              const nearby = nearest(bendPoint, candidate.pts);
+              if (Number.isFinite(nearby.offset) && nearby.offset <= 40) {
+                bendRoads.push({
+                  roadId: candidate.id,
+                  name: candidate.properties?.Name || candidate.properties?.name || candidate.id,
+                  properties: candidate.properties || {},
+                  pts: candidate.pts
+                });
+              }
+            }
+            if (bendRoads.length) {
+              bendCandidates.push({
+                metres,
+                instruction: detection.instruction,
+                incomingRoadId: edge.roadId,
+                outgoingRoadId: edge.roadId,
+                incomingPoints,
+                outgoingPoints,
+                roads: bendRoads,
+                turnDegrees: Math.round(detection.delta),
+                incomingBearing: Math.round(detection.incomingBearing),
+                outgoingBearing: Math.round(detection.outgoingBearing),
+                bend: true
+              });
+            }
+          }
+        }
+      }
+      bendRouteOffset += edge.length || 0;
+    }
+
+    // Suppress adjacent events from the same continuous curve, retaining the
+    // strongest heading change, then merge bends into the ordinary HUD queue.
+    bendCandidates.sort((a, b) => a.metres - b.metres);
+    const consolidatedBends = [];
+    for (const bend of bendCandidates) {
+      const previous = consolidatedBends[consolidatedBends.length - 1];
+      if (previous && bend.metres - previous.metres < 50) {
+        if (Math.abs(bend.turnDegrees) > Math.abs(previous.turnDegrees)) {
+          consolidatedBends[consolidatedBends.length - 1] = bend;
+        }
+      } else {
+        consolidatedBends.push(bend);
+      }
+    }
+    routeGuidanceJunctions.push(...consolidatedBends);
+    routeGuidanceJunctions.sort((a, b) => a.metres - b.metres);
+
     // Build endpoint guidance from Roads-layer geometry for the final link.
     let terminalGuidance = null;
     const finalEdge = edges[edges.length - 1];
