@@ -4861,3 +4861,50 @@ body > #journeyGuidance.navigation-guidance-display:not([hidden]),
   display:none !important;
   visibility:hidden !important;
 }
+
+
+/* Fixed-size unified navigation HUD: identical footprint for every instruction. */
+body > #journeyGuidance.navigation-guidance-display:not([hidden]),
+#journeyGuidance.navigation-guidance-display:not([hidden]) {
+  box-sizing:border-box !important;
+  width:300px !important;
+  min-width:300px !important;
+  max-width:300px !important;
+  height:100px !important;
+  min-height:100px !important;
+  max-height:100px !important;
+  flex:0 0 300px !important;
+  gap:8px !important;
+  padding:0 8px 0 0 !important;
+  overflow:hidden !important;
+}
+#journeyGuidance #journeyArrowSlot {
+  flex:0 0 100px !important;
+  width:100px !important;
+  min-width:100px !important;
+  max-width:100px !important;
+  height:100px !important;
+  min-height:100px !important;
+  max-height:100px !important;
+}
+#journeyGuidance > .journey-guidance__details {
+  flex:1 1 0 !important;
+  width:0 !important;
+  min-width:0 !important;
+  height:100% !important;
+  overflow:hidden !important;
+}
+@media(max-width:760px) {
+  body > #journeyGuidance.navigation-guidance-display:not([hidden]),
+  #journeyGuidance.navigation-guidance-display:not([hidden]) {
+    width:300px !important;
+    min-width:300px !important;
+    max-width:300px !important;
+    height:100px !important;
+    min-height:100px !important;
+    max-height:100px !important;
+    flex:0 0 300px !important;
+    gap:8px !important;
+    padding:0 8px 0 0 !important;
+  }
+}
