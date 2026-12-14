@@ -839,28 +839,19 @@ function updateJourneyGuidanceCore() {
           polyline.setAttribute("vector-effect","non-scaling-stroke");
           group.appendChild(polyline);
         };
-        const roadPalette = {
-          major: ["--map-major-road-outline", "--map-major-road"],
-          main: ["--map-major-road-outline", "--map-major-road"],
-          minor: ["--map-road-outline", "--map-public-road"],
-          local: ["--map-road-outline", "--map-public-road"],
-          public: ["--map-road-outline", "--map-public-road"],
-          haul: ["--map-road-outline", "--map-haul-road"],
-          community: ["--map-road-outline", "--map-haul-road"]
-        };
+        // Roundabout ring links and connecting arms all use minor-road styling,
+        // regardless of their source road classification.
         const roadColor = variable => {
           const value = getComputedStyle(document.documentElement)
             .getPropertyValue(variable).trim();
           return value || "#89929b";
         };
         const addStyledRoad = link => {
-          const type = String(link.properties?.type || "").trim().toLowerCase();
-          const colors = roadPalette[type] || ["--map-road-outline", "--map-unknown-road"];
           const points = link.pts.filter(valid);
-          // Every HUD road uses the minor-road casing. Rounded caps and joins
-          // overlap at shared nodes so connected casings blend together.
+          // Rounded caps and joins overlap at shared nodes so connected
+          // minor-road casings and surfaces blend together.
           addLine(points, roadColor("--map-road-outline"), 11);
-          addLine(points, roadColor(colors[1]), 7.5);
+          addLine(points, roadColor("--map-public-road"), 7.5);
         };
         ringLinks.forEach(addStyledRoad);
         armLinks.forEach(addStyledRoad);
