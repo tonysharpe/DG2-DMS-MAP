@@ -1868,11 +1868,11 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
             if (!last || dist(last, point) > 0.000001) activeRoundabout.points.push(point);
           }
         }
-      } else if (activeRoundabout) {
-        // This prefix distance is the exact point where the route leaves the
-        // roundabout and starts its exit link, including topology connectors.
+      } else if (activeRoundabout && !edge.topologyConnection) {
+        // Keep topology connectors inside the current roundabout traversal.
+        // A real non-roundabout road edge marks the exact exit boundary.
         activeRoundabout.endMetres = prefixMetres;
-        if (!edge.topologyConnection && edge.pts?.length >= 2) {
+        if (edge.pts?.length >= 2) {
           activeRoundabout.exitPoints = edge.pts;
           activeRoundabout.exitName = edge.name || road?.name || "Unknown exit link";
           activeRoundabout.exitLength = edge.length || 0;
