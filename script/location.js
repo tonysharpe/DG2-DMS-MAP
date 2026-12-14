@@ -792,16 +792,28 @@ function updateJourneyGuidanceCore() {
         const scale = 50 / ringDiameter;
         const cx = (minX+maxX)/2, cy = (minY+maxY)/2;
         const projectUnrotated = p => [50+(p[0]-cx)*scale,50-(p[1]-cy)*scale];
-        // Use the final two coordinates of the entry link as the incoming
-        // bearing. Rotate the complete diagram so that this bearing points
-        // vertically upward (north in the SVG display).
+        // Use the final coordinate and the last preceding distinct
+        // coordinate of the entry link. The assembled route geometry can
+        // repeat the endpoint where the approach joins the roundabout.
+        // Rotate the complete diagram so the incoming bearing points up.
         let approachRotation = 0;
         if (routeEntry.length >= 2) {
-          const previous = projectUnrotated(routeEntry[routeEntry.length-2]);
-          const latest = projectUnrotated(routeEntry[routeEntry.length-1]);
-          const dx = latest[0] - previous[0];
-          const dy = latest[1] - previous[1];
-          if (Math.hypot(dx,dy) > 1e-9) {
+          const latestPoint = routeEntry[routeEntry.length-1];
+          let previousPoint = null;
+          for (let i = routeEntry.length-2; i >= 0; i--) {
+            if (Math.hypot(
+              latestPoint[0] - routeEntry[i][0],
+              latestPoint[1] - routeEntry[i][1]
+            ) > 1e-9) {
+              previousPoint = routeEntry[i];
+              break;
+            }
+          }
+          if (previousPoint) {
+            const previous = projectUnrotated(previousPoint);
+            const latest = projectUnrotated(latestPoint);
+            const dx = latest[0] - previous[0];
+            const dy = latest[1] - previous[1];
             const approachAngle = Math.atan2(dy,dx);
             approachRotation = -Math.PI/2 - approachAngle;
           }
