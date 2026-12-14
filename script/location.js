@@ -662,13 +662,8 @@ function updateJourneyGuidanceCore() {
   // Keep the HUD visible once a valid route position exists. A drawing error
   // must never suppress ordinary turn guidance.
   if (Number.isFinite(progress.m)) hud.hidden = false;
-  roundaboutHud.hidden = true;
   if (arrow) arrow.hidden = false;
   if (roundaboutGraphic) roundaboutGraphic.hidden = true;
-  if (roundaboutSlotStatus) {
-    roundaboutSlotStatus.hidden = false;
-    roundaboutSlotStatus.textContent = "No roundabout before next road turn";
-  }
   const roundabouts = window.routeGuidancePlan.roundabouts || [];
   const nextRoundabout = roundabouts.find(item =>
     item.metres + item.length >= progress.m - 2
@@ -860,12 +855,6 @@ function updateJourneyGuidanceCore() {
   }
   if (arrow) arrow.hidden = false;
   if (roundaboutGraphic) roundaboutGraphic.hidden = true;
-  if (roundaboutSlotStatus) {
-    roundaboutSlotStatus.hidden = false;
-    roundaboutSlotStatus.textContent = nextRoundabout
-      ? "Roundabout follows the next road turn"
-      : "No roundabout ahead";
-  }
   if (!nextJunction) {
     arrow.textContent = "↑";
     instruction.textContent = "No further mapped junctions";
