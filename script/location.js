@@ -942,65 +942,86 @@ function updateJourneyGuidanceCore() {
       );
       const incomingPoints = (nextJunction.incomingPoints || []).filter(validPoint);
       const outgoingPoints = (nextJunction.outgoingPoints || []).filter(validPoint);
-      const points = junctionRoads.flatMap(road => road.pts.filter(validPoint));
-      if (points.length >= 2) {
-        const minX = Math.min(...points.map(point => point[0]));
-        const maxX = Math.max(...points.map(point => point[0]));
-        const minY = Math.min(...points.map(point => point[1]));
-        const maxY = Math.max(...points.map(point => point[1]));
-        const span = Math.max(maxX - minX, maxY - minY, 1e-6);
-        const scale = 76 / span;
-        const centreX = (minX + maxX) / 2;
-        const centreY = (minY + maxY) / 2;
-        const projectUnrotated = point => [
-          50 + (point[0] - centreX) * scale,
-          50 - (point[1] - centreY) * scale
-        ];
-
-        // Orient the incoming route toward the top of the diagram.
-        let rotation = 0;
-        if (incomingPoints.length >= 2) {
-          const latest = incomingPoints[incomingPoints.length - 1];
-          let previous = null;
-          for (let i = incomingPoints.length - 2; i >= 0; i--) {
-            if (Math.hypot(
-              latest[0] - incomingPoints[i][0],
-              latest[1] - incomingPoints[i][1]
-            ) > 1e-9) {
-              previous = incomingPoints[i];
-              break;
-            }
-          }
-          if (previous) {
-            const a = projectUnrotated(previous);
-            const b = projectUnrotated(latest);
-            rotation = -Math.PI / 2 - Math.atan2(b[1] - a[1], b[0] - a[0]);
+      const junctionPoint = incomingPoints.length
+        ? incomingPoints[incomingPoints.length - 1]
+        : outgoingPoints[0];
+      const MAX_TURN_DISPLAY_METRES = 40;
+      const distanceBetween = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+      const takeLastMetres = (line, limit) => {
+        if (line.length < 2) return line;
+        let remaining = limit;
+        const result = [line[line.length - 1]];
+        for (let i = line.length - 2; i >= 0 && remaining > 0; i--) {
+          const a = line[i], b = line[i + 1];
+          const length = distanceBetween(a, b);
+          if (length <= remaining) {
+            result.unshift(a);
+            remaining -= length;
+          } else {
+            const fraction = remaining / length;
+            result.unshift([
+              b[0] + (a[0] - b[0]) * fraction,
+              b[1] + (a[1] - b[1]) * fraction
+            ]);
+            remaining = 0;
           }
         }
-        const cosine = Math.cos(rotation);
-        const sine = Math.sin(rotation);
+        return result;
+      };
+      const takeFirstMetres = (line, limit) => {
+        if (line.length < 2) return line;
+        let remaining = limit;
+        const result = [line[0]];
+        for (let i = 1; i < line.length && remaining > 0; i++) {
+          const a = line[i - 1], b = line[i];
+          const length = distanceBetween(a, b);
+          if (length <= remaining) {
+            result.push(b);
+            remaining -= length;
+          } else {
+            const fraction = remaining / length;
+            result.push([
+              a[0] + (b[0] - a[0]) * fraction,
+              a[1] + (b[1] - a[1]) * fraction
+            ]);
+            remaining = 0;
+          }
+        }
+        return result;
+      };
+      if (junctionPoint && incomingPoints.length >= 2) {
+        // Keep the diagram local to the manoeuvre: at most 40 m of the
+        // approach and 40 m of each connected road from the turn point.
+        const approach = takeLastMetres(incomingPoints, MAX_TURN_DISPLAY_METRES);
+        const departure = takeFirstMetres(outgoingPoints, MAX_TURN_DISPLAY_METRES);
+        const approachStart = approach[0];
+        const approachLength = approach.reduce((total, point, index) =>
+          index ? total + distanceBetween(approach[index - 1], point) : 0, 0);
+        const scale = 50 / Math.max(approachLength, 1e-6);
+        const dx = junctionPoint[0] - approachStart[0];
+        const dy = junctionPoint[1] - approachStart[1];
+        const bearingLength = Math.hypot(dx, dy) || 1;
+        const ux = dx / bearingLength;
+        const uy = dy / bearingLength;
+        // Incoming travel direction is always toward the top; the route
+        // therefore begins at the bottom edge and reaches the turn at centre.
         const project = point => {
-          const p = projectUnrotated(point);
-          const x = p[0] - 50;
-          const y = p[1] - 50;
-          return [
-            50 + x * cosine - y * sine,
-            50 + x * sine + y * cosine
-          ];
+          const rx = point[0] - junctionPoint[0];
+          const ry = point[1] - junctionPoint[1];
+          const along = rx * ux + ry * uy;
+          const across = rx * (-uy) + ry * ux;
+          return [50 + across * scale, 50 - along * scale];
         };
-
-        // Turn-image roads all use the minor-road map styling, regardless
-        // of the source road classification.
         const cssColor = variable => {
           const value = getComputedStyle(document.documentElement)
             .getPropertyValue(variable).trim();
           return value || "#89929b";
         };
-        const addLine = (linePoints, color, width, projector = project) => {
+        const addLine = (linePoints, color, width) => {
           if (linePoints.length < 2) return;
           const polyline = document.createElementNS(svgNS, "polyline");
           polyline.setAttribute("points", linePoints.map(point => {
-            const p = projector(point);
+            const p = project(point);
             return p[0].toFixed(2) + "," + p[1].toFixed(2);
           }).join(" "));
           polyline.setAttribute("fill", "none");
@@ -1011,45 +1032,40 @@ function updateJourneyGuidanceCore() {
           polyline.setAttribute("vector-effect", "non-scaling-stroke");
           group.appendChild(polyline);
         };
-
-        // Match the main map's two-layer rendering: all casings first,
-        // followed by all minor-road surfaces to visually merge intersections.
-        const turnRoadPoints = junctionRoads
-          .map(road => road.pts.filter(validPoint))
-          .filter(points => points.length >= 2);
-        for (const roadPoints of turnRoadPoints) {
+        const localRoadPoints = junctionRoads.map(road => {
+          const pts = road.pts.filter(validPoint);
+          // Roads-layer links are trimmed to a 40 m radius around the
+          // junction, rather than showing their complete link geometry.
+          return pts.filter(point => distanceBetween(point, junctionPoint) <= MAX_TURN_DISPLAY_METRES);
+        }).filter(points => points.length >= 2);
+        for (const roadPoints of localRoadPoints) {
           addLine(roadPoints, cssColor("--map-road-outline"), 11);
         }
-        for (const roadPoints of turnRoadPoints) {
+        for (const roadPoints of localRoadPoints) {
           addLine(roadPoints, cssColor("--map-public-road"), 7.5);
         }
-
-        // For the terminal route section, anchor the route visually from
-        // the bottom-centre edge to the centre of the image. The surrounding
-        // Roads-layer network keeps its geographic junction projection.
-        let routeProjector = project;
-        if (nextJunction.instruction === "finish" && incomingPoints.length >= 2) {
-          const start = incomingPoints[0];
-          const end = incomingPoints[incomingPoints.length - 1];
-          const dx = end[0] - start[0];
-          const dy = end[1] - start[1];
-          const length = Math.hypot(dx, dy);
-          if (length > 1e-9) {
-            const scale = 50 / length;
-            routeProjector = point => {
-              const x = (point[0] - start[0]) * scale;
-              const y = (point[1] - start[1]) * scale;
-              return [50 + (x * dx + y * dy) / length,
-                100 - (x * dy - y * dx) / length];
-            };
-          }
-        }
-        // Draw the complete route casing first, then its blue centreline.
-        addLine(incomingPoints, "#ffffff", 13, routeProjector);
-        addLine(outgoingPoints, "#ffffff", 13, routeProjector);
-        addLine(incomingPoints, "#0878d1", 9, routeProjector);
-        addLine(outgoingPoints, "#0878d1", 9, routeProjector);
-
+        // Route is drawn last and limited to the local approach/departure.
+        addLine(approach, "#ffffff", 13);
+        addLine(departure, "#ffffff", 13);
+        addLine(approach, "#0878d1", 9);
+        addLine(departure, "#0878d1", 9);
+        roundaboutGraphic.setAttribute("viewBox", "0 0 100 100");
+        roundaboutGraphic.setAttribute("preserveAspectRatio", "xMidYMid meet");
+        roundaboutGraphic.setAttribute("width", "100");
+        roundaboutGraphic.setAttribute("height", "100");
+        roundaboutGraphic.appendChild(group);
+        roundaboutGraphic.hidden = false;
+        roundaboutGraphic.removeAttribute("hidden");
+        roundaboutGraphic.style.removeProperty("display");
+        roundaboutGraphic.style.removeProperty("visibility");
+        roundaboutGraphic.style.removeProperty("opacity");
+        if (diagnostics) diagnostics.textContent =
+          "Local turn geometry rendered around the junction (maximum 40 m per link).";
+      } else {
+        roundaboutGraphic.hidden = true;
+        if (diagnostics) diagnostics.textContent =
+          "Turn junction detected, but local Roads-layer geometry is unavailable.";
+      }
         roundaboutGraphic.setAttribute("viewBox", "0 0 100 100");
         roundaboutGraphic.setAttribute("preserveAspectRatio", "xMidYMid meet");
         roundaboutGraphic.setAttribute("width", "100");
