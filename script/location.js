@@ -945,110 +945,125 @@ function updateJourneyGuidanceCore() {
       const junctionPoint = incomingPoints.length
         ? incomingPoints[incomingPoints.length - 1]
         : outgoingPoints[0];
-      const MAX_TURN_DISPLAY_METRES = 40;
-      const distanceBetween = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
-      const takeLastMetres = (line, limit) => {
-        if (line.length < 2) return line;
-        let remaining = limit;
-        const result = [line[line.length - 1]];
-        for (let i = line.length - 2; i >= 0 && remaining > 0; i--) {
-          const a = line[i], b = line[i + 1];
-          const length = distanceBetween(a, b);
-          if (length <= remaining) {
-            result.unshift(a);
-            remaining -= length;
-          } else {
-            const fraction = remaining / length;
-            result.unshift([
-              b[0] + (a[0] - b[0]) * fraction,
-              b[1] + (a[1] - b[1]) * fraction
-            ]);
-            remaining = 0;
-          }
+      const MAX_DISPLAY_METRES = 40;
+      const metresPerSvgUnit = MAX_DISPLAY_METRES / 50;
+      const scale = 1 / metresPerSvgUnit;
+      const distanceBetween = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+
+      // Use the last non-zero incoming segment to orient the complete
+      // Roads-layer network. This rotates the map; it does not reshape links.
+      let direction = null;
+      for (let i = incomingPoints.length - 1; i > 0; i--) {
+        const dx = incomingPoints[i][0] - incomingPoints[i - 1][0];
+        const dy = incomingPoints[i][1] - incomingPoints[i - 1][1];
+        const length = Math.hypot(dx, dy);
+        if (length > 1e-6) {
+          direction = [dx / length, dy / length];
+          break;
         }
-        return result;
-      };
-      const takeFirstMetres = (line, limit) => {
-        if (line.length < 2) return line;
-        let remaining = limit;
-        const result = [line[0]];
-        for (let i = 1; i < line.length && remaining > 0; i++) {
-          const a = line[i - 1], b = line[i];
-          const length = distanceBetween(a, b);
-          if (length <= remaining) {
-            result.push(b);
-            remaining -= length;
-          } else {
-            const fraction = remaining / length;
-            result.push([
-              a[0] + (b[0] - a[0]) * fraction,
-              a[1] + (b[1] - a[1]) * fraction
-            ]);
-            remaining = 0;
-          }
-        }
-        return result;
-      };
-      if (junctionPoint && incomingPoints.length >= 2) {
-        // Keep the diagram local to the manoeuvre: at most 40 m of the
-        // approach and 40 m of each connected road from the turn point.
-        const approach = takeLastMetres(incomingPoints, MAX_TURN_DISPLAY_METRES);
-        const departure = takeFirstMetres(outgoingPoints, MAX_TURN_DISPLAY_METRES);
-        const approachStart = approach[0];
-        const approachLength = approach.reduce((total, point, index) =>
-          index ? total + distanceBetween(approach[index - 1], point) : 0, 0);
-        const scale = 50 / Math.max(approachLength, 1e-6);
-        const dx = junctionPoint[0] - approachStart[0];
-        const dy = junctionPoint[1] - approachStart[1];
-        const bearingLength = Math.hypot(dx, dy) || 1;
-        const ux = dx / bearingLength;
-        const uy = dy / bearingLength;
-        // Incoming travel direction is always toward the top; the route
-        // therefore begins at the bottom edge and reaches the turn at centre.
+      }
+      if (junctionPoint && direction) {
+        const [ux, uy] = direction;
         const project = point => {
           const rx = point[0] - junctionPoint[0];
           const ry = point[1] - junctionPoint[1];
-          const along = rx * ux + ry * uy;
-          const across = rx * (-uy) + ry * ux;
-          return [50 + across * scale, 50 - along * scale];
+          // Rotate the real map coordinates so incoming travel points up.
+          const right = rx * uy - ry * ux;
+          const forward = rx * ux + ry * uy;
+          return [50 + right * scale, 50 - forward * scale];
         };
+
+        // Clip each source segment against a 40 m circle around the junction.
+        // Intersections are interpolated, preserving bends and connected links.
+        const clipLineToJunction = line => {
+          const fragments = [];
+          let current = [];
+          const addPoint = (target, point) => {
+            const last = target[target.length - 1];
+            if (!last || distanceBetween(last, point) > 1e-6) target.push(point);
+          };
+          for (let i = 1; i < line.length; i++) {
+            const p0 = line[i - 1], p1 = line[i];
+            const dx = p1[0] - p0[0], dy = p1[1] - p0[1];
+            const fx = p0[0] - junctionPoint[0];
+            const fy = p0[1] - junctionPoint[1];
+            const A = dx * dx + dy * dy;
+            if (A < 1e-12) continue;
+            const B = 2 * (fx * dx + fy * dy);
+            const C = fx * fx + fy * fy - MAX_DISPLAY_METRES * MAX_DISPLAY_METRES;
+            const discriminant = B * B - 4 * A * C;
+            let t0 = 0, t1 = 1;
+            if (discriminant < 0) {
+              if (C > 0 || (fx + dx) ** 2 + (fy + dy) ** 2 >
+                  MAX_DISPLAY_METRES * MAX_DISPLAY_METRES) {
+                if (current.length >= 2) fragments.push(current);
+                current = [];
+                continue;
+              }
+            } else {
+              const root = Math.sqrt(discriminant);
+              const enter = (-B - root) / (2 * A);
+              const leave = (-B + root) / (2 * A);
+              t0 = Math.max(0, enter);
+              t1 = Math.min(1, leave);
+              if (t0 > t1) {
+                if (current.length >= 2) fragments.push(current);
+                current = [];
+                continue;
+              }
+            }
+            const start = [p0[0] + dx * t0, p0[1] + dy * t0];
+            const end = [p0[0] + dx * t1, p0[1] + dy * t1];
+            if (current.length && distanceBetween(current[current.length - 1], start) > 1e-5) {
+              if (current.length >= 2) fragments.push(current);
+              current = [];
+            }
+            addPoint(current, start);
+            addPoint(current, end);
+            if (t1 < 1 - 1e-9) {
+              if (current.length >= 2) fragments.push(current);
+              current = [];
+            }
+          }
+          if (current.length >= 2) fragments.push(current);
+          return fragments;
+        };
+
         const cssColor = variable => {
           const value = getComputedStyle(document.documentElement)
             .getPropertyValue(variable).trim();
           return value || "#89929b";
         };
         const addLine = (linePoints, color, width) => {
-          if (linePoints.length < 2) return;
-          const polyline = document.createElementNS(svgNS, "polyline");
-          polyline.setAttribute("points", linePoints.map(point => {
-            const p = project(point);
-            return p[0].toFixed(2) + "," + p[1].toFixed(2);
-          }).join(" "));
-          polyline.setAttribute("fill", "none");
-          polyline.setAttribute("stroke", color);
-          polyline.setAttribute("stroke-width", String(width));
-          polyline.setAttribute("stroke-linecap", "round");
-          polyline.setAttribute("stroke-linejoin", "round");
-          polyline.setAttribute("vector-effect", "non-scaling-stroke");
-          group.appendChild(polyline);
+          for (const fragment of clipLineToJunction(linePoints)) {
+            const polyline = document.createElementNS(svgNS, "polyline");
+            polyline.setAttribute("points", fragment.map(point => {
+              const p = project(point);
+              return p[0].toFixed(2) + "," + p[1].toFixed(2);
+            }).join(" "));
+            polyline.setAttribute("fill", "none");
+            polyline.setAttribute("stroke", color);
+            polyline.setAttribute("stroke-width", String(width));
+            polyline.setAttribute("stroke-linecap", "round");
+            polyline.setAttribute("stroke-linejoin", "round");
+            polyline.setAttribute("vector-effect", "non-scaling-stroke");
+            group.appendChild(polyline);
+          }
         };
-        const localRoadPoints = junctionRoads.map(road => {
-          const pts = road.pts.filter(validPoint);
-          // Roads-layer links are trimmed to a 40 m radius around the
-          // junction, rather than showing their complete link geometry.
-          return pts.filter(point => distanceBetween(point, junctionPoint) <= MAX_TURN_DISPLAY_METRES);
-        }).filter(points => points.length >= 2);
-        for (const roadPoints of localRoadPoints) {
-          addLine(roadPoints, cssColor("--map-road-outline"), 11);
+
+        // Draw all clipped Roads-layer casings before surfaces so the
+        // junction remains a continuous topographic network.
+        for (const road of junctionRoads) {
+          addLine(road.pts.filter(validPoint), cssColor("--map-road-outline"), 11);
         }
-        for (const roadPoints of localRoadPoints) {
-          addLine(roadPoints, cssColor("--map-public-road"), 7.5);
+        for (const road of junctionRoads) {
+          addLine(road.pts.filter(validPoint), cssColor("--map-public-road"), 7.5);
         }
-        // Route is drawn last and limited to the local approach/departure.
-        addLine(approach, "#ffffff", 13);
-        addLine(departure, "#ffffff", 13);
-        addLine(approach, "#0878d1", 9);
-        addLine(departure, "#0878d1", 9);
+        // Overlay the selected route on the same clipped and rotated map.
+        addLine(incomingPoints, "#ffffff", 13);
+        addLine(outgoingPoints, "#ffffff", 13);
+        addLine(incomingPoints, "#0878d1", 9);
+        addLine(outgoingPoints, "#0878d1", 9);
         roundaboutGraphic.setAttribute("viewBox", "0 0 100 100");
         roundaboutGraphic.setAttribute("preserveAspectRatio", "xMidYMid meet");
         roundaboutGraphic.setAttribute("width", "100");
@@ -1060,11 +1075,11 @@ function updateJourneyGuidanceCore() {
         roundaboutGraphic.style.removeProperty("visibility");
         roundaboutGraphic.style.removeProperty("opacity");
         if (diagnostics) diagnostics.textContent =
-          "Local turn geometry rendered around the junction (maximum 40 m per link).";
+          "Roads-layer junction topography clipped to 40 m and rotated to the approach.";
       } else {
         roundaboutGraphic.hidden = true;
         if (diagnostics) diagnostics.textContent =
-          "Turn junction detected, but local Roads-layer geometry is unavailable.";
+          "Turn junction detected, but incoming approach geometry is unavailable.";
       }
     } catch (renderError) {
       roundaboutGraphic.querySelector("#journeyRoundaboutRenderedGeometry")?.remove();
