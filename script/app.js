@@ -1828,6 +1828,7 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
               roadId: candidate.id,
               name: candidate.properties?.Name || candidate.properties?.name || candidate.id,
               length: routed?.length || 0,
+              properties: candidate.properties || routed?.properties || {},
               pts: candidate.pts
             };
           });
@@ -1846,6 +1847,7 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
               roadId: candidate.id,
               name: candidate.properties?.Name || candidate.properties?.name || candidate.id,
               length: 0,
+              properties: candidate.properties || {},
               pts: candidate.pts
             });
           }
