@@ -1754,6 +1754,18 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
       const edge = edges[i];
       const road = roadById.get(edge.roadId);
       if (isRoundaboutRouteEdge(edge)) {
+        // A route can pass directly from one roundabout component to another
+        // through zero-length topology connectors. Start a fresh traversal
+        // when this edge belongs to a different Roads-layer ring component.
+        if (activeRoundabout) {
+          const activeRingIds = new Set(
+            (activeRoundabout.networkRingLinks || []).map(link => String(link.roadId))
+          );
+          if (activeRingIds.size && !activeRingIds.has(String(edge.roadId))) {
+            activeRoundabout.endMetres = prefixMetres;
+            activeRoundabout = null;
+          }
+        }
         if (!activeRoundabout) {
           let entryPoints = [];
           for (let j = i - 1; j >= 0; j--) {
