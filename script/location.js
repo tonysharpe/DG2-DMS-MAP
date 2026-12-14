@@ -721,8 +721,7 @@ function updateJourneyGuidanceCore() {
   // Compare the next roundabout entry with the next ordinary junction.
   // The two slots remain separate: a roundabout never replaces the arrow slot.
   const roundaboutIsNext = Boolean(
-    onRoundaboutApproachOrRing &&
-    (!nextJunction || nextRoundabout.metres <= nextJunction.metres)
+    nextRoundabout && (!nextJunction || nextRoundabout.metres <= nextJunction.metres)
   );
   if (onRoundaboutApproachOrRing) {
     const approachDistance = Math.max(0, nextRoundabout.metres - progress.m);
