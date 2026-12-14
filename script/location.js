@@ -1066,24 +1066,6 @@ function updateJourneyGuidanceCore() {
         if (diagnostics) diagnostics.textContent =
           "Turn junction detected, but local Roads-layer geometry is unavailable.";
       }
-        roundaboutGraphic.setAttribute("viewBox", "0 0 100 100");
-        roundaboutGraphic.setAttribute("preserveAspectRatio", "xMidYMid meet");
-        roundaboutGraphic.setAttribute("width", "100");
-        roundaboutGraphic.setAttribute("height", "100");
-        roundaboutGraphic.appendChild(group);
-        roundaboutGraphic.hidden = false;
-        roundaboutGraphic.removeAttribute("hidden");
-        roundaboutGraphic.style.removeProperty("display");
-        roundaboutGraphic.style.removeProperty("visibility");
-        roundaboutGraphic.style.removeProperty("opacity");
-        if (diagnostics) diagnostics.textContent =
-          "Turn junction geometry rendered: " + points.length +
-          " points across " + junctionRoads.length + " Roads-layer links.";
-      } else {
-        roundaboutGraphic.hidden = true;
-        if (diagnostics) diagnostics.textContent =
-          "Turn junction detected, but Roads-layer geometry is unavailable.";
-      }
     } catch (renderError) {
       roundaboutGraphic.querySelector("#journeyRoundaboutRenderedGeometry")?.remove();
       console.error("Turn junction HUD geometry rendering failed:", renderError);
