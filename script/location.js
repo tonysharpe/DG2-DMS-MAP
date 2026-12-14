@@ -721,7 +721,7 @@ function updateJourneyGuidanceCore() {
 
   const nextJunction = (window.routeGuidancePlan.junctions || []).find(item =>
     item.metres >= progress.m - 2
-  );
+  ) || window.routeGuidancePlan.terminal || null;
 
   // Compare the next roundabout entry with the next ordinary junction.
   // The two slots remain separate: a roundabout never replaces the arrow slot.
@@ -1063,7 +1063,8 @@ function updateJourneyGuidanceCore() {
     straight: "Continue straight",
     left: "Turn left",
     right: "Turn right",
-    uturn: "Make a U-turn"
+    uturn: "Make a U-turn",
+    finish: "Route ending"
   };
   const display = manoeuvres[nextJunction.instruction];
   if (!display || !instruction || !roundaboutGraphic) {
