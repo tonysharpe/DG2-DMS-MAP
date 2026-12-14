@@ -1741,6 +1741,44 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
       (Math.atan2(b[0] - a[0], b[1] - a[1]) * 180 / Math.PI + 360) % 360;
     const turnDifference = angle => ((angle + 540) % 360) - 180;
 
+    // Sample a stable local tangent over a short physical distance instead
+    // of trusting a single digitised segment at the junction.
+    const pointAlongEdge = (points, edgeLength, distanceMetres, fromEnd) => {
+      if (!Array.isArray(points) || points.length < 2) return null;
+      const lengths = [];
+      let total = 0;
+      for (let i = 1; i < points.length; i++) {
+        const length = Math.hypot(
+          points[i][0] - points[i - 1][0],
+          points[i][1] - points[i - 1][1]
+        );
+        lengths.push(length);
+        total += length;
+      }
+      if (!total) return null;
+      const fraction = Number.isFinite(edgeLength) && edgeLength > 0
+        ? Math.min(1, distanceMetres / edgeLength) : 1;
+      let remaining = total * fraction;
+      const indices = fromEnd
+        ? lengths.map((_, i) => lengths.length - 1 - i)
+        : lengths.map((_, i) => i);
+      for (const index of indices) {
+        const length = lengths[index];
+        if (!length) continue;
+        if (remaining <= length) {
+          const a = fromEnd ? points[index + 1] : points[index];
+          const b = fromEnd ? points[index] : points[index + 1];
+          const t = remaining / length;
+          return [
+            a[0] + (b[0] - a[0]) * t,
+            a[1] + (b[1] - a[1]) * t
+          ];
+        }
+        remaining -= length;
+      }
+      return fromEnd ? points[0] : points[points.length - 1];
+    };
+
     // Identify roundabout route edges from both the parsed Roads-layer flag
     // and the original network link Name carried on the directed edge.
     const isRoundaboutRouteEdge = edge => {
@@ -1965,13 +2003,19 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
         };
         if (!skipReason && (hasJunctionDegree || isRoadLinkTransition)) {
           if (incomingPoints.length >= 2 && outgoingPoints.length >= 2) {
+            const incomingTangent = pointAlongEdge(
+              incomingPoints, edge.length, 10, true
+            );
+            const outgoingTangent = pointAlongEdge(
+              outgoingPoints, outgoingEdge.length, 10, false
+            );
             const incomingBearing = projectedBearing(
-              incomingPoints[incomingPoints.length - 2],
+              incomingTangent || incomingPoints[incomingPoints.length - 2],
               incomingPoints[incomingPoints.length - 1]
             );
             const outgoingBearing = projectedBearing(
               outgoingPoints[0],
-              outgoingPoints[1]
+              outgoingTangent || outgoingPoints[1]
             );
             const delta = turnDifference(outgoingBearing - incomingBearing);
             const magnitude = Math.abs(delta);
