@@ -48,7 +48,7 @@ let demoMarker = null;
 let demoRouteSegments = [];
 let demoRouteLength = 0;
 let demoLastFrameTime = 0;
-const DEMO_SPEED_METRES_PER_SECOND = 10;
+const DEMO_SPEED_METRES_PER_SECOND = 40;
 
 function setDemoMarker(point, heading) {
   const latlng = ll(point);
