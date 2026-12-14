@@ -1978,10 +1978,51 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
               : magnitude <= 35
                 ? "straight"
                 : delta < 0 ? "left" : "right";
+            const junctionRoads = [];
+            for (const candidate of allRoadCandidates) {
+              const topologyLink = prebuiltRoutingLinks.get(
+                candidate.sourceFeatureIndex + ":" + candidate.sourcePartIndex
+              );
+              if (!topologyLink || !Array.isArray(topologyLink.cuts) ||
+                  !Array.isArray(candidate.pts) || candidate.pts.length < 2) continue;
+              const cuts = topologyLink.cuts
+                .filter(cut => cut?.node != null)
+                .slice()
+                .sort((a, b) => a.m - b.m);
+              for (let cutIndex = 0; cutIndex < cuts.length; cutIndex++) {
+                const cut = cuts[cutIndex];
+                if (String(cut.node) !== String(edge.to)) continue;
+                const measures = [0];
+                for (let pointIndex = 1; pointIndex < candidate.pts.length; pointIndex++) {
+                  const a = candidate.pts[pointIndex - 1];
+                  const b = candidate.pts[pointIndex];
+                  measures.push(measures[measures.length - 1] +
+                    Math.hypot(b[0] - a[0], b[1] - a[1]));
+                }
+                const geometryRoad = {pts: candidate.pts, ms: measures};
+                const startM = cutIndex > 0 ? cuts[cutIndex - 1].m : 0;
+                const endM = cutIndex < cuts.length - 1
+                  ? cuts[cutIndex + 1].m : measures[measures.length - 1];
+                const start = Math.max(0, Math.min(startM, measures[measures.length - 1]));
+                const end = Math.max(start, Math.min(endM, measures[measures.length - 1]));
+                const points = section(geometryRoad, start, end);
+                if (points.length >= 2) {
+                  junctionRoads.push({
+                    roadId: candidate.id,
+                    name: candidate.properties?.Name || candidate.properties?.name || candidate.id,
+                    properties: candidate.properties || {},
+                    pts: points
+                  });
+                }
+              }
+            }
             routeGuidanceJunctions.push({
               metres: event.metres, instruction,
               incomingRoadId: edge.roadId,
               outgoingRoadId: outgoingEdge.roadId,
+              incomingPoints,
+              outgoingPoints,
+              roads: junctionRoads,
               turnDegrees: Math.round(delta),
               incomingBearing: Math.round(incomingBearing),
               outgoingBearing: Math.round(outgoingBearing)
