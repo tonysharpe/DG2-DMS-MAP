@@ -839,8 +839,30 @@ function updateJourneyGuidanceCore() {
           polyline.setAttribute("vector-effect","non-scaling-stroke");
           group.appendChild(polyline);
         };
-        ringLinks.forEach(link => addLine(link.pts.filter(valid), "#89929b", 11));
-        armLinks.forEach(link => addLine(link.pts.filter(valid), "#89929b", 11));
+        const roadPalette = {
+          major: ["--map-major-road-outline", "--map-major-road"],
+          main: ["--map-major-road-outline", "--map-major-road"],
+          minor: ["--map-road-outline", "--map-public-road"],
+          local: ["--map-road-outline", "--map-public-road"],
+          public: ["--map-road-outline", "--map-public-road"],
+          haul: ["--map-road-outline", "--map-haul-road"],
+          community: ["--map-road-outline", "--map-haul-road"]
+        };
+        const roadColor = variable => {
+          const value = getComputedStyle(document.documentElement)
+            .getPropertyValue(variable).trim();
+          return value || "#89929b";
+        };
+        const addStyledRoad = link => {
+          const type = String(link.properties?.type || "").trim().toLowerCase();
+          const colors = roadPalette[type] || ["--map-road-outline", "--map-unknown-road"];
+          const points = link.pts.filter(valid);
+          // The casing and surface together retain an 11 px road width.
+          addLine(points, roadColor(colors[0]), 11);
+          addLine(points, roadColor(colors[1]), 7.5);
+        };
+        ringLinks.forEach(addStyledRoad);
+        armLinks.forEach(addStyledRoad);
         addLine(routeEntry, "#0878d1", 11);
         addLine(routeRing, "#0878d1", 11);
         addLine(routeExit, "#0878d1", 11);
