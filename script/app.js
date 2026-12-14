@@ -2045,10 +2045,56 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
       routeDistanceMetres += edge.length || 0;
     }
 
+    // Build endpoint guidance from Roads-layer geometry for the final link.
+    let terminalGuidance = null;
+    const finalEdge = edges[edges.length - 1];
+    if (finalEdge && Array.isArray(finalEdge.pts) && finalEdge.pts.length >= 2) {
+      const terminalNode = String(finalEdge.to);
+      const terminalRoads = [];
+      for (const candidate of allRoadCandidates) {
+        const topologyLink = prebuiltRoutingLinks.get(
+          candidate.sourceFeatureIndex + ":" + candidate.sourcePartIndex
+        );
+        if (!topologyLink || !Array.isArray(topologyLink.cuts) ||
+            !Array.isArray(candidate.pts) || candidate.pts.length < 2) continue;
+        const cuts = topologyLink.cuts.filter(cut => cut?.node != null)
+          .slice().sort((a, b) => a.m - b.m);
+        for (let cutIndex = 0; cutIndex < cuts.length; cutIndex++) {
+          if (String(cuts[cutIndex].node) !== terminalNode) continue;
+          const measures = [0];
+          for (let pointIndex = 1; pointIndex < candidate.pts.length; pointIndex++) {
+            const a = candidate.pts[pointIndex - 1];
+            const b = candidate.pts[pointIndex];
+            measures.push(measures[measures.length - 1] + Math.hypot(b[0] - a[0], b[1] - a[1]));
+          }
+          const geometryRoad = {pts: candidate.pts, ms: measures};
+          const startM = cutIndex > 0 ? cuts[cutIndex - 1].m : 0;
+          const endM = cutIndex < cuts.length - 1 ? cuts[cutIndex + 1].m : measures[measures.length - 1];
+          const startClamped = Math.max(0, Math.min(startM, measures[measures.length - 1]));
+          const endClamped = Math.max(startClamped, Math.min(endM, measures[measures.length - 1]));
+          const points = section(geometryRoad, startClamped, endClamped);
+          if (points.length >= 2) terminalRoads.push({
+            roadId: candidate.id,
+            name: candidate.properties?.Name || candidate.properties?.name || candidate.id,
+            properties: candidate.properties || {},
+            pts: points
+          });
+        }
+      }
+      terminalGuidance = {
+        metres: routeDistanceMetres,
+        instruction: "finish",
+        incomingPoints: finalEdge.pts,
+        outgoingPoints: [],
+        roads: terminalRoads
+      };
+    }
+
     if (routeGuidancePoints.length >= 2) {
       window.routeGuidancePlan = {
         points: routeGuidancePoints,
         junctions: routeGuidanceJunctions,
+        terminal: terminalGuidance,
         roundabouts: routeRoundabouts,
         routeEdgeCount: edges.length,
         roundaboutLinkCount: edges.filter(isRoundaboutRouteEdge).length,
