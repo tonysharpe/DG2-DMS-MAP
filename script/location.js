@@ -789,28 +789,15 @@ function updateJourneyGuidanceCore() {
         const scale = 50 / ringDiameter;
         const cx = (minX+maxX)/2, cy = (minY+maxY)/2;
         const projectUnrotated = p => [50+(p[0]-cx)*scale,50-(p[1]-cy)*scale];
-        // Rotate the complete diagram so the approach points vertically
-        // upward from the bottom edge into the centre of the roundabout.
-        // Determine the ring-side endpoint geometrically rather than assuming
-        // that routeEntry coordinates are stored in travel order.
+        // Use the final two coordinates of the entry link as the incoming
+        // bearing. Rotate the complete diagram so that this bearing points
+        // vertically upward (north in the SVG display).
         let approachRotation = 0;
-        if (routeEntry.length >= 2 && ringPoints.length) {
-          const endpointDistanceToRing = point => {
-            let nearest = Infinity;
-            for (const ringPoint of ringPoints) {
-              const dx = point[0] - ringPoint[0];
-              const dy = point[1] - ringPoint[1];
-              nearest = Math.min(nearest, dx*dx + dy*dy);
-            }
-            return nearest;
-          };
-          const first = routeEntry[0];
-          const last = routeEntry[routeEntry.length-1];
-          const firstIsRingSide = endpointDistanceToRing(first) <= endpointDistanceToRing(last);
-          const ringEnd = projectUnrotated(firstIsRingSide ? first : last);
-          const outerEnd = projectUnrotated(firstIsRingSide ? last : first);
-          const dx = ringEnd[0] - outerEnd[0];
-          const dy = ringEnd[1] - outerEnd[1];
+        if (routeEntry.length >= 2) {
+          const previous = projectUnrotated(routeEntry[routeEntry.length-2]);
+          const latest = projectUnrotated(routeEntry[routeEntry.length-1]);
+          const dx = latest[0] - previous[0];
+          const dy = latest[1] - previous[1];
           if (Math.hypot(dx,dy) > 1e-9) {
             const approachAngle = Math.atan2(dy,dx);
             approachRotation = -Math.PI/2 - approachAngle;
@@ -840,11 +827,11 @@ function updateJourneyGuidanceCore() {
           polyline.setAttribute("vector-effect","non-scaling-stroke");
           group.appendChild(polyline);
         };
-        ringLinks.forEach(link => addLine(link.pts.filter(valid), "#89929b", 3));
-        armLinks.forEach(link => addLine(link.pts.filter(valid), "#89929b", 3));
-        addLine(routeEntry, "#0878d1", 5.5);
-        addLine(routeRing, "#0878d1", 5.5);
-        addLine(routeExit, "#0878d1", 5.5);
+        ringLinks.forEach(link => addLine(link.pts.filter(valid), "#89929b", 6));
+        armLinks.forEach(link => addLine(link.pts.filter(valid), "#89929b", 6));
+        addLine(routeEntry, "#0878d1", 11);
+        addLine(routeRing, "#0878d1", 11);
+        addLine(routeExit, "#0878d1", 11);
         roundaboutGraphic.setAttribute("viewBox","0 0 100 100");
         roundaboutGraphic.setAttribute("preserveAspectRatio","xMidYMid meet");
         roundaboutGraphic.setAttribute("width","100");
