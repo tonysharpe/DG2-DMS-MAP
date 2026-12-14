@@ -4908,3 +4908,10 @@ body > #journeyGuidance.navigation-guidance-display:not([hidden]),
     padding:0 8px 0 0 !important;
   }
 }
+
+/* Match the junction image frame to the main navigation HUD border. */
+#journeyGuidance .journey-roundabout-graphic:not([hidden]) {
+  box-sizing: border-box !important;
+  border: 1px solid rgba(50,60,70,.2) !important;
+  border-radius: 10px !important;
+}
