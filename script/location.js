@@ -996,11 +996,11 @@ function updateJourneyGuidanceCore() {
             .getPropertyValue(variable).trim();
           return value || "#89929b";
         };
-        const addLine = (linePoints, color, width) => {
+        const addLine = (linePoints, color, width, projector = project) => {
           if (linePoints.length < 2) return;
           const polyline = document.createElementNS(svgNS, "polyline");
           polyline.setAttribute("points", linePoints.map(point => {
-            const p = project(point);
+            const p = projector(point);
             return p[0].toFixed(2) + "," + p[1].toFixed(2);
           }).join(" "));
           polyline.setAttribute("fill", "none");
@@ -1024,12 +1024,31 @@ function updateJourneyGuidanceCore() {
           addLine(roadPoints, cssColor("--map-public-road"), 7.5);
         }
 
-        // Overlay the actual route through the junction in blue.
-        // White outline beneath the same blue used by the main route display.
-        addLine(incomingPoints, "#ffffff", 13);
-        addLine(outgoingPoints, "#ffffff", 13);
-        addLine(incomingPoints, "#0878d1", 9);
-        addLine(outgoingPoints, "#0878d1", 9);
+        // For the terminal route section, anchor the route visually from
+        // the bottom-centre edge to the centre of the image. The surrounding
+        // Roads-layer network keeps its geographic junction projection.
+        let routeProjector = project;
+        if (nextJunction.instruction === "finish" && incomingPoints.length >= 2) {
+          const start = incomingPoints[0];
+          const end = incomingPoints[incomingPoints.length - 1];
+          const dx = end[0] - start[0];
+          const dy = end[1] - start[1];
+          const length = Math.hypot(dx, dy);
+          if (length > 1e-9) {
+            const scale = 50 / length;
+            routeProjector = point => {
+              const x = (point[0] - start[0]) * scale;
+              const y = (point[1] - start[1]) * scale;
+              return [50 + (x * dx + y * dy) / length,
+                100 - (x * dy - y * dx) / length];
+            };
+          }
+        }
+        // Draw the complete route casing first, then its blue centreline.
+        addLine(incomingPoints, "#ffffff", 13, routeProjector);
+        addLine(outgoingPoints, "#ffffff", 13, routeProjector);
+        addLine(incomingPoints, "#0878d1", 9, routeProjector);
+        addLine(outgoingPoints, "#0878d1", 9, routeProjector);
 
         roundaboutGraphic.setAttribute("viewBox", "0 0 100 100");
         roundaboutGraphic.setAttribute("preserveAspectRatio", "xMidYMid meet");
