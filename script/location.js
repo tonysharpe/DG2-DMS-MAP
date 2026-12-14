@@ -846,15 +846,17 @@ function updateJourneyGuidanceCore() {
             .getPropertyValue(variable).trim();
           return value || "#89929b";
         };
-        const addStyledRoad = link => {
-          const points = link.pts.filter(valid);
-          // Rounded caps and joins overlap at shared nodes so connected
-          // minor-road casings and surfaces blend together.
+        const styledRoads = [...ringLinks, ...armLinks]
+          .map(link => link.pts.filter(valid))
+          .filter(points => points.length >= 2);
+        // Match the main map's two-layer rendering: draw every casing first,
+        // then every road surface so junctions read as one connected network.
+        for (const points of styledRoads) {
           addLine(points, roadColor("--map-road-outline"), 11);
+        }
+        for (const points of styledRoads) {
           addLine(points, roadColor("--map-public-road"), 7.5);
-        };
-        ringLinks.forEach(addStyledRoad);
-        armLinks.forEach(addStyledRoad);
+        }
         // White route casing first, then the main-navigation blue centre.
         for (const routePoints of [routeEntry, routeRing, routeExit]) {
           addLine(routePoints, "#ffffff", 13);
@@ -1005,10 +1007,15 @@ function updateJourneyGuidanceCore() {
           group.appendChild(polyline);
         };
 
-        // Draw every connected Roads-layer link in the minor-road style.
-        for (const road of junctionRoads) {
-          const roadPoints = road.pts.filter(validPoint);
+        // Match the main map's two-layer rendering: all casings first,
+        // followed by all minor-road surfaces to visually merge intersections.
+        const turnRoadPoints = junctionRoads
+          .map(road => road.pts.filter(validPoint))
+          .filter(points => points.length >= 2);
+        for (const roadPoints of turnRoadPoints) {
           addLine(roadPoints, cssColor("--map-road-outline"), 11);
+        }
+        for (const roadPoints of turnRoadPoints) {
           addLine(roadPoints, cssColor("--map-public-road"), 7.5);
         }
 
