@@ -2024,44 +2024,31 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
               : magnitude <= 35
                 ? "straight"
                 : delta < 0 ? "left" : "right";
-            const junctionRoads = [];
-            for (const candidate of allRoadCandidates) {
-              const topologyLink = prebuiltRoutingLinks.get(
-                candidate.sourceFeatureIndex + ":" + candidate.sourcePartIndex
-              );
-              if (!topologyLink || !Array.isArray(topologyLink.cuts) ||
-                  !Array.isArray(candidate.pts) || candidate.pts.length < 2) continue;
-              const cuts = topologyLink.cuts
-                .filter(cut => cut?.node != null)
-                .slice()
-                .sort((a, b) => a.m - b.m);
-              for (let cutIndex = 0; cutIndex < cuts.length; cutIndex++) {
-                const cut = cuts[cutIndex];
-                if (String(cut.node) !== String(edge.to)) continue;
+            const junctionPoint = nodes.get(edge.to) || incomingPoints[incomingPoints.length - 1];
+            const junctionRoads = allRoadCandidates
+              .filter(candidate => Array.isArray(candidate.pts) && candidate.pts.length >= 2)
+              .filter(candidate => {
+                const nearby = nearest(junctionPoint, candidate.pts);
+                return Number.isFinite(nearby.offset) && nearby.offset <= 40 * Math.SQRT2;
+              })
+              .map(candidate => {
                 const measures = [0];
                 for (let pointIndex = 1; pointIndex < candidate.pts.length; pointIndex++) {
-                  const a = candidate.pts[pointIndex - 1];
-                  const b = candidate.pts[pointIndex];
                   measures.push(measures[measures.length - 1] +
-                    Math.hypot(b[0] - a[0], b[1] - a[1]));
+                    dist(candidate.pts[pointIndex - 1], candidate.pts[pointIndex]));
                 }
                 const geometryRoad = {pts: candidate.pts, ms: measures};
-                const startM = cutIndex > 0 ? cuts[cutIndex - 1].m : 0;
-                const endM = cutIndex < cuts.length - 1
-                  ? cuts[cutIndex + 1].m : measures[measures.length - 1];
-                const start = Math.max(0, Math.min(startM, measures[measures.length - 1]));
-                const end = Math.max(start, Math.min(endM, measures[measures.length - 1]));
-                const points = section(geometryRoad, start, end);
-                if (points.length >= 2) {
-                  junctionRoads.push({
-                    roadId: candidate.id,
-                    name: candidate.properties?.Name || candidate.properties?.name || candidate.id,
-                    properties: candidate.properties || {},
-                    pts: points
-                  });
-                }
-              }
-            }
+                const closest = nearest(junctionPoint, candidate.pts);
+                const start = Math.max(0, closest.m - 40 * Math.SQRT2);
+                const end = Math.min(measures[measures.length - 1], closest.m + 40 * Math.SQRT2);
+                return {
+                  roadId: candidate.id,
+                  name: candidate.properties?.Name || candidate.properties?.name || candidate.id,
+                  properties: candidate.properties || {},
+                  pts: section(geometryRoad, start, end)
+                };
+              })
+              .filter(road => road.pts.length >= 2);
             routeGuidanceJunctions.push({
               metres: event.metres, instruction,
               incomingRoadId: edge.roadId,
@@ -2089,103 +2076,123 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
       routeDistanceMetres += edge.length || 0;
     }
 
-    // Detect significant bends inside a single directed road edge. The route
-    // geometry is sampled in 5 m increments using 10 m tangents on either
-    // side; nearby detections are consolidated into one guidance event.
-    let bendRouteOffset = 0;
+    // Build continuous directed route LineStrings between roundabouts.
+    // Road-link boundaries are not guidance events: bends are measured across
+    // them so a curve spanning N13 -> N14 is detected as one manoeuvre.
     const bendCandidates = [];
-    for (const edge of edges) {
-      const points = edge.pts || [];
-      const isRoundabout = isRoundaboutRouteEdge(edge);
-      if (!edge.topologyConnection && !isRoundabout && points.length >= 2) {
-        const measures = [0];
-        for (let i = 1; i < points.length; i++) {
-          measures.push(measures[i - 1] + dist(points[i - 1], points[i]));
+    let bendChunk = [];
+    let bendChunkRouteMeasures = [];
+    let bendChunkOffset = 0;
+    const flushBendChunk = () => {
+      if (bendChunk.length < 3) {
+        bendChunk = [];
+        bendChunkRouteMeasures = [];
+        return;
+      }
+      const measures = [0];
+      for (let i = 1; i < bendChunk.length; i++) {
+        measures.push(measures[i - 1] + dist(bendChunk[i - 1], bendChunk[i]));
+      }
+      const geometryLength = measures[measures.length - 1];
+      if (geometryLength >= 30) {
+        const geometry = {pts: bendChunk, ms: measures};
+        const routeMetresAt = position => {
+          let index = 1;
+          while (index < measures.length && measures[index] < position) index++;
+          if (index >= measures.length) return bendChunkRouteMeasures.at(-1);
+          const span = measures[index] - measures[index - 1];
+          const fraction = span ? (position - measures[index - 1]) / span : 0;
+          return bendChunkRouteMeasures[index - 1] +
+            fraction * (bendChunkRouteMeasures[index] - bendChunkRouteMeasures[index - 1]);
+        };
+        const localDetections = [];
+        for (let position = 15; position <= geometryLength - 15; position += 5) {
+          const before = at(geometry, position - 10);
+          const pivot = at(geometry, position);
+          const after = at(geometry, position + 10);
+          const incomingBearing = projectedBearing(before, pivot);
+          const outgoingBearing = projectedBearing(pivot, after);
+          const delta = turnDifference(outgoingBearing - incomingBearing);
+          const magnitude = Math.abs(delta);
+          if (magnitude <= 35) continue;
+          const detection = {
+            position, magnitude, delta,
+            instruction: magnitude >= 150 ? "uturn" : delta < 0 ? "left" : "right",
+            incomingBearing, outgoingBearing
+          };
+          const previous = localDetections[localDetections.length - 1];
+          if (previous && position - previous.position <= 40) {
+            if (magnitude > previous.magnitude) localDetections[localDetections.length - 1] = detection;
+          } else localDetections.push(detection);
         }
-        const geometryLength = measures[measures.length - 1];
-        if (geometryLength >= 30) {
-          const geometry = {pts: points, ms: measures};
-          const localDetections = [];
-          for (let position = 15; position <= geometryLength - 15; position += 5) {
-            const before = at(geometry, position - 10);
-            const pivot = at(geometry, position);
-            const after = at(geometry, position + 10);
-            const incomingBearing = projectedBearing(before, pivot);
-            const outgoingBearing = projectedBearing(pivot, after);
-            const delta = turnDifference(outgoingBearing - incomingBearing);
-            const magnitude = Math.abs(delta);
-            if (magnitude <= 35) continue;
-            const instruction = magnitude >= 150
-              ? "uturn" : delta < 0 ? "left" : "right";
-            const event = {
-              position,
-              magnitude,
-              delta,
-              instruction,
-              incomingBearing,
-              outgoingBearing
-            };
-            const previous = localDetections[localDetections.length - 1];
-            if (previous && position - previous.position <= 40) {
-              if (magnitude > previous.magnitude) localDetections[localDetections.length - 1] = event;
-            } else {
-              localDetections.push(event);
-            }
-          }
-          for (const detection of localDetections) {
-            // A bend close to a mapped route junction belongs to the junction
-            // instruction, not to a second independent bend instruction.
-            const metres = bendRouteOffset +
-              (edge.length || geometryLength) * detection.position / geometryLength;
-            if (routeGuidanceJunctions.some(junction =>
-              Math.abs(junction.metres - metres) < 20
-            )) continue;
-            // Keep the complete directed route geometry on both sides of
-            // the bend. The HUD renderer clips it to the 40 m display radius.
-            const incomingPoints = section(
-              geometry, 0, detection.position
-            );
-            const outgoingPoints = section(
-              geometry, detection.position, geometryLength
-            );
-            if (incomingPoints.length < 2 || outgoingPoints.length < 2) continue;
-            const bendPoint = incomingPoints[incomingPoints.length - 1];
-            const bendRoads = [];
-            for (const candidate of allRoadCandidates) {
-              if (!Array.isArray(candidate.pts) || candidate.pts.length < 2) continue;
+        for (const detection of localDetections) {
+          const metres = routeMetresAt(detection.position);
+          if (routeGuidanceJunctions.some(junction => Math.abs(junction.metres - metres) < 20)) continue;
+          const incomingPoints = section(geometry, 0, detection.position);
+          const outgoingPoints = section(geometry, detection.position, geometryLength);
+          if (incomingPoints.length < 2 || outgoingPoints.length < 2) continue;
+          const bendPoint = incomingPoints[incomingPoints.length - 1];
+          const bendRoads = allRoadCandidates
+            .filter(candidate => Array.isArray(candidate.pts) && candidate.pts.length >= 2)
+            .filter(candidate => {
               const nearby = nearest(bendPoint, candidate.pts);
-              if (Number.isFinite(nearby.offset) && nearby.offset <= 40 * Math.SQRT2) {
-                bendRoads.push({
-                  roadId: candidate.id,
-                  name: candidate.properties?.Name || candidate.properties?.name || candidate.id,
-                  properties: candidate.properties || {},
-                  pts: candidate.pts
-                });
-              }
-            }
-            if (bendRoads.length) {
-              bendCandidates.push({
-                metres,
-                instruction: detection.instruction,
-                incomingRoadId: edge.roadId,
-                outgoingRoadId: edge.roadId,
-                incomingPoints,
-                outgoingPoints,
-                roads: bendRoads,
-                turnDegrees: Math.round(detection.delta),
-                incomingBearing: Math.round(detection.incomingBearing),
-                outgoingBearing: Math.round(detection.outgoingBearing),
-                bend: true
-              });
-            }
-          }
+              return Number.isFinite(nearby.offset) && nearby.offset <= 40 * Math.SQRT2;
+            })
+            .map(candidate => ({
+              roadId: candidate.id,
+              name: candidate.properties?.Name || candidate.properties?.name || candidate.id,
+              properties: candidate.properties || {},
+              pts: candidate.pts
+            }));
+          if (bendRoads.length) bendCandidates.push({
+            metres,
+            instruction: detection.instruction,
+            incomingRoadId: null,
+            outgoingRoadId: null,
+            incomingPoints,
+            outgoingPoints,
+            roads: bendRoads,
+            turnDegrees: Math.round(detection.delta),
+            incomingBearing: Math.round(detection.incomingBearing),
+            outgoingBearing: Math.round(detection.outgoingBearing),
+            bend: true
+          });
         }
       }
-      bendRouteOffset += edge.length || 0;
-    }
+      bendChunk = [];
+      bendChunkRouteMeasures = [];
+    };
 
-    // Suppress adjacent events from the same continuous curve, retaining the
-    // strongest heading change, then merge bends into the ordinary HUD queue.
+    let routeOffsetForBends = 0;
+    for (const edge of edges) {
+      if (isRoundaboutRouteEdge(edge)) {
+        flushBendChunk();
+        routeOffsetForBends += edge.length || 0;
+        continue;
+      }
+      if (edge.topologyConnection || !Array.isArray(edge.pts) || edge.pts.length < 2) {
+        routeOffsetForBends += edge.length || 0;
+        continue;
+      }
+      const edgeMeasures = [0];
+      for (let i = 1; i < edge.pts.length; i++) {
+        edgeMeasures.push(edgeMeasures[i - 1] + dist(edge.pts[i - 1], edge.pts[i]));
+      }
+      const edgeGeometryLength = edgeMeasures.at(-1);
+      for (let i = 0; i < edge.pts.length; i++) {
+        const point = edge.pts[i];
+        const previous = bendChunk[bendChunk.length - 1];
+        if (previous && dist(previous, point) <= 0.000001) continue;
+        bendChunk.push(point);
+        bendChunkRouteMeasures.push(routeOffsetForBends +
+          (edge.length || edgeGeometryLength) * edgeMeasures[i] / edgeGeometryLength);
+      }
+      routeOffsetForBends += edge.length || 0;
+    }
+    flushBendChunk();
+
+    // Consolidate detections on the same continuous curve, retaining its
+    // strongest heading change before merging them into the guidance queue.
     bendCandidates.sort((a, b) => a.metres - b.metres);
     const consolidatedBends = [];
     for (const bend of bendCandidates) {
@@ -2194,9 +2201,7 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
         if (Math.abs(bend.turnDegrees) > Math.abs(previous.turnDegrees)) {
           consolidatedBends[consolidatedBends.length - 1] = bend;
         }
-      } else {
-        consolidatedBends.push(bend);
-      }
+      } else consolidatedBends.push(bend);
     }
     routeGuidanceJunctions.push(...consolidatedBends);
     routeGuidanceJunctions.sort((a, b) => a.metres - b.metres);
