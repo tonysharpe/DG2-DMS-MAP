@@ -1,0 +1,111 @@
+key,en,ar,ur
+app.title,Diriyah 2 Map,خريطة الدرعية 2,درعیہ 2 نقشہ
+app.no_route_selected,No Route Selected,لم يتم اختيار مسار,کوئی روٹ منتخب نہیں
+app.map_loading,Map Loading...,جارٍ تحميل الخريطة...,نقشہ لوڈ ہو رہا ہے...
+app.routes_loading,Routes Loading...,جارٍ تحميل المسارات...,روٹس لوڈ ہو رہے ہیں...
+app.enable_javascript,Enable JavaScript to use navigation.,يرجى تفعيل JavaScript لاستخدام الملاحة.,نیویگیشن کے لیے JavaScript فعال کریں۔
+app.developed_by,Developed by,تطوير,تیار کردہ
+app.for_diriyah,for Diriyah2 SWL,لصالح Diriyah2 SWL,برائے Diriyah2 SWL
+control.hide,Hide,إخفاء,چھپائیں
+control.hide_menu,Hide Menu,إخفاء القائمة,مینو چھپائیں
+control.show_menu,Show Menu,إظهار القائمة,مینو دکھائیں
+control.start,Start,بدء,شروع کریں
+control.stop,Stop,إيقاف,روکیں
+control.pause,Pause,إيقاف مؤقت,وقفہ
+control.resume,Resume,استئناف,جاری رکھیں
+control.start_demo,Start Demo,بدء العرض التجريبي,ڈیمو شروع کریں
+control.stop_demo,Stop Demo,إيقاف العرض التجريبي,ڈیمو روکیں
+control.vehicle_type,Vehicle Type:,نوع المركبة:,گاڑی کی قسم:
+control.start_location,Start Location:,موقع الانطلاق:,آغاز کا مقام:
+control.destination,Destination:,الوجهة:,منزل:
+control.current_location,Current Location,الموقع الحالي,موجودہ مقام
+control.set_on_map,Set on Map,تحديد على الخريطة,نقشے پر منتخب کریں
+control.select_from_list,Select from List,اختيار من القائمة,فہرست سے منتخب کریں
+control.filters,Filters,عوامل التصفية,فلٹرز
+control.clear_filters,Clear filters,مسح عوامل التصفية,فلٹرز صاف کریں
+control.apply,Apply,تطبيق,لاگو کریں
+control.type,Type,النوع,قسم
+control.contractor,Contractor,المقاول,ٹھیکیدار
+control.select_destination,Select destination…,اختر الوجهة...,منزل منتخب کریں…
+control.find_destination,Find destination,البحث عن وجهة,منزل تلاش کریں
+control.search_placeholder,Type to search…,اكتب للبحث...,تلاش کے لیے لکھیں…
+control.search_destinations,Search destinations…,البحث عن الوجهات...,منزلیں تلاش کریں…
+control.no_destinations_match,No destinations match,لا توجد وجهات مطابقة,کوئی منزل مطابقت نہیں رکھتی
+control.no_matching_destinations,No matching destinations.,لا توجد وجهات مطابقة.,کوئی مطابقت رکھنے والی منزل نہیں۔
+control.no_destinations,No destinations.,لا توجد وجهات.,کوئی منزل موجود نہیں۔
+control.select_destination_prompt,Select a destination.,اختر وجهة.,منزل منتخب کریں۔
+vehicle.truck,Truck,شاحنة,ٹرک
+vehicle.concrete,Concrete,خلاطة خرسانة,کنکریٹ
+vehicle.tanker,Tanker,صهريج,ٹینکر
+vehicle.pickup,Pick-up,بيك أب,پک اپ
+vehicle.bus,Bus,حافلة,بس
+vehicle.minibus,Mini Bus,حافلة صغيرة,منی بس
+vehicle.site_car,Site Car,سيارة الموقع,سائٹ کار
+vehicle.private_car,Private Car,سيارة خاصة,ذاتی کار
+map.legend,Map legend,مفتاح الخريطة,نقشے کی علامات
+map.main_roads,Main Road,طرق رئيسية,مرکزی سڑک
+map.minor_roads,Minor Roads,طرق فرعية,ذیلی سڑکیں
+map.haul_road,Haul road,طريق نقل,مال برداری کی سڑک
+map.boundary,Boundary,الحدود,حدود
+map.communities,Communities,المجتمعات,آبادیاں
+map.masterplan,Masterplan,المخطط العام,ماسٹر پلان
+map.road_names,Road Names,أسماء الطرق,سڑکوں کے نام
+map.show_road_names,Show road name labels,إظهار أسماء الطرق,سڑکوں کے نام دکھائیں
+map.route,Route,المسار,روٹ
+map.destination_label,Destination,الوجهة,منزل
+map.my_location,My Location,موقعي,میرا مقام
+map.access_guidance,Access & guidance,الوصول والإرشاد,رسائی اور رہنمائی
+map.no_descriptive_attributes,No descriptive attributes.,لا توجد تفاصيل.,تفصیلات موجود نہیں۔
+hud.next_junction_details,Next junction details,تفاصيل التقاطع التالي,اگلے جنکشن کی تفصیل
+hud.guidance_unavailable,Navigation guidance unavailable,إرشادات الملاحة غير متاحة,نیویگیشن رہنمائی دستیاب نہیں
+hud.roundabout,Roundabout,دوار,گول چکر
+hud.straight,Straight,مستقيم,سیدھا
+hud.turn_left,Turn Left,انعطف يسارًا,بائیں مڑیں
+hud.turn_right,Turn Right,انعطف يمينًا,دائیں مڑیں
+hud.exit_right,Exit Right,اخرج يمينًا,دائیں جانب نکلیں
+hud.merge_left,Merge Left,اندُمج يسارًا,بائیں جانب شامل ہوں
+status.live_routing,Live Routing,الملاحة المباشرة,لائیو نیویگیشن
+status.demo_complete,Demo complete,اكتمل العرض التجريبي,ڈیمو مکمل
+status.simulation,SIMULATION,محاكاة,سمولیشن
+status.simulation_paused,SIMULATION PAUSED,المحاكاة متوقفة مؤقتًا,سمولیشن رکی ہوئی ہے
+status.waiting_gps,Waiting for your current GPS location to start live guidance.,بانتظار تحديد موقع GPS لبدء الإرشاد المباشر.,لائیو رہنمائی کے لیے GPS مقام کا انتظار ہے۔
+status.waiting_route,Waiting for the route to be calculated from your location.,بانتظار حساب المسار من موقعك.,آپ کے مقام سے روٹ بننے کا انتظار ہے۔
+status.requesting_location,Requesting your location. Allow access when prompted.,جارٍ تحديد موقعك. يُرجى السماح بالوصول عند الطلب.,مقام کی اجازت دیں۔
+status.waiting_location,"Waiting for your location. Once available, select a LAAR or click the route button.",بانتظار موقعك. عند ظهوره، اختر LAAR أو اضغط زر المسار.,مقام ملنے پر LAAR منتخب کریں یا روٹ بٹن دبائیں۔
+status.location_https,Location requires HTTPS or a trusted localhost page.,يتطلب تحديد الموقع اتصال HTTPS.,مقام کے لیے HTTPS ضروری ہے۔
+status.location_unsupported,This browser does not support location access.,هذا المتصفح لا يدعم الوصول إلى الموقع.,یہ براؤزر مقام کی سہولت نہیں دیتا۔
+status.invalid_location,The browser returned an invalid location.,أعاد المتصفح موقعًا غير صالح.,براؤزر نے غلط مقام دیا۔
+status.journey_started,Journey started,بدأت الرحلة,سفر شروع ہو گیا
+status.off_route,You appear to be off the planned route. Recalculating…,يبدو أنك خارج المسار المحدد. جارٍ إعادة الحساب...,آپ مقررہ روٹ سے ہٹ گئے ہیں۔ نیا روٹ بنایا جا رہا ہے…
+status.waiting_live_fix,Waiting for a live GPS fix before centring the map.,بانتظار إشارة GPS لتوسيط الخريطة.,نقشہ مرکز کرنے کے لیے GPS مقام کا انتظار ہے۔
+status.waiting_current_location,Waiting for your current location.,بانتظار موقعك الحالي.,موجودہ مقام کا انتظار ہے۔
+status.origin_selected,"Origin set. Next, select your LAAR destination.",تم تحديد نقطة الانطلاق. اختر وجهة LAAR.,آغاز کا مقام منتخب ہو گیا۔ اب منزل منتخب کریں۔
+status.origin_updating,Origin set. Updating the selected LAAR route…,تم تحديد نقطة الانطلاق. جارٍ تحديث مسار LAAR...,آغاز کا مقام منتخب ہو گیا۔ روٹ اپ ڈیٹ ہو رہا ہے…
+status.location_stopped,Live location stopped. Start it again to refresh your position.,تم إيقاف الموقع المباشر. أعد تشغيله لتحديث موقعك.,لائیو مقام بند ہے۔ تازہ مقام کے لیے دوبارہ شروع کریں۔
+status.speed_limit,Speed limit,حد السرعة,رفتار کی حد
+status.return_to_location,Return to start point or live location,العودة إلى نقطة الانطلاق أو الموقع الحالي,آغاز یا موجودہ مقام پر واپس جائیں
+error.dismiss,Dismiss,إغلاق,بند کریں
+error.dismiss_route,Dismiss route error,إغلاق خطأ المسار,روٹ کی خرابی بند کریں
+error.no_route,No route found,لم يتم العثور على مسار,کوئی روٹ نہیں ملا
+error.no_route_vehicle,No route found for the selected destination and vehicle.,لا يوجد مسار للوجهة والمركبة المحددتين.,منتخب منزل اور گاڑی کے لیے روٹ نہیں ملا۔
+error.start_unavailable,Starting point unavailable.,نقطة الانطلاق غير متاحة.,آغاز کا مقام دستیاب نہیں۔
+error.route_reconstruct,Cannot reconstruct route.,تعذّر إنشاء المسار.,روٹ تیار نہیں ہو سکا۔
+error.no_connected_route,No connected road route from your location.,لا يوجد مسار طرق متصل من موقعك.,آپ کے مقام سے منسلک سڑک کا روٹ نہیں ملا۔
+error.no_matching_roads,No road permitted for this vehicle.,لا توجد طرق مسموح بها لهذه المركبة.,اس گاڑی کے لیے کوئی مجاز سڑک نہیں۔
+error.no_destination_areas,No destination areas.,لا توجد مناطق وجهات.,منزل کے علاقے موجود نہیں۔
+error.no_filter_matches,No destination areas match the current filters.,لا توجد وجهات تطابق عوامل التصفية الحالية.,موجودہ فلٹرز سے کوئی منزل نہیں ملی۔
+error.origin_rejected,Map origin rejected.,تم رفض نقطة الانطلاق المحددة على الخريطة.,نقشے پر آغاز کا مقام مسترد ہو گیا۔
+error.origin_not_changed,Origin not changed. Click elsewhere on the map.,لم يتغير موقع الانطلاق. اضغط في مكان آخر على الخريطة.,آغاز کا مقام نہیں بدلا۔ نقشے پر دوسری جگہ کلک کریں۔
+error.select_highlighted_area,Select a highlighted destination area on the map. This does not change the starting location.,اختر منطقة وجهة مميزة على الخريطة. لن يتغير موقع الانطلاق.,نقشے پر نمایاں منزل منتخب کریں۔ آغاز کا مقام تبدیل نہیں ہوگا۔
+error.routing,Routing error:,خطأ في حساب المسار:,روٹ کی خرابی:
+error.setup,Setup error:,خطأ في الإعداد:,سیٹ اپ کی خرابی:
+error.load,Load error:,خطأ في التحميل:,لوڈنگ کی خرابی:
+error.background,Background warnings:,تنبيهات الخلفية:,پس منظر کی تنبیہات:
+error.no_access_roads,No eligible roads for the selected vehicle.,لا توجد طرق مناسبة للمركبة المحددة.,منتخب گاڑی کے لیے کوئی موزوں سڑک نہیں۔
+error.nearest_road_type,Nearest road is not permitted for this vehicle.,أقرب طريق غير مسموح لهذه المركبة.,قریب ترین سڑک اس گاڑی کے لیے مجاز نہیں۔
+error.no_road_attachment,No mapped road attachment for this LAAR.,لا يوجد اتصال بالطريق لهذه الوجهة.,اس LAAR کے لیے سڑک سے رابطہ نہیں ملا۔
+error.no_polygon_match,No polygon matches the selected destination.,لم يتم العثور على منطقة الوجهة المحددة.,منتخب منزل کا علاقہ نہیں ملا۔
+error.select_valid_start,Choose a valid start location to check destination reachability.,اختر موقع انطلاق صالحًا للتحقق من إمكانية الوصول إلى الوجهة.,منزل تک رسائی جانچنے کے لیے درست آغاز منتخب کریں۔
+error.all_destinations_reachable,All destinations are reachable for the selected vehicle and start location.,يمكن الوصول إلى جميع الوجهات من موقع الانطلاق وبالمركبة المحددين.,منتخب گاڑی اور آغاز سے تمام منزلیں قابلِ رسائی ہیں۔
+demo.route_points_required,Calculate a route with at least two route points before starting the demo.,أنشئ مسارًا يتضمن نقطتين على الأقل قبل بدء العرض التجريبي.,ڈیمو سے پہلے کم از کم دو مقامات والا روٹ بنائیں۔
+demo.no_usable_path,The selected route does not contain a usable path to simulate.,المسار المحدد لا يحتوي على طريق صالح للمحاكاة.,منتخب روٹ سمولیشن کے قابل نہیں۔
