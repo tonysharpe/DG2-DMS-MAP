@@ -1998,7 +1998,7 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
           result: "skipped",
           reason: skipReason || "not-a-road-link-transition"
         };
-        if (!skipReason && (hasJunctionDegree || isRoadLinkTransition)) {
+        if (!skipReason && hasJunctionDegree) {
           if (incomingPoints.length >= 2 && outgoingPoints.length >= 2) {
             const incomingTangent = pointAlongEdge(
               incomingPoints, edge.length, 10, true
