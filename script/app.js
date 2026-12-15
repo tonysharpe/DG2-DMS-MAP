@@ -1741,6 +1741,47 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
       (Math.atan2(b[0] - a[0], b[1] - a[1]) * 180 / Math.PI + 360) % 360;
     const turnDifference = angle => ((angle + 540) % 360) - 180;
 
+    // Supply enough continuous route geometry on both sides of each turn
+    // for the HUD's 56.6 m source clipping radius. Route graph edges can be
+    // short because they are split at topology nodes, so walk across adjacent
+    // directed route edges instead of drawing only the immediate edge.
+    const ROUTE_IMAGE_EXTENT_METRES = 40 * Math.SQRT2 + 10;
+    const collectRouteSide = (edgeIndex, direction, maxDistance) => {
+      const collected = [];
+      let travelled = 0;
+      for (let index = edgeIndex;
+           index >= 0 && index < edges.length;
+           index += direction) {
+        const routeEdge = edges[index];
+        if (isRoundaboutRouteEdge(routeEdge)) break;
+        if (routeEdge.topologyConnection ||
+            !Array.isArray(routeEdge.pts) || routeEdge.pts.length < 2) continue;
+        const points = direction < 0
+          ? routeEdge.pts.slice().reverse()
+          : routeEdge.pts;
+        for (const point of points) {
+          const previous = collected[collected.length - 1];
+          if (!previous) {
+            collected.push(point);
+            continue;
+          }
+          const segmentLength = dist(previous, point);
+          if (segmentLength <= 0.000001) continue;
+          if (travelled + segmentLength >= maxDistance) {
+            const fraction = (maxDistance - travelled) / segmentLength;
+            collected.push([
+              previous[0] + (point[0] - previous[0]) * fraction,
+              previous[1] + (point[1] - previous[1]) * fraction
+            ]);
+            return direction < 0 ? collected.reverse() : collected;
+          }
+          collected.push(point);
+          travelled += segmentLength;
+        }
+      }
+      return direction < 0 ? collected.reverse() : collected;
+    };
+
     // Sample a stable local tangent over a short physical distance instead
     // of trusting a single digitised segment at the junction.
     const pointAlongEdge = (points, edgeLength, distanceMetres, fromEnd) => {
@@ -1981,8 +2022,10 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
 
         // Count all route transitions, including those excluded from ordinary
         // turn guidance, so a missing turn can be traced to a concrete reason.
-        const incomingPoints = edge.pts || [];
-        const outgoingPoints = outgoingEdge.pts || [];
+        const incomingEdgePoints = edge.pts || [];
+        const outgoingEdgePoints = outgoingEdge.pts || [];
+        const incomingPoints = collectRouteSide(i, -1, ROUTE_IMAGE_EXTENT_METRES);
+        const outgoingPoints = collectRouteSide(i + 1, 1, ROUTE_IMAGE_EXTENT_METRES);
         const event = {
           metres: Number(routeDistanceMetres + (edge.length || 0)),
           node: String(edge.to),
@@ -1991,28 +2034,29 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
           incomingRoadId: edge.roadId,
           outgoingRoadId: outgoingEdge.roadId,
           neighbourCount: neighbours.size,
-          incomingPointCount: incomingPoints.length,
-          outgoingPointCount: outgoingPoints.length,
+          incomingPointCount: incomingEdgePoints.length,
+          outgoingPointCount: outgoingEdgePoints.length,
           topology: Boolean(edge.topologyConnection || outgoingEdge.topologyConnection),
           roundabout: incomingRoundabout || outgoingRoundabout,
           result: "skipped",
           reason: skipReason || "not-a-road-link-transition"
         };
         if (!skipReason && hasJunctionDegree) {
-          if (incomingPoints.length >= 2 && outgoingPoints.length >= 2) {
+          if (incomingEdgePoints.length >= 2 && outgoingEdgePoints.length >= 2 &&
+              incomingPoints.length >= 2 && outgoingPoints.length >= 2) {
             const incomingTangent = pointAlongEdge(
-              incomingPoints, edge.length, 10, true
+              incomingEdgePoints, edge.length, 10, true
             );
             const outgoingTangent = pointAlongEdge(
-              outgoingPoints, outgoingEdge.length, 10, false
+              outgoingEdgePoints, outgoingEdge.length, 10, false
             );
             const incomingBearing = projectedBearing(
-              incomingTangent || incomingPoints[incomingPoints.length - 2],
-              incomingPoints[incomingPoints.length - 1]
+              incomingTangent || incomingEdgePoints[incomingEdgePoints.length - 2],
+              incomingEdgePoints[incomingEdgePoints.length - 1]
             );
             const outgoingBearing = projectedBearing(
-              outgoingPoints[0],
-              outgoingTangent || outgoingPoints[1]
+              outgoingEdgePoints[0],
+              outgoingTangent || outgoingEdgePoints[1]
             );
             const delta = turnDifference(outgoingBearing - incomingBearing);
             const magnitude = Math.abs(delta);
