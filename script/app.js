@@ -1974,9 +1974,6 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
         if (edge.topologyConnection || outgoingEdge.topologyConnection) {
           turnDiagnosticCounts.skippedTopology++;
           skipReason = "topology-connection";
-        } else if (edge.roadId === outgoingEdge.roadId) {
-          turnDiagnosticCounts.skippedSameRoad++;
-          skipReason = "same-road-link";
         } else if (incomingRoundabout || outgoingRoundabout) {
           turnDiagnosticCounts.skippedRoundabout++;
           skipReason = "roundabout-transition";
