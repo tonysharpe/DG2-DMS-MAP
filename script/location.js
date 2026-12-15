@@ -216,6 +216,7 @@ function animateDemoJourney(timestamp) {
   if (liveCameraFollowEnabled) {
     map.setView(latlng, map.getZoom(), {animate: false});
   }
+  updateSpeedLimitSign(current.point);
   updateJourneyGuidance();
 
   if (demoDistanceTravelled >= demoRouteLength) {
