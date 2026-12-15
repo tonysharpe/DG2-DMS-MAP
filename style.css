@@ -5058,3 +5058,15 @@ body > #journeyGuidance.navigation-guidance-display:not([hidden]) #journeyDirect
   justify-content: center !important;
   text-align: center !important;
 }
+
+
+/* Light neutral canvas for the junction diagram and the HUD text column. */
+#journeyGuidance #journeyRoundaboutGraphic:not([hidden]) {
+  background-color: #f1f2f3 !important;
+}
+#journeyGuidance > .journey-guidance__details {
+  background-color: #f1f2f3 !important;
+}
+#journeyGuidance #journeyArrowSlot {
+  background-color: #f1f2f3 !important;
+}
