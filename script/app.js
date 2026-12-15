@@ -1811,7 +1811,7 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
       const geometry = {pts: routeEdge.pts, ms: edgeMeasures};
       const split = edgeMeasures[edgeMeasures.length - 1] * eventFraction;
       const initial = direction < 0
-        ? section(geometry, split, edgeMeasures[edgeMeasures.length - 1])
+        ? section(geometry, 0, split).reverse()
         : section(geometry, split, edgeMeasures[edgeMeasures.length - 1]);
       const orderedInitial = direction < 0 ? initial.slice().reverse() : initial;
       const collected = [];
