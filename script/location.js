@@ -950,16 +950,45 @@ function updateJourneyGuidanceCore() {
       const scale = 1 / metresPerSvgUnit;
       const distanceBetween = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
 
-      // Use the last non-zero incoming segment to orient the complete
-      // Roads-layer network. This rotates the map; it does not reshape links.
+      // Orient the real map network with the route approach pointing up.
+      // For bends, use a 10 m approach tangent rather than the final digitised
+      // segment, which may be short or irregular on a curved road.
       let direction = null;
-      for (let i = incomingPoints.length - 1; i > 0; i--) {
-        const dx = incomingPoints[i][0] - incomingPoints[i - 1][0];
-        const dy = incomingPoints[i][1] - incomingPoints[i - 1][1];
-        const length = Math.hypot(dx, dy);
-        if (length > 1e-6) {
-          direction = [dx / length, dy / length];
-          break;
+      if (nextJunction.bend && incomingPoints.length >= 2) {
+        let remaining = 10;
+        const pivot = incomingPoints[incomingPoints.length - 1];
+        let approach = null;
+        for (let i = incomingPoints.length - 1; i > 0; i--) {
+          const a = incomingPoints[i - 1];
+          const b = incomingPoints[i];
+          const length = distanceBetween(a, b);
+          if (length <= 1e-6) continue;
+          if (length >= remaining) {
+            const fraction = remaining / length;
+            approach = [
+              b[0] + (a[0] - b[0]) * fraction,
+              b[1] + (a[1] - b[1]) * fraction
+            ];
+            break;
+          }
+          remaining -= length;
+        }
+        if (approach) {
+          const dx = pivot[0] - approach[0];
+          const dy = pivot[1] - approach[1];
+          const length = Math.hypot(dx, dy);
+          if (length > 1e-6) direction = [dx / length, dy / length];
+        }
+      }
+      if (!direction) {
+        for (let i = incomingPoints.length - 1; i > 0; i--) {
+          const dx = incomingPoints[i][0] - incomingPoints[i - 1][0];
+          const dy = incomingPoints[i][1] - incomingPoints[i - 1][1];
+          const length = Math.hypot(dx, dy);
+          if (length > 1e-6) {
+            direction = [dx / length, dy / length];
+            break;
+          }
         }
       }
       if (junctionPoint && direction) {
