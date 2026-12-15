@@ -5352,3 +5352,23 @@ body.locale-rtl .leaflet-top.leaflet-right .map-action-controls {
 body:not(.locale-rtl) .leaflet-top.leaflet-left .map-action-controls {
   direction:ltr;
 }
+
+
+.leaflet-top.leaflet-left .map-action-controls button.laar-recenter-control {
+  appearance:none !important;
+  -webkit-appearance:none !important;
+  background:#1a73e8 !important;
+  color:#fff !important;
+  border:0 !important;
+  border-radius:50% !important;
+  box-shadow:0 2px 6px rgba(32,33,36,.35),0 0 0 1px rgba(32,33,36,.18) !important;
+  cursor:pointer;
+}
+.leaflet-top.leaflet-left .map-action-controls button.laar-recenter-control svg {
+  display:block !important;
+  width:27px !important;
+  height:27px !important;
+}
+.leaflet-top.leaflet-left .map-action-controls button.laar-recenter-control:hover {
+  background:#1558b0 !important;
+}
