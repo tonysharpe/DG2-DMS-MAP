@@ -2063,11 +2063,29 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
             );
             const delta = turnDifference(outgoingBearing - incomingBearing);
             const magnitude = Math.abs(delta);
-            const instruction = magnitude >= 150
+            let instruction = magnitude >= 150
               ? "uturn"
               : magnitude <= 35
                 ? "straight"
                 : delta < 0 ? "left" : "right";
+
+            // Ramp transitions use explicit navigation wording while keeping
+            // the same junction geometry and image rendering.
+            const incomingRoad = roadById.get(edge.roadId);
+            const outgoingRoad = roadById.get(outgoingEdge.roadId);
+            const incomingRoadName = String(edge.name || incomingRoad?.name || "").trim();
+            const outgoingRoadName = String(outgoingEdge.name || outgoingRoad?.name || "").trim();
+            const incomingIsOnRamp = /^on[\s-]*ramp$/i.test(incomingRoadName);
+            const outgoingIsOffRamp = /^off[\s-]*ramp$/i.test(outgoingRoadName);
+            const incomingIsMajorRoad = incomingRoad?.type === "major" &&
+              !/ramp/i.test(incomingRoadName);
+            const outgoingIsMajorRoad = outgoingRoad?.type === "major" &&
+              !/ramp/i.test(outgoingRoadName);
+            if (incomingIsMajorRoad && outgoingIsOffRamp) {
+              instruction = "exit-right";
+            } else if (incomingIsOnRamp && outgoingIsMajorRoad) {
+              instruction = "merge-left";
+            }
             const junctionPoint = nodes.get(edge.to) || incomingPoints[incomingPoints.length - 1];
             const junctionRoads = allRoadCandidates
               .filter(candidate => Array.isArray(candidate.pts) && candidate.pts.length >= 2)
