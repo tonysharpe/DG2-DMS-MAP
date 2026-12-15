@@ -2215,18 +2215,12 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
     }
     flushBendChunk();
 
-    // Consolidate detections on the same continuous curve, retaining its
-    // strongest heading change before merging them into the guidance queue.
-    bendCandidates.sort((a, b) => a.metres - b.metres);
-    const consolidatedBends = [];
-    for (const bend of bendCandidates) {
-      const previous = consolidatedBends[consolidatedBends.length - 1];
-      if (previous && bend.metres - previous.metres < 50) {
-        if (Math.abs(bend.turnDegrees) > Math.abs(previous.turnDegrees)) {
-          consolidatedBends[consolidatedBends.length - 1] = bend;
-        }
-      } else consolidatedBends.push(bend);
-    }
+    // The rolling-window detector has already grouped samples into bend
+    // runs. Do not merge nearby runs here: opposite-direction bends can form
+    // an S-curve and must remain separate guidance events.
+    const consolidatedBends = bendCandidates
+      .slice()
+      .sort((a, b) => a.metres - b.metres);
     routeGuidanceJunctions.push(...consolidatedBends);
     routeGuidanceJunctions.sort((a, b) => a.metres - b.metres);
 
