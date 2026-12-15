@@ -2140,11 +2140,13 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
             if (routeGuidanceJunctions.some(junction =>
               Math.abs(junction.metres - metres) < 20
             )) continue;
+            // Keep the complete directed route geometry on both sides of
+            // the bend. The HUD renderer clips it to the 40 m display radius.
             const incomingPoints = section(
-              geometry, Math.max(0, detection.position - 20), detection.position
+              geometry, 0, detection.position
             );
             const outgoingPoints = section(
-              geometry, detection.position, Math.min(geometryLength, detection.position + 20)
+              geometry, detection.position, geometryLength
             );
             if (incomingPoints.length < 2 || outgoingPoints.length < 2) continue;
             const bendPoint = incomingPoints[incomingPoints.length - 1];
