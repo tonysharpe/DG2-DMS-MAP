@@ -29,7 +29,46 @@
     );
   }
 
+  const dynamicTextPatterns = [
+    {
+      re: /^(\\d+) matching destination\\(s\\)(.*)$/,
+      key: "destination.matching_count",
+      suffixes: [
+        [" with ", " with ", " مع "],
+        [" filter(s) applied", " filter(s) applied", " من عوامل التصفية"],
+        [". Current selection retained.", ". Current selection retained.", ". تم الإبقاء على الوجهة المحددة."]
+      ]
+    },
+    {
+      re: /^(\\d+) filter\\(s\\) applied$/,
+      key: "destination.filter_count"
+    }
+  ];
+
+  function translateDynamicText(english) {
+    for (const pattern of dynamicTextPatterns) {
+      const match = english.match(pattern.re);
+      if (!match) continue;
+      const template = rows.find(item => item.key === pattern.key);
+      if (!template) continue;
+      let translated = (template[activeLanguage] || template.en).replace("{count}", match[1]);
+      if (pattern.suffixes && match[2]) {
+        let suffix = match[2];
+        for (const [en, ar, ur] of pattern.suffixes) {
+          if (suffix.startsWith(en)) {
+            suffix = (activeLanguage === "ar" ? ar : activeLanguage === "ur" ? ur : en) + suffix.slice(en.length);
+          }
+        }
+        translated += suffix;
+      }
+      return translated;
+    }
+    return null;
+  }
+
   function translationForEnglish(english) {
+    const dynamic = translateDynamicText(english);
+    if (dynamic) return dynamic;
     const row = rows.find(item => item.en === english);
     return row ? (row[activeLanguage] || row.en) : english;
   }
