@@ -743,8 +743,7 @@ function updateJourneyGuidanceCore() {
       roundaboutGraphic.style.removeProperty("visibility");
       roundaboutGraphic.style.removeProperty("opacity");
     }
-    instruction.textContent = approachDistance > 8
-      ? "Roundabout" : "At roundabout";
+    instruction.textContent = "Roundabout";
     distanceLabel.textContent = Math.ceil(approachDistance / 10) * 10 + " m";
     hud.hidden = false;
     if (arrow) arrow.hidden = true;
@@ -913,7 +912,7 @@ function updateJourneyGuidanceCore() {
   if (roundaboutGraphic) roundaboutGraphic.hidden = true;
   if (!nextJunction) {
     arrow.textContent = "↑";
-    instruction.textContent = "No further mapped junctions";
+    instruction.textContent = "Straight";
     distanceLabel.textContent = "";
     hud.hidden = false;
     return;
@@ -1121,11 +1120,11 @@ function updateJourneyGuidanceCore() {
   }
 
   const manoeuvres = {
-    straight: "Continue straight",
-    left: "Turn left",
-    right: "Turn right",
-    uturn: "Make a U-turn",
-    finish: "Route ending"
+    straight: "Straight",
+    left: "Turn Left",
+    right: "Turn Right",
+    uturn: "Turn Right",
+    finish: "Straight"
   };
   const display = manoeuvres[nextJunction.instruction];
   if (!display || !instruction || !roundaboutGraphic) {
