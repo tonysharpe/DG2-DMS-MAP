@@ -5293,3 +5293,62 @@ body.locale-rtl .leaflet-top.leaflet-right .map-action-controls {
   margin-right:14px;
   margin-left:0;
 }
+
+
+/* Final placement: paired map actions at the top-left of the map. */
+.leaflet-top.leaflet-left .map-action-controls {
+  display:flex !important;
+  flex-direction:row !important;
+  align-items:center;
+  gap:8px;
+  margin:10px 0 0 14px !important;
+  padding:0;
+  clear:both;
+}
+.leaflet-top.leaflet-left .map-action-controls .laar-recenter-control,
+.leaflet-top.leaflet-left .map-action-controls .map-language-control {
+  position:relative !important;
+  inset:auto !important;
+  float:none !important;
+  display:flex !important;
+  align-items:center;
+  justify-content:center;
+  box-sizing:border-box;
+  width:52px !important;
+  min-width:52px !important;
+  max-width:52px !important;
+  height:52px !important;
+  min-height:52px !important;
+  max-height:52px !important;
+  flex:0 0 52px !important;
+  margin:0 !important;
+  padding:0 !important;
+  border-radius:50% !important;
+}
+.leaflet-top.leaflet-left .map-action-controls .map-language-control select {
+  position:absolute !important;
+  inset:0 !important;
+  width:100% !important;
+  height:100% !important;
+  border-radius:50% !important;
+}
+@media(max-width:760px) {
+  .leaflet-top.leaflet-left .map-action-controls {
+    margin:8px 0 0 max(12px, env(safe-area-inset-left)) !important;
+    gap:7px;
+  }
+  .leaflet-top.leaflet-left .map-action-controls .laar-recenter-control,
+  .leaflet-top.leaflet-left .map-action-controls .map-language-control {
+    width:44px !important;
+    min-width:44px !important;
+    max-width:44px !important;
+    height:44px !important;
+    min-height:44px !important;
+    max-height:44px !important;
+    flex-basis:44px !important;
+  }
+}
+/* English layout uses the physical top-left corner regardless of prior RTL rules. */
+body:not(.locale-rtl) .leaflet-top.leaflet-left .map-action-controls {
+  direction:ltr;
+}
