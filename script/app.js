@@ -1811,8 +1811,10 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
       const geometry = {pts: routeEdge.pts, ms: edgeMeasures};
       const split = edgeMeasures[edgeMeasures.length - 1] * eventFraction;
       const initial = direction < 0
-        ? section(geometry, 0, split).reverse()
+        ? section(geometry, 0, split)
         : section(geometry, split, edgeMeasures[edgeMeasures.length - 1]);
+      // Walk backwards from the event on the incoming side, then reverse the
+      // completed collection once so it is stored in forward route order.
       const orderedInitial = direction < 0 ? initial.slice().reverse() : initial;
       const collected = [];
       let travelled = 0;
