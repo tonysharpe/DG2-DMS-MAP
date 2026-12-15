@@ -2041,7 +2041,18 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
           result: "skipped",
           reason: skipReason || "not-a-road-link-transition"
         };
-        if (!skipReason && hasJunctionDegree) {
+        const incomingRoad = roadById.get(edge.roadId);
+        const outgoingRoad = roadById.get(outgoingEdge.roadId);
+        const incomingRoadName = String(incomingRoad?.name || edge.name || "").trim();
+        const outgoingRoadName = String(outgoingRoad?.name || outgoingEdge.name || "").trim();
+        const incomingIsOnRamp = /^on[\s-]*ramp$/i.test(incomingRoadName);
+        const outgoingIsOffRamp = /^off[\s-]*ramp$/i.test(outgoingRoadName);
+        const incomingIsMajorRoad = incomingRoad?.type === "major" && !/ramp/i.test(incomingRoadName);
+        const outgoingIsMajorRoad = outgoingRoad?.type === "major" && !/ramp/i.test(outgoingRoadName);
+        const isExitRampTransition = incomingIsMajorRoad && outgoingIsOffRamp;
+        const isMergeRampTransition = incomingIsOnRamp && outgoingIsMajorRoad;
+
+        if (!skipReason && (hasJunctionDegree || isExitRampTransition || isMergeRampTransition)) {
           if (incomingEdgePoints.length >= 2 && outgoingEdgePoints.length >= 2 &&
               incomingPoints.length >= 2 && outgoingPoints.length >= 2) {
             // Use a 25 m tangent on each side so gradual bends spanning
@@ -2069,21 +2080,10 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
                 ? "straight"
                 : delta < 0 ? "left" : "right";
 
-            // Ramp transitions use explicit navigation wording while keeping
-            // the same junction geometry and image rendering.
-            const incomingRoad = roadById.get(edge.roadId);
-            const outgoingRoad = roadById.get(outgoingEdge.roadId);
-            const incomingRoadName = String(edge.name || incomingRoad?.name || "").trim();
-            const outgoingRoadName = String(outgoingEdge.name || outgoingRoad?.name || "").trim();
-            const incomingIsOnRamp = /^on[\s-]*ramp$/i.test(incomingRoadName);
-            const outgoingIsOffRamp = /^off[\s-]*ramp$/i.test(outgoingRoadName);
-            const incomingIsMajorRoad = incomingRoad?.type === "major" &&
-              !/ramp/i.test(incomingRoadName);
-            const outgoingIsMajorRoad = outgoingRoad?.type === "major" &&
-              !/ramp/i.test(outgoingRoadName);
-            if (incomingIsMajorRoad && outgoingIsOffRamp) {
+            // Use ramp wording only for the exact incoming-to-outgoing transition.
+            if (isExitRampTransition) {
               instruction = "exit-right";
-            } else if (incomingIsOnRamp && outgoingIsMajorRoad) {
+            } else if (isMergeRampTransition) {
               instruction = "merge-left";
             }
             const junctionPoint = nodes.get(edge.to) || incomingPoints[incomingPoints.length - 1];
