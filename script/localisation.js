@@ -30,30 +30,36 @@
   }
 
   function translateDynamicText(english) {
-    let match = english.match(/^(\d+) matching destination\\(s\\)(?: with (\d+) filter\\(s\\) applied)?(\\. Current selection retained\\.)?$/);
+    const match = english.match(/^(\d+) matching destination\(s\)(.*)$/);
     if (match) {
       const count = match[1];
-      const filterCount = match[2];
-      const retained = Boolean(match[3]);
+      let remainder = match[2] || "";
+      let filterCount = null;
+      const filterMatch = remainder.match(/^ with (\d+) filter\(s\) applied(.*)$/);
+      if (filterMatch) {
+        filterCount = filterMatch[1];
+        remainder = filterMatch[2] || "";
+      }
+      const retained = remainder.includes("Current selection retained");
       const row = rows.find(item => item.key === "destination.matching_count");
       if (!row) return null;
       if (activeLanguage === "ar") {
         return "عدد الوجهات المطابقة: " + count +
           (filterCount ? " (عوامل التصفية المطبقة: " + filterCount + ")" : "") +
-          (retained ? ". تم الإبقاء على الوجهة المحددة." : "");
+          (retained ? ". تم الإبقاء على الوجهة المحددة." : ".");
       }
       if (activeLanguage === "ur") {
         return "مطابقت رکھنے والی منزلیں: " + count +
           (filterCount ? " (لاگو فلٹرز: " + filterCount + ")" : "") +
-          (retained ? "۔ موجودہ انتخاب برقرار رکھا گیا۔" : "");
+          (retained ? "۔ موجودہ انتخاب برقرار رکھا گیا۔" : "۔");
       }
       return english;
     }
 
-    match = english.match(/^(\d+) filter\\(s\\) applied$/);
-    if (match) {
+    const filterMatch = english.match(/^(\d+) filter\(s\) applied$/);
+    if (filterMatch) {
       const row = rows.find(item => item.key === "destination.filter_count");
-      return row ? (row[activeLanguage] || row.en).replace("{count}", match[1]) : null;
+      return row ? (row[activeLanguage] || row.en).replace("{count}", filterMatch[1]) : null;
     }
     return null;
   }
