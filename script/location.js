@@ -50,6 +50,10 @@ let demoRouteLength = 0;
 let demoLastFrameTime = 0;
 const DEMO_SPEED_METRES_PER_SECOND = 40;
 
+function isDeveloperTestMode() {
+  return new URLSearchParams(window.location.search).get("user") === "transpogroup";
+}
+
 function setDemoMarker(point, heading) {
   const latlng = ll(point);
   if (!demoMarker) {
@@ -161,7 +165,7 @@ function animateDemoJourney(timestamp) {
 let demoDistanceTravelled = 0;
 
 function startDemoJourney() {
-  if (demoRunning) return;
+  if (!isDeveloperTestMode() || demoRunning) return;
   const points = window.routeGuidancePlan?.points;
   if (!routeLayer || !Array.isArray(points) || points.length < 2) {
     locationStatus("Calculate a route with at least two route points before starting the demo.");
@@ -1154,7 +1158,7 @@ function prepareRoutingStart() {
 // Keep the route card available for either real guidance or a route simulation.
 document.addEventListener("laar-route-state-change", () => {
   const controls = $("journeyControls");
-  if (controls) controls.hidden = !window.laarRouteAvailable;
+  if (controls) controls.hidden = !isDeveloperTestMode() || !window.laarRouteAvailable;
   if (!window.laarRouteAvailable) stopDemoJourney(false);
 });
 document.addEventListener("DOMContentLoaded", () => {
