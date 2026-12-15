@@ -851,20 +851,20 @@ function updateJourneyGuidanceCore() {
         // Match the main map's two-layer rendering: draw every casing first,
         // then every road surface so junctions read as one connected network.
         for (const points of styledRoads) {
-          addLine(points, roadColor("--map-road-outline"), 11);
+          addLine(points, roadColor("--map-road-outline"), 16.5);
         }
         for (const points of styledRoads) {
-          addLine(points, roadColor("--map-public-road"), 7.5);
+          addLine(points, roadColor("--map-public-road"), 11.25);
         }
         // Draw the complete route casing first, then its blue centreline.
         // This keeps the entry, ring and exit visually joined at transitions.
         const roundaboutRouteParts = [routeEntry, routeRing, routeExit]
           .filter(points => points.length >= 2);
         for (const routePoints of roundaboutRouteParts) {
-          addLine(routePoints, "#ffffff", 13);
+          addLine(routePoints, "#ffffff", 19.5);
         }
         for (const routePoints of roundaboutRouteParts) {
-          addLine(routePoints, "#0878d1", 9);
+          addLine(routePoints, "#0878d1", 13.5);
         }
         roundaboutGraphic.setAttribute("viewBox","0 0 100 100");
         roundaboutGraphic.setAttribute("preserveAspectRatio","xMidYMid meet");
@@ -944,9 +944,12 @@ function updateJourneyGuidanceCore() {
       const junctionPoint = incomingPoints.length
         ? incomingPoints[incomingPoints.length - 1]
         : outgoingPoints[0];
-      const MAX_DISPLAY_METRES = 40;
-      const metresPerSvgUnit = MAX_DISPLAY_METRES / 50;
-      const scale = 1 / metresPerSvgUnit;
+      // Build a larger 113 m square source area, rotate it into the
+      // approach orientation, then let the 100x100 SVG viewport crop it.
+      // The original 80 m square remains the visible window.
+      const VISIBLE_RADIUS_METRES = 40;
+      const SOURCE_RADIUS_METRES = VISIBLE_RADIUS_METRES * Math.SQRT2;
+      const scale = 50 / VISIBLE_RADIUS_METRES;
       const distanceBetween = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
 
       // Orient the real map network with the route approach pointing up.
@@ -1018,12 +1021,12 @@ function updateJourneyGuidanceCore() {
             const A = dx * dx + dy * dy;
             if (A < 1e-12) continue;
             const B = 2 * (fx * dx + fy * dy);
-            const C = fx * fx + fy * fy - MAX_DISPLAY_METRES * MAX_DISPLAY_METRES;
+            const C = fx * fx + fy * fy - SOURCE_RADIUS_METRES * SOURCE_RADIUS_METRES;
             const discriminant = B * B - 4 * A * C;
             let t0 = 0, t1 = 1;
             if (discriminant < 0) {
               if (C > 0 || (fx + dx) ** 2 + (fy + dy) ** 2 >
-                  MAX_DISPLAY_METRES * MAX_DISPLAY_METRES) {
+                  SOURCE_RADIUS_METRES * SOURCE_RADIUS_METRES) {
                 if (current.length >= 2) fragments.push(current);
                 current = [];
                 continue;
@@ -1082,16 +1085,16 @@ function updateJourneyGuidanceCore() {
         // Draw all clipped Roads-layer casings before surfaces so the
         // junction remains a continuous topographic network.
         for (const road of junctionRoads) {
-          addLine(road.pts.filter(validPoint), cssColor("--map-road-outline"), 11);
+          addLine(road.pts.filter(validPoint), cssColor("--map-road-outline"), 16.5);
         }
         for (const road of junctionRoads) {
-          addLine(road.pts.filter(validPoint), cssColor("--map-public-road"), 7.5);
+          addLine(road.pts.filter(validPoint), cssColor("--map-public-road"), 11.25);
         }
         // Overlay the selected route on the same clipped and rotated map.
-        addLine(incomingPoints, "#ffffff", 13);
-        addLine(outgoingPoints, "#ffffff", 13);
-        addLine(incomingPoints, "#0878d1", 9);
-        addLine(outgoingPoints, "#0878d1", 9);
+        addLine(incomingPoints, "#ffffff", 19.5);
+        addLine(outgoingPoints, "#ffffff", 19.5);
+        addLine(incomingPoints, "#0878d1", 13.5);
+        addLine(outgoingPoints, "#0878d1", 13.5);
         roundaboutGraphic.setAttribute("viewBox", "0 0 100 100");
         roundaboutGraphic.setAttribute("preserveAspectRatio", "xMidYMid meet");
         roundaboutGraphic.setAttribute("width", "100");
