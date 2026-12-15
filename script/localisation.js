@@ -44,8 +44,12 @@
 
   function translateTextNode(node) {
     if (isDynamicName(node)) return;
-    if (!originalText.has(node)) originalText.set(node, node.nodeValue);
-    const original = originalText.get(node);
+    let state = originalText.get(node);
+    if (!state || node.nodeValue !== state.lastApplied) {
+      state = { original: node.nodeValue, lastApplied: null };
+      originalText.set(node, state);
+    }
+    const original = state.original;
     const trimmed = original.trim();
     if (!trimmed) return;
     const leading = original.match(/^\s*/)?.[0] || "";
@@ -53,6 +57,7 @@
     const translated = translationForEnglish(trimmed);
     const next = leading + translated + trailing;
     if (node.nodeValue !== next) node.nodeValue = next;
+    state.lastApplied = next;
   }
 
   function translateAttribute(element, name) {
