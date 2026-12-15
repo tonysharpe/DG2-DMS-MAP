@@ -37,7 +37,7 @@
   function isDynamicName(node) {
     const parent = node.parentElement;
     return !parent || Boolean(parent.closest(
-      "#map, #destinationPickerList, #contractorFilterOptions, #destinationTypeFilterOptions, " +
+      "#destinationPickerList, #contractorFilterOptions, #destinationTypeFilterOptions, " +
       ".destination-name, .contractor-name, .road-name, .leaflet-popup"
     ));
   }
@@ -61,7 +61,7 @@
   }
 
   function translateAttribute(element, name) {
-    if (element.closest("#map, #destinationPickerList, #contractorFilterOptions, #destinationTypeFilterOptions")) return;
+    if (element.closest("#destinationPickerList, #contractorFilterOptions, #destinationTypeFilterOptions")) return;
     let originals = originalAttributes.get(element);
     if (!originals) { originals = new Map(); originalAttributes.set(element, originals); }
     if (!originals.has(name)) originals.set(name, element.getAttribute(name));
