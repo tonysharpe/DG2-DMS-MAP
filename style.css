@@ -4915,3 +4915,118 @@ body > #journeyGuidance.navigation-guidance-display:not([hidden]),
   border: 1px solid rgba(50,60,70,.2) !important;
   border-radius: 10px !important;
 }
+
+
+/* Mobile navigation HUD: 150 px image beside a 250 px text column. */
+body > #journeyGuidance.navigation-guidance-display:not([hidden]) {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  gap: 0 !important;
+  box-sizing: border-box !important;
+  width: min(400px, calc(100vw - 16px)) !important;
+  min-width: 0 !important;
+  max-width: 400px !important;
+  height: 150px !important;
+  min-height: 150px !important;
+  max-height: 150px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  border: 3px solid #59616a !important;
+  border-radius: 12px !important;
+}
+#journeyGuidance #journeyArrowSlot {
+  display: flex !important;
+  flex: 0 0 150px !important;
+  width: 150px !important;
+  min-width: 150px !important;
+  max-width: 150px !important;
+  height: 150px !important;
+  min-height: 150px !important;
+  max-height: 150px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-right: 2.5px solid #59616a !important;
+  border-radius: 0 !important;
+  background: #fff !important;
+  overflow: hidden !important;
+}
+#journeyGuidance #journeyRoundaboutGraphic:not([hidden]) {
+  display: block !important;
+  flex: 0 0 150px !important;
+  width: 150px !important;
+  min-width: 150px !important;
+  max-width: 150px !important;
+  height: 150px !important;
+  min-height: 150px !important;
+  max-height: 150px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  overflow: hidden !important;
+}
+#journeyGuidance > .journey-guidance__details {
+  display: grid !important;
+  flex: 1 1 250px !important;
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) !important;
+  align-items: stretch !important;
+  justify-content: stretch !important;
+  width: 250px !important;
+  min-width: 0 !important;
+  height: 150px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  gap: 0 !important;
+  overflow: hidden !important;
+  color: #202124 !important;
+  text-align: center !important;
+}
+#journeyGuidance #journeyDirectionText {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  padding: 4px !important;
+  color: #202124 !important;
+  font-size: 32px !important;
+  font-weight: 800 !important;
+  line-height: 1.05 !important;
+  text-align: center !important;
+  overflow-wrap: anywhere !important;
+}
+#journeyGuidance #journeyDirectionDistance {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  padding: 4px !important;
+  color: #202124 !important;
+  font-size: 32px !important;
+  font-weight: 800 !important;
+  line-height: 1.05 !important;
+  font-variant-numeric: tabular-nums !important;
+  text-align: center !important;
+}
+@media (max-width: 416px) {
+  body > #journeyGuidance.navigation-guidance-display:not([hidden]) {
+    width: calc(100vw - 16px) !important;
+  }
+  #journeyGuidance #journeyArrowSlot,
+  #journeyGuidance #journeyRoundaboutGraphic:not([hidden]) {
+    flex-basis: 150px !important;
+    width: 150px !important;
+    min-width: 150px !important;
+    max-width: 150px !important;
+  }
+  #journeyGuidance > .journey-guidance__details {
+    flex-basis: 0 !important;
+    width: auto !important;
+  }
+  #journeyGuidance #journeyDirectionText,
+  #journeyGuidance #journeyDirectionDistance {
+    font-size: clamp(20px, 7.5vw, 32px) !important;
+  }
+}
