@@ -2044,11 +2044,14 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
         if (!skipReason && hasJunctionDegree) {
           if (incomingEdgePoints.length >= 2 && outgoingEdgePoints.length >= 2 &&
               incomingPoints.length >= 2 && outgoingPoints.length >= 2) {
+            // Use a 25 m tangent on each side so gradual bends spanning
+            // several GIS segments are classified over roughly 50 m.
+            const JUNCTION_TANGENT_METRES = 25;
             const incomingTangent = pointAlongEdge(
-              incomingEdgePoints, edge.length, 10, true
+              incomingEdgePoints, edge.length, JUNCTION_TANGENT_METRES, true
             );
             const outgoingTangent = pointAlongEdge(
-              outgoingEdgePoints, outgoingEdge.length, 10, false
+              outgoingEdgePoints, outgoingEdge.length, JUNCTION_TANGENT_METRES, false
             );
             const incomingBearing = projectedBearing(
               incomingTangent || incomingEdgePoints[incomingEdgePoints.length - 2],
@@ -2195,7 +2198,14 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
         flushBendRun();
         for (const detection of localDetections) {
           const metres = routeMetresAt(detection.position);
-          if (routeGuidanceJunctions.some(junction => Math.abs(junction.metres - metres) < 20)) continue;
+          // A genuine left/right junction instruction takes precedence over
+          // a nearby bend sample. A straight junction must not suppress a
+          // detected curve: the longer bend window may reveal curvature that
+          // the junction's local geometry classification did not capture.
+          if (routeGuidanceJunctions.some(junction =>
+            junction.instruction !== "straight" &&
+            Math.abs(junction.metres - metres) < 20
+          )) continue;
           // The bend detector already has the complete, continuous directed
           // route chunk on both sides of this exact interpolated event point.
           // Use those arrays directly: remapping a chunk measure back to graph
@@ -2270,6 +2280,17 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
     const consolidatedBends = bendCandidates
       .slice()
       .sort((a, b) => a.metres - b.metres);
+
+    // When a straight junction event coincides with a detected bend, retain
+    // the bend instruction rather than presenting a misleading Straight
+    // immediately before the correct curve guidance.
+    for (let index = routeGuidanceJunctions.length - 1; index >= 0; index--) {
+      const junction = routeGuidanceJunctions[index];
+      if (junction.instruction === "straight" &&
+          consolidatedBends.some(bend => Math.abs(bend.metres - junction.metres) < 20)) {
+        routeGuidanceJunctions.splice(index, 1);
+      }
+    }
     routeGuidanceJunctions.push(...consolidatedBends);
     routeGuidanceJunctions.sort((a, b) => a.metres - b.metres);
 
