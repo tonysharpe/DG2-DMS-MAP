@@ -1,107 +1,88 @@
 (function () {
   "use strict";
-
   const CSV_URL = "data/localisation.csv";
   const STORAGE_KEY = "diriyah2-language";
-  const languages = new Set(["en", "ar", "ur"]);
-  let currentLanguage = "en";
-  let englishToTranslation = new Map();
-  let translationToEnglish = new Map();
-  let observer = null;
+  const supported = new Set(["en", "ar", "ur"]);
+  const originalText = new WeakMap();
   const originalAttributes = new WeakMap();
+  let rows = [];
+  let activeLanguage = "en";
 
   function parseCsv(text) {
-    const rows = [];
-    let row = [], field = "", quoted = false;
+    const records = [];
+    let record = [], value = "", quoted = false;
     for (let i = 0; i < text.length; i++) {
       const ch = text[i];
       if (quoted) {
-        if (ch === '"' && text[i + 1] === '"') { field += '"'; i++; }
+        if (ch === '"' && text[i + 1] === '"') { value += '"'; i++; }
         else if (ch === '"') quoted = false;
-        else field += ch;
+        else value += ch;
       } else if (ch === '"') quoted = true;
-      else if (ch === ",") { row.push(field); field = ""; }
-      else if (ch === "\n") { row.push(field); rows.push(row); row = []; field = ""; }
-      else if (ch !== "\r") field += ch;
+      else if (ch === ",") { record.push(value); value = ""; }
+      else if (ch === "\n") { record.push(value); records.push(record); record = []; value = ""; }
+      else if (ch !== "\r") value += ch;
     }
-    if (field.length || row.length) { row.push(field); rows.push(row); }
-    const headers = rows.shift() || [];
-    return rows.filter(r => r.length && r[0]).map(r =>
+    if (value.length || record.length) { record.push(value); records.push(record); }
+    const headers = records.shift() || [];
+    return records.filter(r => r[0]).map(r =>
       Object.fromEntries(headers.map((h, i) => [h, r[i] || ""]))
     );
   }
 
-  function excluded(node) {
-    const el = node.parentElement;
-    return !el || Boolean(el.closest(
-      "#map, #destinationPickerList, #contractorFilterOptions, " +
-      "#destinationTypeFilterOptions, #mobileHeaderDestination, " +
+  function translationForEnglish(english) {
+    const row = rows.find(item => item.en === english);
+    return row ? (row[activeLanguage] || row.en) : english;
+  }
+
+  function isDynamicName(node) {
+    const parent = node.parentElement;
+    return !parent || Boolean(parent.closest(
+      "#map, #destinationPickerList, #contractorFilterOptions, #destinationTypeFilterOptions, " +
       ".destination-name, .contractor-name, .road-name, .leaflet-popup"
     ));
   }
 
   function translateTextNode(node) {
-    if (excluded(node)) return;
-    const value = node.nodeValue;
-    const trimmed = value.trim();
+    if (isDynamicName(node)) return;
+    if (!originalText.has(node)) originalText.set(node, node.nodeValue);
+    const original = originalText.get(node);
+    const trimmed = original.trim();
     if (!trimmed) return;
-    const leading = value.match(/^\s*/)?.[0] || "";
-    const trailing = value.match(/\s*$/)?.[0] || "";
-    let translated = englishToTranslation.get(trimmed);
-    if (!translated) {
-      const english = translationToEnglish.get(trimmed);
-      if (english) translated = english;
-    }
-    if (translated && translated !== trimmed) {
-      node.nodeValue = leading + translated + trailing;
-    }
+    const leading = original.match(/^\s*/)?.[0] || "";
+    const trailing = original.match(/\s*$/)?.[0] || "";
+    const translated = translationForEnglish(trimmed);
+    const next = leading + translated + trailing;
+    if (node.nodeValue !== next) node.nodeValue = next;
   }
 
-  function translateAttribute(el, name) {
-    if (el.closest("#map, #destinationPickerList, #contractorFilterOptions, #destinationTypeFilterOptions")) return;
-    let originals = originalAttributes.get(el);
-    if (!originals) { originals = new Map(); originalAttributes.set(el, originals); }
-    const value = el.getAttribute(name);
-    if (value == null) return;
-    if (!originals.has(name)) originals.set(name, value);
+  function translateAttribute(element, name) {
+    if (element.closest("#map, #destinationPickerList, #contractorFilterOptions, #destinationTypeFilterOptions")) return;
+    let originals = originalAttributes.get(element);
+    if (!originals) { originals = new Map(); originalAttributes.set(element, originals); }
+    if (!originals.has(name)) originals.set(name, element.getAttribute(name));
     const original = originals.get(name);
-    const translated = englishToTranslation.get(original.trim());
-    el.setAttribute(name, translated ? translated : original);
+    if (original == null) return;
+    const translated = translationForEnglish(original.trim());
+    if (element.getAttribute(name) !== translated) element.setAttribute(name, translated);
   }
 
-  function translateElement(root) {
+  function translateSubtree(root) {
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     const nodes = [];
     while (walker.nextNode()) nodes.push(walker.currentNode);
     nodes.forEach(translateTextNode);
-    const elements = root.nodeType === Node.ELEMENT_NODE
-      ? [root, ...root.querySelectorAll("*")]
-      : [];
-    elements.forEach(el => ["placeholder", "title", "aria-label"].forEach(a => translateAttribute(el, a)));
+    const elements = root.nodeType === Node.ELEMENT_NODE ? [root, ...root.querySelectorAll("*")] : [];
+    elements.forEach(element => ["placeholder", "title", "aria-label"].forEach(name => translateAttribute(element, name)));
   }
 
   function applyLanguage(language) {
-    currentLanguage = languages.has(language) ? language : "en";
-    englishToTranslation = new Map();
-    translationToEnglish = new Map();
-    // Rebuild both directions so switching back to English restores source copy.
-    rows.forEach(row => {
-      const value = row[currentLanguage] || row.en;
-      if (row.en) {
-        englishToTranslation.set(row.en, value);
-        translationToEnglish.set(value, row.en);
-      }
-    });
-    document.documentElement.lang = currentLanguage;
-    document.documentElement.dir = currentLanguage === "en" ? "ltr" : "rtl";
-    document.body.classList.toggle("locale-rtl", currentLanguage !== "en");
-    const selector = document.getElementById("languageSelect");
-    if (selector && selector.value !== currentLanguage) selector.value = currentLanguage;
-    translateElement(document.body);
-    try { localStorage.setItem(STORAGE_KEY, currentLanguage); } catch (_) {}
+    activeLanguage = supported.has(language) ? language : "en";
+    document.documentElement.lang = activeLanguage;
+    document.documentElement.dir = activeLanguage === "en" ? "ltr" : "rtl";
+    document.body.classList.toggle("locale-rtl", activeLanguage !== "en");
+    translateSubtree(document.body);
+    try { localStorage.setItem(STORAGE_KEY, activeLanguage); } catch (_) {}
   }
-
-  let rows = [];
 
   async function initialise() {
     const selector = document.getElementById("languageSelect");
@@ -111,19 +92,20 @@
       const response = await fetch(CSV_URL, { cache: "no-cache" });
       if (!response.ok) throw new Error("Localisation CSV request failed: " + response.status);
       rows = parseCsv(await response.text());
-      if (!rows.length) throw new Error("Localisation CSV contains no translation rows.");
-      let preferred = "en";
+      if (!rows.length) throw new Error("Localisation CSV contains no rows.");
+      let saved = "en";
       try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (languages.has(saved)) preferred = saved;
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (supported.has(stored)) saved = stored;
       } catch (_) {}
-      applyLanguage(preferred);
-      observer = new MutationObserver(records => {
+      selector.value = saved;
+      applyLanguage(saved);
+      const observer = new MutationObserver(records => {
         records.forEach(record => {
           if (record.type === "characterData") translateTextNode(record.target);
           else record.addedNodes.forEach(node => {
             if (node.nodeType === Node.TEXT_NODE) translateTextNode(node);
-            else if (node.nodeType === Node.ELEMENT_NODE) translateElement(node);
+            else if (node.nodeType === Node.ELEMENT_NODE) translateSubtree(node);
           });
         });
       });
@@ -134,9 +116,6 @@
     }
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initialise, { once: true });
-  } else {
-    initialise();
-  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initialise, { once: true });
+  else initialise();
 })();
