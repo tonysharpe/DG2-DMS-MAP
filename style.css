@@ -5097,3 +5097,73 @@ body > #journeyGuidance.navigation-guidance-display:not([hidden]) #journeyDirect
 .leaflet-control.laar-speed-limit-sign[hidden] {
   display: none !important;
 }
+
+
+/* Language selector and bidirectional interface support. */
+.site-header__title-row {
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:12px;
+}
+.site-header__title-row h1 { min-width:0; }
+.language-picker {
+  display:flex !important;
+  flex-direction:column;
+  flex:0 0 auto;
+  gap:3px;
+  margin:0 !important;
+  color:var(--text-secondary);
+  font-size:11px !important;
+  font-weight:700;
+}
+.language-picker select {
+  width:auto !important;
+  min-width:86px;
+  min-height:34px !important;
+  margin:0 !important;
+  padding:5px 24px 5px 8px !important;
+  font-size:12px;
+}
+html[dir="rtl"] body { direction:rtl; }
+body.locale-rtl > aside {
+  direction:rtl;
+  text-align:right;
+  border-right:0;
+  border-left:1px solid var(--border-color);
+  box-shadow:-4px 0 18px rgba(21,43,66,.05);
+}
+body.locale-rtl .site-header__title-row { flex-direction:row-reverse; }
+body.locale-rtl .language-picker { text-align:right; }
+body.locale-rtl .radio-options,
+body.locale-rtl .destination-filter-bar,
+body.locale-rtl .contractor-filter-heading,
+body.locale-rtl .journey-actions {
+  direction:rtl;
+}
+body.locale-rtl input,
+body.locale-rtl select,
+body.locale-rtl textarea {
+  direction:rtl;
+  text-align:right;
+}
+body.locale-rtl #journeyGuidance .journey-guidance__details,
+body.locale-rtl #journeyGuidance #journeyDirectionText,
+body.locale-rtl #journeyGuidance #journeyDirectionDistance {
+  direction:rtl;
+  text-align:center !important;
+}
+body.locale-rtl #journeyGuidance #journeyArrowSlot {
+  border-right:0 !important;
+  border-left:3px solid #59616a !important;
+}
+body.locale-rtl .leaflet-control,
+body.locale-rtl .leaflet-popup-content,
+body.locale-rtl .leaflet-tooltip {
+  direction:ltr;
+  text-align:left;
+}
+@media(max-width:760px) {
+  .site-header__title-row { align-items:center; }
+  .language-picker select { min-width:78px; }
+}
