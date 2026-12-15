@@ -109,3 +109,4 @@ error.select_valid_start,Choose a valid start location to check destination reac
 error.all_destinations_reachable,All destinations are reachable for the selected vehicle and start location.,يمكن الوصول إلى جميع الوجهات من موقع الانطلاق وبالمركبة المحددين.,منتخب گاڑی اور آغاز سے تمام منزلیں قابلِ رسائی ہیں۔
 demo.route_points_required,Calculate a route with at least two route points before starting the demo.,أنشئ مسارًا يتضمن نقطتين على الأقل قبل بدء العرض التجريبي.,ڈیمو سے پہلے کم از کم دو مقامات والا روٹ بنائیں۔
 demo.no_usable_path,The selected route does not contain a usable path to simulate.,المسار المحدد لا يحتوي على طريق صالح للمحاكاة.,منتخب روٹ سمولیشن کے قابل نہیں۔
+language.label,Language,اللغة,زبان
