@@ -2154,7 +2154,7 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
             for (const candidate of allRoadCandidates) {
               if (!Array.isArray(candidate.pts) || candidate.pts.length < 2) continue;
               const nearby = nearest(bendPoint, candidate.pts);
-              if (Number.isFinite(nearby.offset) && nearby.offset <= 40) {
+              if (Number.isFinite(nearby.offset) && nearby.offset <= 40 * Math.SQRT2) {
                 bendRoads.push({
                   roadId: candidate.id,
                   name: candidate.properties?.Name || candidate.properties?.name || candidate.id,
