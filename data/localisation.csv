@@ -115,6 +115,7 @@ destination.matching_phrase,matching destination(s),وجهات مطابقة,مط
 destination.filter_applied,filter(s) applied,عامل تصفية مطبق,فلٹر لاگو
 destination.current_selection_retained,Current selection retained.,تم الإبقاء على الوجهة المحددة.,موجودہ انتخاب برقرار رکھا گیا۔
 footer.diriyah_name,Diriyah 2 SWL,الدرعية 2 SWL,درعیہ 2 SWL
-footer.for_diriyah,for Diriyah 2 SWL,لصالح الدرعية 2 SWL,درعیہ 2 SWL کے لیے
+footer.for_diriyah,for Diriyah 2 SWL,لصالح Diriyah 2 SWL,Diriyah 2 SWL کے لیے
 destination.matching_count,{count} matching destination(s),عدد الوجهات المطابقة: {count},مطابقت رکھنے والی منزلیں: {count}
 destination.filter_count,{count} filter(s) applied,عوامل التصفية المطبقة: {count},لاگو فلٹرز: {count}
+footer.diriyah_compact,Diriyah2 SWL,الدرعية 2 SWL,درعیہ 2 SWL
