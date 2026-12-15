@@ -5030,3 +5030,31 @@ body > #journeyGuidance.navigation-guidance-display:not([hidden]) {
     font-size: clamp(20px, 7.5vw, 32px) !important;
   }
 }
+
+
+/* Explicitly centre both text rows on both axes within their 75px cells. */
+body > #journeyGuidance.navigation-guidance-display:not([hidden]) > .journey-guidance__details {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: stretch !important;
+  height: 144px !important;
+  min-height: 144px !important;
+  max-height: 144px !important;
+}
+body > #journeyGuidance.navigation-guidance-display:not([hidden]) #journeyDirectionText,
+body > #journeyGuidance.navigation-guidance-display:not([hidden]) #journeyDirectionDistance {
+  display: flex !important;
+  flex: 1 1 50% !important;
+  align-self: stretch !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  height: 72px !important;
+  min-height: 72px !important;
+  max-height: 72px !important;
+  margin: 0 !important;
+  padding: 4px !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+}
