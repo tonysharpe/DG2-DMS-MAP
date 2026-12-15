@@ -934,7 +934,7 @@ function recenterMapOnStart() {
 
 function addRecenterControl() {
   if (!map || map._laarRecenterControl) return;
-  const control = L.control({position: "topleft"});
+  const control = L.control({position: "topright"});
   control.onAdd = function () {
     const button = L.DomUtil.create("button", "laar-recenter-control");
     button.type = "button";
@@ -946,6 +946,14 @@ function addRecenterControl() {
     return button;
   };
   control.addTo(map);
+  const recenterButton = control.getContainer();
+  const languageControl = document.querySelector(".map-language-control");
+  const corner = map.getContainer().querySelector(".leaflet-top.leaflet-right");
+  if (recenterButton && languageControl && corner) {
+    const actionRow = L.DomUtil.create("div", "map-action-controls", corner);
+    actionRow.appendChild(recenterButton);
+    actionRow.appendChild(languageControl);
+  }
   map._laarRecenterControl = control;
 }
 
