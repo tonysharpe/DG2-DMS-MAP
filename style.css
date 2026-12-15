@@ -3058,7 +3058,7 @@ body > #journeyControls.journey-controls {
 .contractor-filter-heading button {
   border:1px solid var(--border-color, #d5d9dd);
   border-radius:6px;
-  background:#f1f2f3;
+  background:#e6edf2;
   color:#50555b;
   font-size:12px;
   font-weight:600;
@@ -3644,7 +3644,7 @@ body {
     padding: 6px 10px;
     border: 1px solid #e1e3e5;
     border-radius: 999px;
-    background: #f1f2f3;
+    background: #e6edf2;
     color: #747A80;
     font-family: var(--font-main);
     font-size: 12px;
@@ -4948,7 +4948,7 @@ body > #journeyGuidance.navigation-guidance-display:not([hidden]) {
   padding: 0 !important;
   margin: 0 !important;
   border: 0 !important;
-  border-right: 2.5px solid #59616a !important;
+  border-right: 3px solid #59616a !important;
   border-radius: 0 !important;
   background: #fff !important;
   overflow: hidden !important;
@@ -5062,11 +5062,11 @@ body > #journeyGuidance.navigation-guidance-display:not([hidden]) #journeyDirect
 
 /* Light neutral canvas for the junction diagram and the HUD text column. */
 #journeyGuidance #journeyRoundaboutGraphic:not([hidden]) {
-  background-color: #f1f2f3 !important;
+  background-color: #e6edf2 !important;
 }
 #journeyGuidance > .journey-guidance__details {
-  background-color: #f1f2f3 !important;
+  background-color: #e6edf2 !important;
 }
 #journeyGuidance #journeyArrowSlot {
-  background-color: #f1f2f3 !important;
+  background-color: #e6edf2 !important;
 }
