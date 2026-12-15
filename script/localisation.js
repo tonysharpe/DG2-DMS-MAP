@@ -29,39 +29,31 @@
     );
   }
 
-  const dynamicTextPatterns = [
-    {
-      re: /^(\\d+) matching destination\\(s\\)(.*)$/,
-      key: "destination.matching_count",
-      suffixes: [
-        [" with ", " with ", " مع "],
-        [" filter(s) applied", " filter(s) applied", " من عوامل التصفية"],
-        [". Current selection retained.", ". Current selection retained.", ". تم الإبقاء على الوجهة المحددة."]
-      ]
-    },
-    {
-      re: /^(\\d+) filter\\(s\\) applied$/,
-      key: "destination.filter_count"
-    }
-  ];
-
   function translateDynamicText(english) {
-    for (const pattern of dynamicTextPatterns) {
-      const match = english.match(pattern.re);
-      if (!match) continue;
-      const template = rows.find(item => item.key === pattern.key);
-      if (!template) continue;
-      let translated = (template[activeLanguage] || template.en).replace("{count}", match[1]);
-      if (pattern.suffixes && match[2]) {
-        let suffix = match[2];
-        for (const [en, ar, ur] of pattern.suffixes) {
-          if (suffix.startsWith(en)) {
-            suffix = (activeLanguage === "ar" ? ar : activeLanguage === "ur" ? ur : en) + suffix.slice(en.length);
-          }
-        }
-        translated += suffix;
+    let match = english.match(/^(\\d+) matching destination\\(s\\)(?: with (\\d+) filter\\(s\\) applied)?(\\. Current selection retained\\.)?$/);
+    if (match) {
+      const count = match[1];
+      const filterCount = match[2];
+      const retained = Boolean(match[3]);
+      const row = rows.find(item => item.key === "destination.matching_count");
+      if (!row) return null;
+      if (activeLanguage === "ar") {
+        return "عدد الوجهات المطابقة: " + count +
+          (filterCount ? " (عوامل التصفية المطبقة: " + filterCount + ")" : "") +
+          (retained ? ". تم الإبقاء على الوجهة المحددة." : "");
       }
-      return translated;
+      if (activeLanguage === "ur") {
+        return "مطابقت رکھنے والی منزلیں: " + count +
+          (filterCount ? " (لاگو فلٹرز: " + filterCount + ")" : "") +
+          (retained ? "۔ موجودہ انتخاب برقرار رکھا گیا۔" : "");
+      }
+      return english;
+    }
+
+    match = english.match(/^(\\d+) filter\\(s\\) applied$/);
+    if (match) {
+      const row = rows.find(item => item.key === "destination.filter_count");
+      return row ? (row[activeLanguage] || row.en).replace("{count}", match[1]) : null;
     }
     return null;
   }
