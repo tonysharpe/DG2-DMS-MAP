@@ -1782,80 +1782,6 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
       return direction < 0 ? collected.reverse() : collected;
     };
 
-    // Variant for bend events located inside an edge rather than exactly at
-    // a graph node. Locate the event by route measure, then gather the same
-    // physical extent across neighbouring directed edges.
-    const collectRouteSideAtMetres = (eventMetres, direction, maxDistance) => {
-      let edgeStartMetres = 0;
-      let eventEdgeIndex = -1;
-      let eventFraction = 0;
-      for (let index = 0; index < edges.length; index++) {
-        const edgeLength = edges[index].length || 0;
-        if (eventMetres <= edgeStartMetres + edgeLength + 1e-6) {
-          eventEdgeIndex = index;
-          eventFraction = edgeLength > 0
-            ? Math.max(0, Math.min(1, (eventMetres - edgeStartMetres) / edgeLength))
-            : 0;
-          break;
-        }
-        edgeStartMetres += edgeLength;
-      }
-      if (eventEdgeIndex < 0) return [];
-      const routeEdge = edges[eventEdgeIndex];
-      if (isRoundaboutRouteEdge(routeEdge) || routeEdge.topologyConnection ||
-          !Array.isArray(routeEdge.pts) || routeEdge.pts.length < 2) return [];
-      const edgeMeasures = [0];
-      for (let i = 1; i < routeEdge.pts.length; i++) {
-        edgeMeasures.push(edgeMeasures[i - 1] + dist(routeEdge.pts[i - 1], routeEdge.pts[i]));
-      }
-      const geometry = {pts: routeEdge.pts, ms: edgeMeasures};
-      const split = edgeMeasures[edgeMeasures.length - 1] * eventFraction;
-      const initial = direction < 0
-        ? section(geometry, 0, split)
-        : section(geometry, split, edgeMeasures[edgeMeasures.length - 1]);
-      // Walk backwards from the event on the incoming side, then reverse the
-      // completed collection once so it is stored in forward route order.
-      const orderedInitial = direction < 0 ? initial.slice().reverse() : initial;
-      const collected = [];
-      let travelled = 0;
-      const append = point => {
-        const previous = collected[collected.length - 1];
-        if (!previous) {
-          collected.push(point);
-          return false;
-        }
-        const segmentLength = dist(previous, point);
-        if (segmentLength <= 0.000001) return false;
-        if (travelled + segmentLength >= maxDistance) {
-          const fraction = (maxDistance - travelled) / segmentLength;
-          collected.push([
-            previous[0] + (point[0] - previous[0]) * fraction,
-            previous[1] + (point[1] - previous[1]) * fraction
-          ]);
-          return true;
-        }
-        collected.push(point);
-        travelled += segmentLength;
-        return false;
-      };
-      for (const point of orderedInitial) {
-        if (append(point)) return direction < 0 ? collected.reverse() : collected;
-      }
-      for (let index = eventEdgeIndex + direction;
-           index >= 0 && index < edges.length;
-           index += direction) {
-        const nextEdge = edges[index];
-        if (isRoundaboutRouteEdge(nextEdge)) break;
-        if (nextEdge.topologyConnection ||
-            !Array.isArray(nextEdge.pts) || nextEdge.pts.length < 2) continue;
-        const points = direction < 0 ? nextEdge.pts.slice().reverse() : nextEdge.pts;
-        for (const point of points) {
-          if (append(point)) return direction < 0 ? collected.reverse() : collected;
-        }
-      }
-      return direction < 0 ? collected.reverse() : collected;
-    };
-
     // Sample a stable local tangent over a short physical distance instead
     // of trusting a single digitised segment at the junction.
     const pointAlongEdge = (points, edgeLength, distanceMetres, fromEnd) => {
@@ -2270,18 +2196,13 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
         for (const detection of localDetections) {
           const metres = routeMetresAt(detection.position);
           if (routeGuidanceJunctions.some(junction => Math.abs(junction.metres - metres) < 20)) continue;
-          const chunkIncomingPoints = section(geometry, 0, detection.position);
-          const chunkOutgoingPoints = section(geometry, detection.position, geometryLength);
-          const incomingPoints = collectRouteSideAtMetres(
-            metres, -1, ROUTE_IMAGE_EXTENT_METRES
-          );
-          const outgoingPoints = collectRouteSideAtMetres(
-            metres, 1, ROUTE_IMAGE_EXTENT_METRES
-          );
-          const routeIncomingPoints = incomingPoints.length >= 2
-            ? incomingPoints : chunkIncomingPoints;
-          const routeOutgoingPoints = outgoingPoints.length >= 2
-            ? outgoingPoints : chunkOutgoingPoints;
+          // The bend detector already has the complete, continuous directed
+          // route chunk on both sides of this exact interpolated event point.
+          // Use those arrays directly: remapping a chunk measure back to graph
+          // edge lengths can shift the split when edge and geometry lengths
+          // differ, truncating one side of the blue route overlay.
+          const routeIncomingPoints = section(geometry, 0, detection.position);
+          const routeOutgoingPoints = section(geometry, detection.position, geometryLength);
           if (routeIncomingPoints.length < 2 || routeOutgoingPoints.length < 2) continue;
           const bendPoint = routeIncomingPoints[routeIncomingPoints.length - 1];
           const bendRoads = allRoadCandidates
