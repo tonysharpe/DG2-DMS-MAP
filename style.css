@@ -5167,3 +5167,82 @@ body.locale-rtl .leaflet-tooltip {
   .site-header__title-row { align-items:center; }
   .language-picker select { min-width:78px; }
 }
+
+
+/* Map overlay language picker, using a compact globe/translation symbol. */
+.map-language-control {
+  position:fixed;
+  z-index:1200;
+  top:16px;
+  right:16px;
+  display:flex !important;
+  align-items:center;
+  justify-content:center;
+  width:46px;
+  height:46px;
+  margin:0 !important;
+  padding:0 !important;
+  border:1px solid rgba(60,64,67,.24);
+  border-radius:12px;
+  background:#fff;
+  color:#344054;
+  box-shadow:0 2px 8px rgba(0,0,0,.20);
+  cursor:pointer;
+}
+.map-language-control:hover {
+  background:#f7f9fc;
+  box-shadow:0 3px 10px rgba(0,0,0,.24);
+}
+.map-language-control:focus-within {
+  outline:3px solid rgba(26,115,232,.35);
+  outline-offset:2px;
+}
+.map-language-control__icon {
+  display:block;
+  width:29px;
+  height:29px;
+  flex:0 0 29px;
+  pointer-events:none;
+}
+.map-language-control select {
+  position:absolute;
+  inset:0;
+  z-index:2;
+  width:100% !important;
+  height:100% !important;
+  min-height:0 !important;
+  margin:0 !important;
+  padding:0 !important;
+  border:0 !important;
+  border-radius:12px !important;
+  background:transparent !important;
+  color:transparent !important;
+  font-size:16px !important;
+  cursor:pointer;
+  opacity:0;
+}
+.map-language-control select option {
+  color:#202124;
+  background:#fff;
+}
+@media(max-width:760px) {
+  .map-language-control {
+    top:168px;
+    right:12px;
+    width:44px;
+    height:44px;
+  }
+  body.locale-rtl .map-language-control {
+    right:auto;
+    left:12px;
+  }
+}
+@media(min-width:761px) {
+  body.locale-rtl .map-language-control {
+    right:auto;
+    left:calc(var(--panel-width) + 16px);
+  }
+}
+body.locale-rtl .map-language-control {
+  direction:ltr;
+}
