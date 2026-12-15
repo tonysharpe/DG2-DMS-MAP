@@ -30,7 +30,7 @@
   }
 
   function translateDynamicText(english) {
-    let match = english.match(/^(\\d+) matching destination\\(s\\)(?: with (\\d+) filter\\(s\\) applied)?(\\. Current selection retained\\.)?$/);
+    let match = english.match(/^(\d+) matching destination\\(s\\)(?: with (\d+) filter\\(s\\) applied)?(\\. Current selection retained\\.)?$/);
     if (match) {
       const count = match[1];
       const filterCount = match[2];
@@ -50,7 +50,7 @@
       return english;
     }
 
-    match = english.match(/^(\\d+) filter\\(s\\) applied$/);
+    match = english.match(/^(\d+) filter\\(s\\) applied$/);
     if (match) {
       const row = rows.find(item => item.key === "destination.filter_count");
       return row ? (row[activeLanguage] || row.en).replace("{count}", match[1]) : null;
