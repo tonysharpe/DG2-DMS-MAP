@@ -1127,6 +1127,8 @@ function updateJourneyGuidanceCore() {
     left: "Turn Left",
     right: "Turn Right",
     uturn: "Turn Right",
+    "exit-right": "Exit Right",
+    "merge-left": "Merge Left",
     finish: "Straight"
   };
   const display = manoeuvres[nextJunction.instruction];
