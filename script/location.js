@@ -934,29 +934,23 @@ function recenterMapOnStart() {
 
 function addRecenterControl() {
   if (!map || map._laarRecenterControl) return;
-  const control = L.control({position: "topright"});
+  const languageControl = document.querySelector(".map-language-control");
+  const control = L.control({position: "topleft"});
   control.onAdd = function () {
-    const button = L.DomUtil.create("button", "laar-recenter-control");
+    const row = L.DomUtil.create("div", "map-action-controls");
+    const button = L.DomUtil.create("button", "laar-recenter-control", row);
     button.type = "button";
     button.title = "Return to start point or live location";
     button.setAttribute("aria-label", "Return to start point or live location");
     button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
-    L.DomEvent.disableClickPropagation(button);
+    L.DomEvent.disableClickPropagation(row);
     L.DomEvent.on(button, "click", recenterMapOnStart);
-    return button;
+    if (languageControl) row.appendChild(languageControl);
+    return row;
   };
   control.addTo(map);
-  const recenterButton = control.getContainer();
-  const languageControl = document.querySelector(".map-language-control");
-  const corner = map.getContainer().querySelector(".leaflet-top.leaflet-right");
-  if (recenterButton && languageControl && corner) {
-    const actionRow = L.DomUtil.create("div", "map-action-controls", corner);
-    actionRow.appendChild(recenterButton);
-    actionRow.appendChild(languageControl);
-  }
   map._laarRecenterControl = control;
 }
-
 // A live route is initially an overview. Camera-following starts only
 // after the user explicitly confirms Begin journey.
 const calculateRouteForJourney = calculate;
