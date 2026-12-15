@@ -119,3 +119,7 @@ footer.for_diriyah,for Diriyah 2 SWL,لصالح الدرعية 2 SWL,درعیہ 
 destination.matching_count,{count} matching destination(s),عدد الوجهات المطابقة: {count},مطابقت رکھنے والی منزلیں: {count}
 destination.filter_count,{count} filter(s) applied,عوامل التصفية المطبقة: {count},لاگو فلٹرز: {count}
 footer.diriyah_compact,Diriyah2 SWL,الدرعية 2 SWL,درعیہ 2 SWL
+map.legend_major_roads,Major Roads,الطرق الرئيسية,بڑی سڑکیں
+map.legend_haul_roads,Haul Roads,طرق النقل,مال برداری کی سڑکیں
+map.legend_community_roads,Community Roads,طرق المجتمعات,کمیونٹی سڑکیں
+map.legend_road_name,Road Name,اسم الطريق,سڑک کا نام
