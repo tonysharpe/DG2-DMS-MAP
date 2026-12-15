@@ -5070,3 +5070,30 @@ body > #journeyGuidance.navigation-guidance-display:not([hidden]) #journeyDirect
 #journeyGuidance #journeyArrowSlot {
   background-color: #e6edf2 !important;
 }
+
+
+/* UK Highway Code-style speed limit sign, positioned in the map's bottom-left corner. */
+.leaflet-control.laar-speed-limit-sign {
+  width: 62px;
+  height: 62px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 7px solid #d71920;
+  border-radius: 50%;
+  background: #fff;
+  color: #111;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 29px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -1px;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 35%);
+  user-select: none;
+  pointer-events: none;
+}
+
+.leaflet-control.laar-speed-limit-sign[hidden] {
+  display: none !important;
+}
