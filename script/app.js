@@ -2102,26 +2102,53 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
           return bendChunkRouteMeasures[index - 1] +
             fraction * (bendChunkRouteMeasures[index] - bendChunkRouteMeasures[index - 1]);
         };
-        const localDetections = [];
-        for (let position = 15; position <= geometryLength - 15; position += 5) {
-          const before = at(geometry, position - 10);
-          const pivot = at(geometry, position);
-          const after = at(geometry, position + 10);
-          const incomingBearing = projectedBearing(before, pivot);
-          const outgoingBearing = projectedBearing(pivot, after);
+        // Measure cumulative heading change across a 50 m rolling window.
+        // Sampling every 5 m keeps the analysis independent of the spacing of
+        // source shape points; interpolation follows the actual source segments.
+        const BEND_WINDOW_METRES = 50;
+        const BEND_SAMPLE_METRES = 5;
+        const BEND_MIN_HEADING_CHANGE = 20;
+        const BEND_MAX_GAP_METRES = 10;
+        const halfWindow = BEND_WINDOW_METRES / 2;
+        const bendSamples = [];
+        for (let position = halfWindow; position <= geometryLength - halfWindow;
+             position += BEND_SAMPLE_METRES) {
+          const before = at(geometry, position - halfWindow);
+          const after = at(geometry, position + halfWindow);
+          const incomingBearing = projectedBearing(before, at(geometry, position));
+          const outgoingBearing = projectedBearing(at(geometry, position), after);
           const delta = turnDifference(outgoingBearing - incomingBearing);
           const magnitude = Math.abs(delta);
-          if (magnitude <= 35) continue;
-          const detection = {
+          if (magnitude < BEND_MIN_HEADING_CHANGE) continue;
+          bendSamples.push({
             position, magnitude, delta,
+            direction: delta < 0 ? "left" : "right",
             instruction: magnitude >= 150 ? "uturn" : delta < 0 ? "left" : "right",
             incomingBearing, outgoingBearing
-          };
-          const previous = localDetections[localDetections.length - 1];
-          if (previous && position - previous.position <= 40) {
-            if (magnitude > previous.magnitude) localDetections[localDetections.length - 1] = detection;
-          } else localDetections.push(detection);
+          });
         }
+
+        // Group adjacent samples only when they describe the same direction.
+        // A left-to-right (or right-to-left) change always starts a new bend.
+        const localDetections = [];
+        let bendRun = [];
+        const flushBendRun = () => {
+          if (!bendRun.length) return;
+          const strongest = bendRun.reduce((best, sample) =>
+            sample.magnitude > best.magnitude ? sample : best
+          );
+          localDetections.push(strongest);
+          bendRun = [];
+        };
+        for (const sample of bendSamples) {
+          const previous = bendRun[bendRun.length - 1];
+          if (previous && (
+            sample.direction !== previous.direction ||
+            sample.position - previous.position > BEND_MAX_GAP_METRES
+          )) flushBendRun();
+          bendRun.push(sample);
+        }
+        flushBendRun();
         for (const detection of localDetections) {
           const metres = routeMetresAt(detection.position);
           if (routeGuidanceJunctions.some(junction => Math.abs(junction.metres - metres) < 20)) continue;
