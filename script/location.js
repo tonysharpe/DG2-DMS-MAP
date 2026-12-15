@@ -50,6 +50,68 @@ let demoRouteLength = 0;
 let demoLastFrameTime = 0;
 const DEMO_SPEED_METRES_PER_SECOND = 40;
 
+let speedLimitControlElement = null;
+
+function updateSpeedLimitSign(point = livePosition?.point) {
+  if (!speedLimitControlElement) return;
+  if (!Array.isArray(point) || !Array.isArray(allRoadCandidates) || !allRoadCandidates.length) {
+    speedLimitControlElement.hidden = true;
+    return;
+  }
+
+  let nearestRoad = null;
+  let nearestOffset = Infinity;
+  for (const road of allRoadCandidates) {
+    if (!Array.isArray(road.pts) || road.pts.length < 2) continue;
+    const projection = nearest(point, road.pts);
+    if (Number.isFinite(projection.offset) && projection.offset < nearestOffset) {
+      nearestOffset = projection.offset;
+      nearestRoad = road;
+    }
+  }
+
+  const accuracy = Number(livePosition?.accuracy);
+  const maximumSnapDistance = Math.max(15, Math.min(Number.isFinite(accuracy) ? accuracy : 15, 30));
+  const properties = nearestRoad?.properties || {};
+  const site = String(properties.site ?? "").trim().toUpperCase();
+  const speed = Number(properties.speed);
+  if (!nearestRoad || nearestOffset > maximumSnapDistance ||
+      !["D1", "D2"].includes(site) ||
+      properties.speed === undefined || properties.speed === null ||
+      String(properties.speed).trim() === "" ||
+      !Number.isFinite(speed) || speed <= 0) {
+    speedLimitControlElement.hidden = true;
+    return;
+  }
+
+  const displayedSpeed = String(Math.round(speed));
+  speedLimitControlElement.hidden = false;
+  speedLimitControlElement.textContent = displayedSpeed;
+  speedLimitControlElement.setAttribute(
+    "aria-label",
+    "Speed limit " + displayedSpeed + " kilometres per hour"
+  );
+  speedLimitControlElement.title = "Speed limit: " + displayedSpeed + " km/h";
+}
+
+function addSpeedLimitControl() {
+  if (!map || map._laarSpeedLimitControl) return;
+  const control = L.control({position: "bottomleft"});
+  control.onAdd = function () {
+    const sign = L.DomUtil.create("div", "laar-speed-limit-sign");
+    sign.hidden = true;
+    sign.setAttribute("role", "img");
+    sign.setAttribute("aria-label", "Speed limit");
+    speedLimitControlElement = sign;
+    L.DomEvent.disableClickPropagation(sign);
+    L.DomEvent.disableScrollPropagation(sign);
+    return sign;
+  };
+  control.addTo(map);
+  map._laarSpeedLimitControl = control;
+  updateSpeedLimitSign();
+}
+
 function isDeveloperTestMode() {
   return new URLSearchParams(window.location.search).get("user") === "transpogroup";
 }
@@ -128,6 +190,7 @@ function stopDemoJourney(completed = false) {
   if (livePosition && liveLocationMarker) {
     liveLocationMarker.setLatLng([livePosition.latitude, livePosition.longitude]);
   }
+  updateSpeedLimitSign();
   updateJourneyGuidance();
 }
 
@@ -221,6 +284,7 @@ function startDemoJourney() {
   };
   setDemoMarker(first.point, first.heading);
   map.setView(firstLatLng, LIVE_START_ZOOM, {animate: false});
+  updateSpeedLimitSign(first.point);
   updateJourneyGuidance();
   demoAnimationFrame = requestAnimationFrame(animateDemoJourney);
 }
@@ -449,6 +513,7 @@ function stopLiveLocation(showMessage = true) {
     locationWatchId = null;
   }
   livePosition = null;
+  updateSpeedLimitSign(null);
   liveNavigationActive = false;
   liveCameraFollowEnabled = false;
   journeyStartConfirmed = false;
@@ -809,6 +874,7 @@ function startLiveLocation(requestOrientationPermission = false) {
           liveLocationMarker.setLatLng(latlng);
         }
         // No accuracy circle: keep the map clean and make the 2D position marker prominent.
+        updateSpeedLimitSign(livePosition.point);
         updateJourneyGuidance();
         followLiveLocation();
         locationStatus(journeyStartConfirmed ? "Journey started" : "");
@@ -900,6 +966,7 @@ function initialiseLocationControls() {
     if (!$(id)) throw new Error("index.html is missing element id='" + id + "'.");
   }
   addRecenterControl();
+  addSpeedLimitControl();
   map.on("dragstart", () => {
     if (liveNavigationActive) liveCameraFollowEnabled = false;
   });
