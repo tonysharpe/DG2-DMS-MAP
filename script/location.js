@@ -54,14 +54,16 @@ let speedLimitControlElement = null;
 
 function updateSpeedLimitSign(point = livePosition?.point) {
   if (!speedLimitControlElement) return;
-  if (!Array.isArray(point) || !Array.isArray(allRoadCandidates) || !allRoadCandidates.length) {
+  // Use the active, topology-snapped road network so the sign follows the
+  // same road geometry used by routing rather than unsnapped source features.
+  if (!Array.isArray(point) || !Array.isArray(roads) || !roads.length) {
     speedLimitControlElement.hidden = true;
     return;
   }
 
   let nearestRoad = null;
   let nearestOffset = Infinity;
-  for (const road of allRoadCandidates) {
+  for (const road of roads) {
     if (!Array.isArray(road.pts) || road.pts.length < 2) continue;
     const projection = nearest(point, road.pts);
     if (Number.isFinite(projection.offset) && projection.offset < nearestOffset) {
@@ -71,7 +73,9 @@ function updateSpeedLimitSign(point = livePosition?.point) {
   }
 
   const accuracy = Number(livePosition?.accuracy);
-  const maximumSnapDistance = Math.max(15, Math.min(Number.isFinite(accuracy) ? accuracy : 15, 30));
+  const maximumSnapDistance = Number.isFinite(accuracy) && accuracy > 0
+    ? Math.max(8, Math.min(accuracy, 20))
+    : 8;
   const properties = nearestRoad?.properties || {};
   const site = String(properties.site ?? "").trim().toUpperCase();
   const speed = Number(properties.speed);
