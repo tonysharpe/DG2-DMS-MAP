@@ -5410,3 +5410,11 @@ body:not(.locale-rtl) .leaflet-top.leaflet-left .map-action-controls {
     z-index: 1200;
   }
 }
+
+/* Mobile: lift the speed-limit sign 70px above its previous position so it
+   remains clear of the collapsed navigation sheet at the bottom of the map. */
+@media (max-width: 760px) {
+  .leaflet-bottom.leaflet-left > .leaflet-control.laar-speed-limit-sign {
+    margin-bottom: 80px;
+  }
+}
