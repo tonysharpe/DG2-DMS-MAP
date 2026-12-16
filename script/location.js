@@ -510,6 +510,13 @@ function removeLiveLocationLayers() {
   }
 }
 
+function hideNavigationHud() {
+  const hud = $("journeyGuidance");
+  if (!hud) return;
+  hud.hidden = true;
+  hud.setAttribute("hidden", "");
+}
+
 function stopLiveLocation(showMessage = true) {
   stopDemoJourney(false);
   locationWatchGeneration += 1;
@@ -526,7 +533,7 @@ function stopLiveLocation(showMessage = true) {
   previousHeadingPosition = null;
   liveHeadingDegrees = null;
   stopDeviceHeading();
-  if ($("journeyGuidance")) $("journeyGuidance").hidden = true;
+  hideNavigationHud();
   if ($("startLiveRoute")) $("startLiveRoute").hidden = false;
   if ($("stopLiveRoute")) $("stopLiveRoute").hidden = true;
   syncHeaderLiveRouteButton();
@@ -736,6 +743,9 @@ function stopLiveRoute() {
 
   stopDeviceHeading();
   locationStatus("");
+  // Keep this as the final stop action: no later stop-state refresh should
+  // leave the mobile navigation HUD visible.
+  hideNavigationHud();
 }
 
 function confirmBeginJourney() {
