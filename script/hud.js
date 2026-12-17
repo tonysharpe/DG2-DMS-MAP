@@ -6,6 +6,36 @@ function updateNavigationDiagnosticsReport() {
   // The standalone diagnostics report has been removed from the navigation UI.
 }
 
+/*
+ * HUD availability follows the Roads-layer hud attribute, not the project
+ * boundary or vehicle-access filter. A GPS position must match a road closely
+ * and that road's hud value must explicitly be "yes".
+ */
+function isHudAvailableOnCurrentRoad() {
+  if (!livePosition || !Array.isArray(livePosition.point) ||
+      !Array.isArray(allRoadCandidates) || !allRoadCandidates.length) return false;
+
+  let nearestRoad = null;
+  let nearestOffset = Infinity;
+  for (const road of allRoadCandidates) {
+    if (!Array.isArray(road.pts) || road.pts.length < 2) continue;
+    const projection = nearest(livePosition.point, road.pts);
+    if (Number.isFinite(projection.offset) && projection.offset < nearestOffset) {
+      nearestOffset = projection.offset;
+      nearestRoad = road;
+    }
+  }
+
+  const accuracy = Number(livePosition.accuracy);
+  const maximumSnapDistance = Number.isFinite(accuracy) && accuracy > 0
+    ? Math.max(8, Math.min(accuracy, 20))
+    : 8;
+  const hudValue = String(nearestRoad?.properties?.hud ?? "")
+    .trim().toLowerCase();
+
+  return Boolean(nearestRoad && nearestOffset <= maximumSnapDistance && hudValue === "yes");
+}
+
 function updateJourneyGuidance() {
   try {
     updateJourneyGuidanceCore();
@@ -16,7 +46,10 @@ function updateJourneyGuidance() {
     const instruction = $("journeyDirectionText");
     const distance = $("journeyDirectionDistance");
     const diagnostics = $("journeyGuidanceDiagnostics");
-    if (!journeyStartConfirmed || !hud) return;
+    if (!journeyStartConfirmed || !hud || !isHudAvailableOnCurrentRoad()) {
+      if (hud) hud.hidden = true;
+      return;
+    }
     hud.hidden = false;
     if (graphic) graphic.hidden = true;
     if (arrow) {
@@ -43,17 +76,10 @@ function updateJourneyGuidanceCore() {
   const distanceLabel = $("journeyDirectionDistance");
   const diagnostics = $("journeyGuidanceDiagnostics");
   const roundaboutGraphic = $("journeyRoundaboutGraphic");
-  // Simulations follow the complete route, which may begin outside the
-  // project polygon. Keep the boundary restriction for real GPS guidance.
-  const insideProject = demoRunning || Boolean(
-    livePosition && isInsideProjectBoundary(
-      livePosition.latitude,
-      livePosition.longitude
-    )
-  );
 
-  if (!journeyStartConfirmed) {
+  if (!journeyStartConfirmed || !isHudAvailableOnCurrentRoad()) {
     hud.hidden = true;
+    hud.setAttribute("hidden", "");
     return;
   }
   const showWaitingState = (label, detail) => {
@@ -72,19 +98,15 @@ function updateJourneyGuidanceCore() {
     if (distanceLabel) distanceLabel.textContent = "";
     if (diagnostics) diagnostics.textContent = detail;
   };
+  // Keep the HUD hidden until GPS identifies a qualifying road.
   if (!livePosition) {
-    showWaitingState("Waiting for position", "Navigation is active; waiting for a location fix.");
+    hud.hidden = true;
     return;
   }
   if (!routeLayer || !window.routeGuidancePlan?.points?.length) {
     showWaitingState("Waiting for route", "Navigation is active; route guidance points are not available.");
     return;
   }
-  if (!insideProject) {
-    showWaitingState("Outside mapped area", "Position is outside the project boundary; turn guidance is paused.");
-    return;
-  }
-
   const progress = nearest(livePosition.point, window.routeGuidancePlan.points);
   // Keep the HUD visible once a valid route position exists. A drawing error
   // must never suppress ordinary turn guidance.
