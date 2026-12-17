@@ -51,6 +51,7 @@
     );
 
     let color = themeColor("--map-unknown-road");
+    if (type === "emergency") color = "#FFD400";
 
     if (type === "major" || type === "main") {
       color = themeColor("--map-major-road");
@@ -64,12 +65,12 @@
 
     return {
       color,
-      weight: type === "community"
+      weight: type === "emergency" ? 4.5 : type === "community"
         ? themeNumber("--map-road-width") * 0.55
         : themeNumber("--map-road-width"),
       opacity: 1,
-      dashArray: null,
-      lineCap: "round",
+      dashArray: type === "emergency" ? "8 8" : null,
+      lineCap: type === "emergency" ? "butt" : "round",
       lineJoin: "round"
     };
   };
@@ -77,8 +78,8 @@
   roadCasingStyle = function (feature) {
     const type = roadField(feature.properties || {}, "type");
     return {
-      color: (type === "major" || type === "main") ? themeColor("--map-major-road-outline") : themeColor("--map-road-outline"),
-      weight: (type === "major" || type === "main") ? 6 : type === "community" ? 4 : 5.5,
+      color: type === "emergency" ? "#111111" : (type === "major" || type === "main") ? themeColor("--map-major-road-outline") : themeColor("--map-road-outline"),
+      weight: type === "emergency" ? 7 : (type === "major" || type === "main") ? 6 : type === "community" ? 4 : 5.5,
       opacity: 1,
       lineCap: "round",
       lineJoin: "round"
