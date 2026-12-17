@@ -117,7 +117,8 @@ function addSpeedLimitControl() {
 }
 
 function isDeveloperTestMode() {
-  return new URLSearchParams(window.location.search).get("user") === "transpogroup";
+  const userMode = new URLSearchParams(window.location.search).get("user");
+  return userMode === "transpogroup" || userMode === "emergency";
 }
 
 function setDemoMarker(point, heading) {
