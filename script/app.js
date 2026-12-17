@@ -1729,11 +1729,13 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
 
     edges.reverse();
 
-    // CarPark links do not create turn-guidance junctions unless the selected
-    // route itself uses a CarPark road. Evaluate this only after route edges
-    // have been reconstructed.
-    includeCarParkRoads = edges.some(edge =>
-      isCarParkName(roadById.get(edge.roadId)?.name || edge.name)
+    // Ignore CarPark links throughout junction detection, except for the
+    // specific CarPark road links actually used by this calculated route.
+    const routeCarParkRoadIds = new Set(
+      edges
+        .filter(edge => isCarParkName(roadById.get(edge.roadId)?.name || edge.name))
+        .map(edge => edge.roadId)
+        .filter(id => id !== undefined && id !== null)
     );
 
     // Build turn guidance from route graph edges. A junction is a route node
@@ -2005,8 +2007,8 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
         for (const [from, connected] of adjacency) {
           for (const candidate of connected) {
             const connectedRoad = roadById.get(candidate.roadId);
-            if (!includeCarParkRoads &&
-                isCarParkName(connectedRoad?.name || candidate.name)) continue;
+            if (isCarParkName(connectedRoad?.name || candidate.name) &&
+                !routeCarParkRoadIds.has(candidate.roadId)) continue;
             if (from === nodeId) neighbours.add(candidate.to);
             if (candidate.to === nodeId) neighbours.add(from);
           }
@@ -2103,8 +2105,10 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
             const junctionPoint = nodes.get(edge.to) || incomingPoints[incomingPoints.length - 1];
             const junctionRoads = allRoadCandidates
               .filter(candidate => Array.isArray(candidate.pts) && candidate.pts.length >= 2)
-              .filter(candidate => includeCarParkRoads ||
-                !isCarParkName(candidate.properties?.Name || candidate.properties?.name))
+              .filter(candidate =>
+                !isCarParkName(candidate.properties?.Name || candidate.properties?.name) ||
+                routeCarParkRoadIds.has(candidate.id)
+              )
               .filter(candidate => {
                 const nearby = nearest(junctionPoint, candidate.pts);
                 return Number.isFinite(nearby.offset) && nearby.offset <= 40 * Math.SQRT2;
