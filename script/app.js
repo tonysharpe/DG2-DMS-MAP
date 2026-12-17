@@ -256,9 +256,9 @@ function reportAccessData(data) {
     const type = roadField(p, "type");
     const car = roadField(p, "car");
     const truck = roadField(p, "truck");
-    return !["major", "minor", "local", "public", "haul", "community", "main"].includes(type) ||
-      !["yes", "no"].includes(truck) ||
-      (car !== "" && !["yes", "no"].includes(car));
+    return !["major", "minor", "local", "public", "haul", "community", "main", "emergency"].includes(type) ||
+      (type !== "emergency" && (!["yes", "no"].includes(truck) ||
+      (car !== "" && !["yes", "no"].includes(car))));
   });
   const invalidGeometry = roadFeatures.filter(feature => {
     const geometry = feature.geometry;
@@ -1038,6 +1038,7 @@ async function build(
             : "",
           nearestRoadOffset: nearestMappedRoad?.offset ?? Infinity,
           contractor: kind === "destination" ? String(feature.properties?.contractor ?? "").trim() : "",
+          emergency: kind === "destination" && String(feature.properties?.emergency ?? "no").trim().toLowerCase() === "yes",
           operatingHours: feature.properties?.operating_hours,
           permittedVehicleTypes: feature.properties?.permitted_vehicle_types
         });
@@ -1076,6 +1077,7 @@ async function build(
           : "",
         nearestRoadOffset: nearestMappedRoad?.offset ?? Infinity,
         contractor: kind === "destination" ? String(feature.properties?.contractor ?? "").trim() : "",
+          emergency: kind === "destination" && String(feature.properties?.emergency ?? "no").trim().toLowerCase() === "yes",
         package: kind === "destination" ? String(feature.properties?.package ?? "").trim() : "",
         operatingHours: feature.properties?.operating_hours,
         permittedVehicleTypes: feature.properties?.permitted_vehicle_types
@@ -1286,7 +1288,7 @@ function buildDestinationOptions() {
       hasAccessPoint: Boolean(match),
       reachable: null
     };
-  });
+  }).filter(item => emergencyMode || !item.emergency);
 }
 
 function destinationMatchesActiveFilters(item) {
@@ -2681,10 +2683,12 @@ async function init() {
     const visibleGeometryStartedAt = performance.now();
     loadDestinationAreas(areas);
 
-    const roadTypeOrder = { local: 0, minor: 1, major: 2, main: 2, public: 3, haul: 4, community: 5 };
+    const roadTypeOrder = { local: 0, minor: 1, major: 2, main: 2, public: 3, haul: 4, community: 5, emergency: 6 };
     const orderedRoadData = {
       ...r,
-      features: [...(r.features || [])].sort((a, b) => {
+      features: [...(r.features || [])]
+        .filter(feature => emergencyMode || String(feature.properties?.type || "").trim().toLowerCase() !== "emergency")
+        .sort((a, b) => {
         const typeA = String(a.properties?.type || "").trim().toLowerCase();
         const typeB = String(b.properties?.type || "").trim().toLowerCase();
         return (roadTypeOrder[typeA] ?? -1) - (roadTypeOrder[typeB] ?? -1);
