@@ -65,7 +65,56 @@ function updateJourneyGuidance() {
   }
 }
 
+function updateEmergencyCountdown() {
+  const panel = $("emergencyCountdown");
+  if (!panel) return;
+  if (!emergencyMode || !journeyStartConfirmed || !routeLayer || !livePosition?.point) {
+    panel.hidden = true;
+    return;
+  }
+  const segments = window.routeGuidancePlan?.segments || [];
+  if (!segments.length) {
+    panel.hidden = true;
+    return;
+  }
+
+  let closest = null;
+  for (let index = 0; index < segments.length; index++) {
+    const segment = segments[index];
+    const projection = nearest(livePosition.point, segment.pts);
+    if (Number.isFinite(projection.offset) && (!closest || projection.offset < closest.offset)) {
+      closest = { index, offset: projection.offset, measure: projection.m, segment };
+    }
+  }
+  if (!closest) {
+    panel.hidden = true;
+    return;
+  }
+
+  const geometryLength = Number(closest.segment.geometryLength) || 0;
+  const fraction = geometryLength > 0
+    ? Math.max(0, Math.min(1, closest.measure / geometryLength))
+    : 0;
+  let remainingMetres = (Number(closest.segment.length) || 0) * (1 - fraction);
+  let remainingSeconds = (Number(closest.segment.seconds) || 0) * (1 - fraction);
+  for (let index = closest.index + 1; index < segments.length; index++) {
+    remainingMetres += Number(segments[index].length) || 0;
+    remainingSeconds += Number(segments[index].seconds) || 0;
+  }
+
+  const distanceText = remainingMetres >= 1000
+    ? (remainingMetres / 1000).toFixed(1) + " km"
+    : Math.max(0, Math.round(remainingMetres / 10) * 10) + " m";
+  const totalMinutes = Math.max(0, Math.round(remainingSeconds / 60));
+  const timeText = String(Math.floor(totalMinutes / 60)).padStart(2, "0") + ":" +
+    String(totalMinutes % 60).padStart(2, "0");
+  $("emergencyDistanceRemaining").textContent = distanceText;
+  $("emergencyTimeRemaining").textContent = timeText;
+  panel.hidden = false;
+}
+
 function updateJourneyGuidanceCore() {
+  updateEmergencyCountdown();
   updateLiveMarkerHeading();
   updateNavigationDiagnosticsReport();
   const hud = $("journeyGuidance");
