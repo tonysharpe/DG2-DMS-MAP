@@ -1622,6 +1622,13 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
     const visited = new Set();
     const searchStates = new Map();
     const roadById = new Map(roads.map(road => [road.id, road]));
+    const isCarParkName = name => String(name ?? "").trim().toLowerCase() === "carpark";
+    // CarPark links do not create turn-guidance junctions unless the selected
+    // route itself uses a CarPark road.
+    const routeUsesCarPark = edges.some(edge =>
+      isCarParkName(roadById.get(edge.roadId)?.name || edge.name)
+    );
+    const includeCarParkRoads = routeUsesCarPark;
     const stateKey = (node, communityEntered) =>
       JSON.stringify([node, communityEntered]);
 
@@ -1993,6 +2000,9 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
         const neighbours = new Set();
         for (const [from, connected] of adjacency) {
           for (const candidate of connected) {
+            const connectedRoad = roadById.get(candidate.roadId);
+            if (!includeCarParkRoads &&
+                isCarParkName(connectedRoad?.name || candidate.name)) continue;
             if (from === nodeId) neighbours.add(candidate.to);
             if (candidate.to === nodeId) neighbours.add(from);
           }
@@ -2089,6 +2099,8 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
             const junctionPoint = nodes.get(edge.to) || incomingPoints[incomingPoints.length - 1];
             const junctionRoads = allRoadCandidates
               .filter(candidate => Array.isArray(candidate.pts) && candidate.pts.length >= 2)
+              .filter(candidate => includeCarParkRoads ||
+                !isCarParkName(candidate.properties?.Name || candidate.properties?.name))
               .filter(candidate => {
                 const nearby = nearest(junctionPoint, candidate.pts);
                 return Number.isFinite(nearby.offset) && nearby.offset <= 40 * Math.SQRT2;
