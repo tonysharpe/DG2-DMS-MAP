@@ -5418,3 +5418,29 @@ body:not(.locale-rtl) .leaflet-top.leaflet-left .map-action-controls {
     margin-bottom: 80px;
   }
 }
+
+
+/* Emergency-only destination countdown, positioned below the turn HUD. */
+.emergency-countdown {
+  position: fixed;
+  z-index: 1100;
+  top: max(166px, calc(env(safe-area-inset-top) + 158px));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 18px;
+  box-sizing: border-box;
+  padding: 9px 14px;
+  border: 2px solid #d6a900;
+  border-radius: 10px;
+  background: #111;
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(0,0,0,.3);
+  font-family: Arial, Helvetica, sans-serif;
+  text-align: center;
+  white-space: nowrap;
+}
+.emergency-countdown[hidden] { display: none !important; }
+.emergency-countdown > div { display: flex; flex-direction: column; gap: 3px; }
+.emergency-countdown__label { color: #f4d64e; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+.emergency-countdown strong { font-size: 23px; line-height: 1.1; font-variant-numeric: tabular-nums; }
