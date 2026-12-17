@@ -1625,10 +1625,7 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
     const isCarParkName = name => String(name ?? "").trim().toLowerCase() === "carpark";
     // CarPark links do not create turn-guidance junctions unless the selected
     // route itself uses a CarPark road.
-    const routeUsesCarPark = edges.some(edge =>
-      isCarParkName(roadById.get(edge.roadId)?.name || edge.name)
-    );
-    const includeCarParkRoads = routeUsesCarPark;
+    let includeCarParkRoads = false;
     const stateKey = (node, communityEntered) =>
       JSON.stringify([node, communityEntered]);
 
@@ -1731,6 +1728,13 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
     }
 
     edges.reverse();
+
+    // CarPark links do not create turn-guidance junctions unless the selected
+    // route itself uses a CarPark road. Evaluate this only after route edges
+    // have been reconstructed.
+    includeCarParkRoads = edges.some(edge =>
+      isCarParkName(roadById.get(edge.roadId)?.name || edge.name)
+    );
 
     // Build turn guidance from route graph edges. A junction is a route node
     // with at least three distinct connected neighbours.
