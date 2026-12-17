@@ -224,7 +224,7 @@ function animateDemoJourney(timestamp) {
   updateJourneyGuidance();
 
   if (demoDistanceTravelled >= demoRouteLength) {
-    stopDemoJourney(true);
+    completeNavigationAtDestination();
     return;
   }
   demoAnimationFrame = requestAnimationFrame(animateDemoJourney);
@@ -772,6 +772,31 @@ function confirmBeginJourney() {
   );
 }
 
+function completeNavigationAtDestination() {
+  const wasDemo = demoRunning;
+  stopLiveRoute();
+  if ($("journeyStage")) {
+    $("journeyStage").textContent = wasDemo ? "Demo complete" : "Destination reached";
+  }
+  locationStatus("Destination reached. Navigation stopped.");
+}
+
+function isAtNavigationDestination() {
+  const points = window.routeGuidancePlan?.points;
+  if (!Array.isArray(points) || points.length < 2 ||
+      !Array.isArray(livePosition?.point)) return false;
+
+  // Only use reasonably accurate fixes, and compare against the actual end
+  // of the calculated route rather than the destination area's centre.
+  if (!Number.isFinite(livePosition.accuracy) ||
+      livePosition.accuracy > LIVE_ROUTE_MIN_ACCURACY_METRES) return false;
+
+  const endpoint = points[points.length - 1];
+  const distanceToEndpoint = dist(livePosition.point, endpoint);
+  const arrivalRadius = Math.max(15, Math.min(livePosition.accuracy, 25));
+  return Number.isFinite(distanceToEndpoint) && distanceToEndpoint <= arrivalRadius;
+}
+
 function followLiveLocation() {
   if (!livePosition || $("startMode")?.value !== "live") return;
 
@@ -799,6 +824,11 @@ function followLiveLocation() {
   // After routing is stopped, retain the GPS marker but do not auto-follow
   // the camera or recalculate the route for off-route movement.
   if (!liveNavigationActive) return;
+
+  if (isAtNavigationDestination()) {
+    completeNavigationAtDestination();
+    return;
+  }
 
   // Ignore noisy fixes; only reroute when the GPS fix is sufficiently
   // accurate and materially off the currently displayed route.
