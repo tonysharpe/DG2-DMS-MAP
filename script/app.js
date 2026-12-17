@@ -34,6 +34,7 @@ function themeNumber(property) {
 const MAX_SNAP = 200;
 
 const ROADS_FILE = "data/roads.geojson";
+const emergencyMode = new URLSearchParams(window.location.search).get("user") === "emergency";
 const ENDPOINT_SNAP_DISTANCE = 10;
 const INITIAL_SCALE_BAR_METRES = 800;
 const SCALE_BAR_MAX_WIDTH = 100;
@@ -167,8 +168,9 @@ function isRoundaboutLink(properties) {
 
 function roadAccess(properties, vehicle = vehicleMode) {
   const type = roadField(properties, "type");
-  const supportedTypes = ["major", "minor", "local", "public", "haul", "community", "main"];
+  const supportedTypes = ["major", "minor", "local", "public", "haul", "community", "main", "emergency"];
   const vehicleFields = ["car", "suv", "pickup", "minibus", "bus", "truck", "concrete", "tanker"];
+  if (type === "emergency") return emergencyMode;
   if (!supportedTypes.includes(type) || !vehicleFields.includes(vehicle)) return false;
   // Each vehicle is permitted only when its matching roads.geojson field is yes.
   // Missing or blank fields do not grant access.
@@ -888,7 +890,7 @@ async function build(
       if (!topologyLink) {
         throw new Error("Backend routing topology is missing road part " + featureIndex + ":" + part.sourcePartIndex + ".");
       }
-      if (topologyLink.access?.[vehicleMode] !== "yes") continue;
+      if (roadField(p, "type") === "emergency" ? !emergencyMode : topologyLink.access?.[vehicleMode] !== "yes") continue;
 
       const separation = dist(points[0], points[points.length - 1]);
       const start = { id: topologyLink.startNode };
