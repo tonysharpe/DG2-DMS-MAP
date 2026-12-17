@@ -1285,6 +1285,7 @@ function buildDestinationOptions() {
       type: match?.location.type || typeFromName,
       valid: match?.location.valid ?? false,
       contractor: match?.location.contractor || "",
+      emergency: match?.location.emergency === true,
       package: match?.location.package || "",
       hasPolygon: destinationAreas.has(name),
       hasAccessPoint: Boolean(match),
