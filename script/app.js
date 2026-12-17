@@ -1681,7 +1681,7 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
         // After entering a community road, only community-road edges may
         // be used. The state is part of the Dijkstra key so reaching the same
         // node before and after entering community roads remains distinct.
-        if (currentState.communityEntered && !edgeIsCommunity) continue;
+        if (!emergencyMode && currentState.communityEntered && !edgeIsCommunity) continue;
 
         const nextCommunityEntered =
           currentState.communityEntered || edgeIsCommunity;
@@ -2389,6 +2389,14 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
         roundabouts: routeRoundabouts,
         routeEdgeCount: edges.length,
         roundaboutLinkCount: edges.filter(isRoundaboutRouteEdge).length,
+        segments: edges
+          .filter(edge => !edge.topologyConnection && Array.isArray(edge.pts) && edge.pts.length >= 2 && edge.length > 0)
+          .map(edge => ({
+            pts: edge.pts,
+            length: edge.length,
+            seconds: edge.seconds,
+            geometryLength: edge.pts.slice(1).reduce((sum, point, index) => sum + dist(edge.pts[index], point), 0)
+          })),
         diagnostics: {
           builtAt: new Date().toISOString(),
           routeDistanceMetres,
