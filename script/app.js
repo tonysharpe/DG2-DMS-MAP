@@ -42,6 +42,7 @@ let vehicleMode = "truck";
 let networkInputs = null;
 let prebuiltRoutingNetwork = null;
 let prebuiltRoutingLinks = null;
+let bannedTurnsData = null;
 let displayedRoadLayer = null;
 let displayedRoadLayerGroup = null;
 let vehicleChangeInProgress = false;
@@ -1631,8 +1632,68 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
     // CarPark links do not create turn-guidance junctions unless the selected
     // route itself uses a CarPark road.
     let includeCarParkRoads = false;
-    const stateKey = (node, communityEntered) =>
-      JSON.stringify([node, communityEntered]);
+    const bannedTurnRestrictions = [];
+    const restrictionRoadTolerance = 1.5;
+    const restrictionNodeTolerance = 0.5;
+    for (const feature of features(bannedTurnsData, "data/banned_turns.geojson")) {
+      if (String(feature.properties?.name ?? "").trim().toLowerCase() !== "banned") continue;
+      const geometry = feature.geometry;
+      const coordinates = geometry?.type === "MultiLineString"
+        ? geometry.coordinates?.[0]
+        : geometry?.type === "LineString" ? geometry.coordinates : null;
+      if (!Array.isArray(coordinates) || coordinates.length !== 3) {
+        console.warn("Skipping banned turn: expected exactly three ordered coordinates.", feature);
+        continue;
+      }
+
+      const approachPoint = xy(validatePosition(coordinates[0], "Banned turn approach"));
+      const junctionPoint = xy(validatePosition(coordinates[1], "Banned turn junction"));
+      const departurePoint = xy(validatePosition(coordinates[2], "Banned turn departure"));
+      const nearestRoad = point => {
+        let bestMatch = null;
+        for (const candidate of allRoadCandidates) {
+          const match = nearest(point, candidate.pts);
+          if (!bestMatch || match.offset < bestMatch.offset) {
+            bestMatch = { roadId: candidate.id, offset: match.offset };
+          }
+        }
+        return bestMatch;
+      };
+      const approach = nearestRoad(approachPoint);
+      const departure = nearestRoad(departurePoint);
+      let junction = null;
+      let junctionOffset = Infinity;
+      for (const [nodeId, point] of nodes) {
+        const offset = dist(junctionPoint, point);
+        if (offset < junctionOffset) {
+          junction = nodeId;
+          junctionOffset = offset;
+        }
+      }
+
+      if (!approach || approach.offset > restrictionRoadTolerance ||
+          !departure || departure.offset > restrictionRoadTolerance ||
+          !junction || junctionOffset > restrictionNodeTolerance) {
+        console.warn("Skipping unmatched banned turn restriction.", {
+          approachOffset: approach?.offset,
+          departureOffset: departure?.offset,
+          junctionOffset
+        });
+        continue;
+      }
+      if (approach.roadId === departure.roadId) {
+        console.warn("Skipping banned turn whose approach and departure resolve to the same road.", feature);
+        continue;
+      }
+      bannedTurnRestrictions.push({
+        node: junction,
+        fromRoadId: approach.roadId,
+        toRoadId: departure.roadId
+      });
+    }
+
+    const stateKey = (node, communityEntered, incomingRoadId = null) =>
+      JSON.stringify([node, communityEntered, incomingRoadId]);
 
     for (const start of prepared.sources) {
       const id = start.location.node;
@@ -1640,12 +1701,12 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
       // has entered the community-road network before its first graph edge.
       const attachedRoad = roadById.get(start.location.attachedRoadId);
       const communityEntered = attachedRoad?.type === "community";
-      const key = stateKey(id, communityEntered);
+      const key = stateKey(id, communityEntered, start.location.attachedRoadId ?? null);
 
       if (!best.has(key)) {
         best.set(key, 0);
         source.set(key, start);
-        searchStates.set(key, { node: id, communityEntered });
+        searchStates.set(key, { node: id, communityEntered, incomingRoadId: start.location.attachedRoadId ?? null });
       }
     }
 
@@ -1686,7 +1747,14 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
 
         const nextCommunityEntered =
           currentState.communityEntered || edgeIsCommunity;
-        const nextKey = stateKey(edge.to, nextCommunityEntered);
+        const turnIsBanned = bannedTurnRestrictions.some(restriction =>
+          restriction.node === currentState.node &&
+          restriction.fromRoadId === currentState.incomingRoadId &&
+          restriction.toRoadId === edge.roadId
+        );
+        if (turnIsBanned) continue;
+
+        const nextKey = stateKey(edge.to, nextCommunityEntered, edge.roadId ?? null);
         if (visited.has(nextKey)) continue;
 
         // Dijkstra minimizes travel time using the speed of each road link.
@@ -1698,7 +1766,8 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
           source.set(nextKey, source.get(currentKey));
           searchStates.set(nextKey, {
             node: edge.to,
-            communityEntered: nextCommunityEntered
+            communityEntered: nextCommunityEntered,
+            incomingRoadId: edge.roadId ?? null
           });
         }
       }
@@ -1723,7 +1792,8 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
 
     while (currentKey !== stateKey(
       start.location.node,
-      roadById.get(start.location.attachedRoadId)?.type === "community"
+      roadById.get(start.location.attachedRoadId)?.type === "community",
+      start.location.attachedRoadId ?? null
     )) {
       const step = previous.get(currentKey);
       if (!step) throw new Error("Cannot reconstruct route.");
@@ -2648,7 +2718,7 @@ async function init() {
 
     const pending = new Set([
       ROADS_FILE, "data/boundary.geojson", "data/gates.geojson", "data/destination_points.geojson",
-      "data/meta.json", "data/destination_areas.geojson", "data/routing-network.json"
+      "data/meta.json", "data/destination_areas.geojson", "data/routing-network.json", "data/banned_turns.geojson"
     ]);
 
     let failed = false;
@@ -2760,10 +2830,11 @@ async function init() {
     await new Promise(resolve => requestAnimationFrame(() => resolve()));
 
     const routingDataStartedAt = performance.now();
-    const [d, metadata, topology] = await Promise.all([
+    const [d, metadata, topology, bannedTurns] = await Promise.all([
       load("data/destination_points.geojson"),
       load("data/meta.json", true),
-      load("data/routing-network.json")
+      load("data/routing-network.json"),
+      load("data/banned_turns.geojson")
     ]);
 
     if (
@@ -2783,6 +2854,7 @@ async function init() {
       throw new Error("Required prebuilt routing network data/routing-network.json is missing or invalid. Run npm run build:routing-network and deploy the generated file.");
     }
     prebuiltRoutingNetwork = topology;
+    bannedTurnsData = bannedTurns;
     networkInputs = { r, d, metadata };
     vehicleMode = $("vehicleType").value;
     const networkBuildStartedAt = performance.now();
