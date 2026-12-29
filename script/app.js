@@ -1426,7 +1426,7 @@ function renderDestinationOptions() {
     const option = document.createElement("option");
     option.value = item.hasAccessPoint ? String(item.index) : "missing:" + item.name;
     option.textContent = item.name +
-      (item.contractor ? " — " + item.contractor : "") +
+      (item.contractor && item.contractor !== "-" ? " — " + item.contractor : "") +
       (item.reachable === false ? " — no route found" : "");
     if (item.reachable === false) option.classList.add("is-unreachable");
     end.appendChild(option);
@@ -1434,7 +1434,7 @@ function renderDestinationOptions() {
   end.value = selected ? previous : "";
   if (pickerToggle) {
     pickerToggle.textContent = selected
-      ? selected.name + (selected.contractor ? " — " + selected.contractor : "")
+      ? selected.name + (selected.contractor && selected.contractor !== "-" ? " — " + selected.contractor : "")
       : (matching.length ? "Select destination…" : "No destinations match");
     pickerToggle.disabled = end.disabled;
   }
@@ -1448,11 +1448,11 @@ function renderDestinationOptions() {
       option.setAttribute("aria-selected", String(Boolean(selected && optionValue(selected) === optionValue(item))));
       if (item.reachable === false) option.classList.add("is-unreachable");
       option.textContent = item.name +
-        (item.contractor ? " — " + item.contractor : "") +
+        (item.contractor && item.contractor !== "-" ? " — " + item.contractor : "") +
         (item.reachable === false ? " — no route found" : "");
       option.addEventListener("click", () => {
         end.value = optionValue(item);
-        pickerToggle.textContent = item.name + (item.contractor ? " — " + item.contractor : "");
+        pickerToggle.textContent = item.name + (item.contractor && item.contractor !== "-" ? " — " + item.contractor : "");
         pickerToggle.setAttribute("aria-expanded", "false");
         pickerList.hidden = true;
         end.dispatchEvent(new Event("change", { bubbles: true }));
