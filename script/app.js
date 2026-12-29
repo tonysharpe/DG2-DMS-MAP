@@ -992,10 +992,10 @@ async function build(
         ? String(feature.properties?.type ?? "").trim()
         : "";
 
-      if (kind === "destination" && !["WAN", "LAAR", "ASSET"].includes(destinationType)) {
+      if (kind === "destination" && !["WAN", "LAAR", "ASSET", "CARPARK"].includes(destinationType)) {
         throw new Error(
           "Destination " + name + " has invalid type '" + destinationType +
-          "'. Expected WAN, LAAR, or ASSET."
+          "'. Expected WAN, LAAR, ASSET, or CARPARK."
         );
       }
 
@@ -2851,7 +2851,7 @@ async function init() {
     const contractorDialog = $("contractorFilterDialog");
     const filterGroups = [
       {id: "contractorFilterOptions", field: "contractor", selected: selectedContractors},
-      {id: "destinationTypeFilterOptions", field: "type", selected: selectedDestinationTypes, values: ["LAAR", "WAN", "ASSET"]}
+      {id: "destinationTypeFilterOptions", field: "type", selected: selectedDestinationTypes, values: ["LAAR", "WAN", "ASSET", "CARPARK"]}
     ];
     const closeContractorDialog = () => {
       if (contractorDialog) contractorDialog.hidden = true;
