@@ -449,6 +449,19 @@
 { "type": "Feature", "properties": { "name": "DGII-LAAR-629", "type": "LAAR", "package": "D2", "contractor": "EMC JV", "emergency": "no" }, "geometry": { "type": "Point", "coordinates": [ 46.589663521693836, 24.719580433458724 ] } },
 { "type": "Feature", "properties": { "name": "DGII-LAAR-630", "type": "LAAR", "package": "D2", "contractor": "ALMABANI", "emergency": "no" }, "geometry": { "type": "Point", "coordinates": [ 46.600310330895027, 24.716607076982857 ] } },
 { "type": "Feature", "properties": { "name": "DGII-WAN-318", "type": "WAN", "package": "D2", "contractor": "ALAYUNI", "emergency": "no" }, "geometry": { "type": "Point", "coordinates": [ 46.586059827082728, 24.723274240673728 ] } },
-{ "type": "Feature", "properties": { "name": "DGII-LAAR-631", "type": "LAAR", "package": "D2", "contractor": "HUJV", "emergency": "no" }, "geometry": { "type": "Point", "coordinates": [ 46.596129663241655, 24.724960434209063 ] } }
+{ "type": "Feature", "properties": { "name": "DGII-LAAR-631", "type": "LAAR", "package": "D2", "contractor": "HUJV", "emergency": "no" }, "geometry": { "type": "Point", "coordinates": [ 46.596129663241655, 24.724960434209063 ] } },
+{ "type": "Feature", "properties": { "name": "CARPARK-P&R10", "type": "CARPARK", "package": "D2", "contractor": "-", "emergency": "no" }, "geometry": { "type": "Point", "coordinates": [ 46.610728918358738, 24.713537888136521 ] } },
+{ "type": "Feature", "properties": { "name": "CARPARK-P&R6", "type": "CARPARK", "package": "D2", "contractor": "-", "emergency": "no" }, "geometry": { "type": "Point", "coordinates": [ 46.595956848094353, 24.713927770550686 ] } },
+{ "type": "Feature", "properties": { "name": "CARPARK-SWL", "type": "CARPARK", "package": "D2", "contractor": "-", "emergency": "no" }, "geometry": { "type": "Point", "coordinates": [ 46.59527555039427, 24.713745778639652 ] } },
+{ "type": "Feature", "properties": { "name": "CARPARK-CTO-CTOE", "type": "CARPARK", "package": "D2", "contractor": "-", "emergency": "no" }, "geometry": { "type": "Point", "coordinates": [ 46.594319505763195, 24.71387192988167 ] } },
+{ "type": "Feature", "properties": { "name": "CARPARK-DEVCO", "type": "CARPARK", "package": "D2", "contractor": "-", "emergency": "no" }, "geometry": { "type": "Point", "coordinates": [ 46.593473260394127, 24.713961502436792 ] } },
+{ "type": "Feature", "properties": { "name": "CARPARK-E", "type": "CARPARK", "package": "D2", "contractor": "-", "emergency": "no" }, "geometry": { "type": "Point", "coordinates": [ 46.594656054523924, 24.714795016906912 ] } },
+{ "type": "Feature", "properties": { "name": "CARPARK-D", "type": "CARPARK", "package": "D2", "contractor": "-", "emergency": "no" }, "geometry": { "type": "Point", "coordinates": [ 46.593655220387923, 24.715760400470973 ] } },
+{ "type": "Feature", "properties": { "name": "CARPARK-C", "type": "CARPARK", "package": "D2", "contractor": "-", "emergency": "no" }, "geometry": { "type": "Point", "coordinates": [ 46.594880031533414, 24.716218648903165 ] } },
+{ "type": "Feature", "properties": { "name": "CARPARK-B", "type": "CARPARK", "package": "D2", "contractor": "-", "emergency": "no" }, "geometry": { "type": "Point", "coordinates": [ 46.595072430917547, 24.717261694661396 ] } },
+{ "type": "Feature", "properties": { "name": "CARPPARK-A", "type": "CARPARK", "package": "D2", "contractor": "-", "emergency": "no" }, "geometry": { "type": "Point", "coordinates": [ 46.596796928803606, 24.716654868984126 ] } },
+{ "type": "Feature", "properties": { "name": "CARPARK-P&R7", "type": "CARPARK", "package": "D2", "contractor": "-", "emergency": "no" }, "geometry": { "type": "Point", "coordinates": [ 46.592035186913016, 24.716909383095555 ] } },
+{ "type": "Feature", "properties": { "name": "CARPARK-P&R10", "type": "CARPARK", "package": "D2", "contractor": "-", "emergency": "no" }, "geometry": { "type": "Point", "coordinates": [ 46.592669423357265, 24.7288271965582 ] } },
+{ "type": "Feature", "properties": { "name": "CARPARK-STACK", "type": "CARPARK", "package": "D2", "contractor": "-", "emergency": "no" }, "geometry": { "type": "Point", "coordinates": [ 46.5893738, 24.7294999 ] } }
 ]
 }
