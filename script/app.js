@@ -1692,8 +1692,8 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
       });
     }
 
-    const stateKey = (node, communityEntered, incomingRoadId = null) =>
-      JSON.stringify([node, communityEntered, incomingRoadId]);
+    const stateKey = (node, communityEntered, incomingRoadId = null, previousNode = null) =>
+      JSON.stringify([node, communityEntered, incomingRoadId, previousNode]);
 
     for (const start of prepared.sources) {
       const id = start.location.node;
@@ -1701,12 +1701,12 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
       // has entered the community-road network before its first graph edge.
       const attachedRoad = roadById.get(start.location.attachedRoadId);
       const communityEntered = attachedRoad?.type === "community";
-      const key = stateKey(id, communityEntered, start.location.attachedRoadId ?? null);
+      const key = stateKey(id, communityEntered, start.location.attachedRoadId ?? null, null);
 
       if (!best.has(key)) {
         best.set(key, 0);
         source.set(key, start);
-        searchStates.set(key, { node: id, communityEntered, incomingRoadId: start.location.attachedRoadId ?? null });
+        searchStates.set(key, { node: id, communityEntered, incomingRoadId: start.location.attachedRoadId ?? null, previousNode: null });
       }
     }
 
@@ -1747,6 +1747,11 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
 
         const nextCommunityEntered =
           currentState.communityEntered || edgeIsCommunity;
+        // Never immediately reverse the link just traversed. This prevents
+        // U-turns at shape points and junction nodes while allowing the same
+        // road to continue in its forward direction through subsequent links.
+        if (currentState.previousNode !== null && edge.to === currentState.previousNode) continue;
+
         const turnIsBanned = bannedTurnRestrictions.some(restriction =>
           restriction.node === currentState.node &&
           restriction.fromRoadId === currentState.incomingRoadId &&
@@ -1754,7 +1759,7 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
         );
         if (turnIsBanned) continue;
 
-        const nextKey = stateKey(edge.to, nextCommunityEntered, edge.roadId ?? null);
+        const nextKey = stateKey(edge.to, nextCommunityEntered, edge.roadId ?? null, currentState.node);
         if (visited.has(nextKey)) continue;
 
         // Dijkstra minimizes travel time using the speed of each road link.
@@ -1767,7 +1772,8 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
           searchStates.set(nextKey, {
             node: edge.to,
             communityEntered: nextCommunityEntered,
-            incomingRoadId: edge.roadId ?? null
+            incomingRoadId: edge.roadId ?? null,
+            previousNode: currentState.node
           });
         }
       }
@@ -1793,7 +1799,8 @@ function calculate(collapseMobilePanelOnSuccess = false, fitMapToNewRoute = fals
     while (currentKey !== stateKey(
       start.location.node,
       roadById.get(start.location.attachedRoadId)?.type === "community",
-      start.location.attachedRoadId ?? null
+      start.location.attachedRoadId ?? null,
+      null
     )) {
       const step = previous.get(currentKey);
       if (!step) throw new Error("Cannot reconstruct route.");
