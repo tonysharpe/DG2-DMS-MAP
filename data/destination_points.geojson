@@ -459,9 +459,9 @@
 { "type": "Feature", "properties": { "name": "CARPARK-D", "type": "CARPARK", "package": "D2", "contractor": "-", "emergency": "no" }, "geometry": { "type": "Point", "coordinates": [ 46.593655220387923, 24.715760400470973 ] } },
 { "type": "Feature", "properties": { "name": "CARPARK-C", "type": "CARPARK", "package": "D2", "contractor": "-", "emergency": "no" }, "geometry": { "type": "Point", "coordinates": [ 46.594880031533414, 24.716218648903165 ] } },
 { "type": "Feature", "properties": { "name": "CARPARK-B", "type": "CARPARK", "package": "D2", "contractor": "-", "emergency": "no" }, "geometry": { "type": "Point", "coordinates": [ 46.595072430917547, 24.717261694661396 ] } },
-{ "type": "Feature", "properties": { "name": "CARPPARK-A", "type": "CARPARK", "package": "D2", "contractor": "-", "emergency": "no" }, "geometry": { "type": "Point", "coordinates": [ 46.596796928803606, 24.716654868984126 ] } },
+{ "type": "Feature", "properties": { "name": "CARPARK-A", "type": "CARPARK", "package": "D2", "contractor": "-", "emergency": "no" }, "geometry": { "type": "Point", "coordinates": [ 46.596796928803606, 24.716654868984126 ] } },
 { "type": "Feature", "properties": { "name": "CARPARK-P&R7", "type": "CARPARK", "package": "D2", "contractor": "-", "emergency": "no" }, "geometry": { "type": "Point", "coordinates": [ 46.592035186913016, 24.716909383095555 ] } },
-{ "type": "Feature", "properties": { "name": "CARPARK-P&R10", "type": "CARPARK", "package": "D2", "contractor": "-", "emergency": "no" }, "geometry": { "type": "Point", "coordinates": [ 46.592669423357265, 24.7288271965582 ] } },
+{ "type": "Feature", "properties": { "name": "CARPARK-P&R9", "type": "CARPARK", "package": "D2", "contractor": "-", "emergency": "no" }, "geometry": { "type": "Point", "coordinates": [ 46.592669423357265, 24.7288271965582 ] } },
 { "type": "Feature", "properties": { "name": "CARPARK-STACK", "type": "CARPARK", "package": "D2", "contractor": "-", "emergency": "no" }, "geometry": { "type": "Point", "coordinates": [ 46.5893738, 24.7294999 ] } }
 ]
 }
