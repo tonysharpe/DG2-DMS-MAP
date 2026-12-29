@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "banned_turns",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"features": [
+{ "type": "Feature", "properties": { "name": "banned" }, "geometry": { "type": "MultiLineString", "coordinates": [ [ [ 46.593291441306405, 24.716599859467717 ], [ 46.593298328582023, 24.716687204466815 ], [ 46.593203684607012, 24.716640732806592 ] ] ] } }
+]
+}
