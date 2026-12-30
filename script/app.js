@@ -568,6 +568,15 @@ function features(data, filename) {
 }
 
 
+function canonicalDestinationName(name) {
+  const value = String(name ?? "").trim();
+  // Asset polygons may use underscores where their matching access-point
+  // names use hyphens. Keep the ASSET- prefix and canonicalise separators
+  // so both destination tables resolve to the same destination.
+  return /^ASSET-/i.test(value) ? value.replace(/_/g, "-") : value;
+}
+
+
 function nameOf(properties, label) {
   const value = properties?.Name ?? properties?.name;
 
@@ -660,7 +669,7 @@ function loadDestinationAreas(data) {
   for (
     const feature of features(data, "data/destination_areas.geojson")
   ) {
-    const name = nameOf(feature.properties, "LAAR polygon");
+    const name = canonicalDestinationName(nameOf(feature.properties, "Destination area"));
     const geometry = feature.geometry;
 
     if (
@@ -1269,8 +1278,9 @@ function searchKey(value) {
 function buildDestinationOptions() {
   const pointIndexes = new Map();
   locations.forEach((location, index) => {
-    if (location.kind === "destination" && !pointIndexes.has(location.name)) {
-      pointIndexes.set(location.name, {location, index});
+    const name = canonicalDestinationName(location.name);
+    if (location.kind === "destination" && !pointIndexes.has(name)) {
+      pointIndexes.set(name, {location, index});
     }
   });
 
@@ -1279,7 +1289,7 @@ function buildDestinationOptions() {
   const names = new Set([...destinationAreas.keys(), ...pointIndexes.keys()]);
   destinationOptions = [...names].map(name => {
     const match = pointIndexes.get(name);
-    const typeFromName = name.match(/^DGII-([^-]+)-/i)?.[1] || "";
+    const typeFromName = name.match(/^(?:DGII-)?([^-]+)-/i)?.[1] || "";
     return {
       index: match?.index ?? null,
       name,
@@ -1332,7 +1342,7 @@ function renderDestinationSelectionLayer() {
       pane: "destinationSelectionPane",
       bubblingMouseEvents: true,
       style: feature => {
-        const name = nameOf(feature.properties || {}, "Destination area");
+        const name = canonicalDestinationName(nameOf(feature.properties || {}, "Destination area"));
         const selected = selectedDestination()?.name === name;
         return {
           color: selected ? themeColor("--map-area-outline") : "#2874B8",
@@ -1344,7 +1354,7 @@ function renderDestinationSelectionLayer() {
         };
       },
       onEachFeature: (feature, layer) => {
-        const name = nameOf(feature.properties || {}, "Destination area");
+        const name = canonicalDestinationName(nameOf(feature.properties || {}, "Destination area"));
         layer.bindTooltip(name, { sticky: true, className: "destination-map-tooltip" });
         layer.on("mouseover", () => layer.setStyle({ weight: 3, fillOpacity: 0.24 }));
         layer.on("mouseout", () => layer.setStyle({
@@ -1381,6 +1391,7 @@ function setDestinationSelectionMode(enabled) {
 }
 
 function selectDestinationFromMap(name) {
+  name = canonicalDestinationName(name);
   const item = destinationOptions.find(option =>
     option.name === name && option.hasPolygon && destinationMatchesActiveFilters(option)
   );
