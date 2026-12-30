@@ -2615,6 +2615,14 @@ async function init() {
       }
     }
 
+    // Emergency mode displays only its dedicated vehicle icon. Keep the
+    // existing truck access profile internally for ordinary-road permissions;
+    // emergency-only roads are admitted separately by roadAccess().
+    const vehicleOptions = document.querySelector(".vehicle-options");
+    const emergencyVehicleIcon = document.querySelector(".emergency-response-vehicle");
+    if (vehicleOptions) vehicleOptions.classList.toggle("emergency-mode", emergencyMode);
+    if (emergencyVehicleIcon) emergencyVehicleIcon.hidden = !emergencyMode;
+
     // Apply a vehicle supplied in the launch URL before building the routing
     // graph, so the initial network and the visible vehicle choice agree.
     const requestedVehicle = new URLSearchParams(window.location.search)
