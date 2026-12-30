@@ -33,7 +33,7 @@
 { "type": "Feature", "properties": { "name": "DGII-LAAR-241", "type": "LAAR", "package": "D2", "contractor": "ALAYUNI", "emergency": "no" }, "geometry": { "type": "Point", "coordinates": [ 46.595563165437994, 24.72778949642084 ] } },
 { "type": "Feature", "properties": { "name": "DGII-LAAR-248", "type": "LAAR", "package": "D2", "contractor": "ALAYUNI", "emergency": "no" }, "geometry": { "type": "Point", "coordinates": [ 46.588260416421662, 24.718989340259675 ] } },
 { "type": "Feature", "properties": { "name": "DGII-LAAR-251", "type": "LAAR", "package": "D2", "contractor": "ALSAAB", "emergency": "no" }, "geometry": { "type": "Point", "coordinates": [ 46.599913665228094, 24.715706266245824 ] } },
-{ "type": "Feature", "properties": { "name": "DGII-LAAR-261", "type": "LAAR", "package": "D2", "contractor": "NEWFAB", "emergency": "no" }, "geometry": { "type": "Point", "coordinates": [ 46.592521218313863, 24.719083578494441 ] } },
+{ "type": "Feature", "properties": { "name": "DGII-LAAR-261", "type": "LAAR", "package": "D2", "contractor": "NEWFAB", "emergency": "no" }, "geometry": { "type": "Point", "coordinates": [ 46.592178875923288, 24.719033742718015 ] } },
 { "type": "Feature", "properties": { "name": "DGII-LAAR-289", "type": "LAAR", "package": "D1", "contractor": "SEC", "emergency": "no" }, "geometry": { "type": "Point", "coordinates": [ 46.587667115748197, 24.730005839525973 ] } },
 { "type": "Feature", "properties": { "name": "DGII-LAAR-291", "type": "LAAR", "package": "D2", "contractor": "ALYAMAMA", "emergency": "no" }, "geometry": { "type": "Point", "coordinates": [ 46.602135386307481, 24.721270298060169 ] } },
 { "type": "Feature", "properties": { "name": "DGII-LAAR-294", "type": "LAAR", "package": "D2", "contractor": "ALAYUNI", "emergency": "no" }, "geometry": { "type": "Point", "coordinates": [ 46.584287957449732, 24.71941794288804 ] } },
@@ -424,7 +424,7 @@
 { "type": "Feature", "properties": { "name": "DGII-LAAR-612", "type": "LAAR", "package": "D2", "contractor": "ALYAMAMA", "emergency": "no" }, "geometry": { "type": "Point", "coordinates": [ 46.592045456103499, 24.728039472212942 ] } },
 { "type": "Feature", "properties": { "name": "DGII-LAAR-610", "type": "LAAR", "package": "D2", "contractor": "ALYAMAMA", "emergency": "no" }, "geometry": { "type": "Point", "coordinates": [ 46.590839236104657, 24.729494546033262 ] } },
 { "type": "Feature", "properties": { "name": "DGII-LAAR-611", "type": "LAAR", "package": "D2", "contractor": "TAWAL", "emergency": "no" }, "geometry": { "type": "Point", "coordinates": [ 46.583841917813402, 24.713342693991354 ] } },
-{ "type": "Feature", "properties": { "name": "DGII-AST-WRR-MEP", "type": "ASSET", "package": "D1", "contractor": "AMANA", "emergency": "no" }, "geometry": { "type": "Point", "coordinates": [ 46.583659575810358, 24.721336838214299 ] } },
+{ "type": "Feature", "properties": { "name": "ASSET-WRR-MEP", "type": "ASSET", "package": "D1", "contractor": "-", "emergency": "no" }, "geometry": { "type": "Point", "coordinates": [ 46.583659575810358, 24.721336838214299 ] } },
 { "type": "Feature", "properties": { "name": "DGII-LAAR-592", "type": "LAAR", "package": "D1", "contractor": "NESMA", "emergency": "no" }, "geometry": { "type": "Point", "coordinates": [ 46.584548754387505, 24.721438857054384 ] } },
 { "type": "Feature", "properties": { "name": "DGII-LAAR-613", "type": "LAAR", "package": "D2", "contractor": "NESMA", "emergency": "no" }, "geometry": { "type": "Point", "coordinates": [ 46.606034695598559, 24.710088433930132 ] } },
 { "type": "Feature", "properties": { "name": "DGII-LAAR-614", "type": "LAAR", "package": "D2", "contractor": "SATCO", "emergency": "no" }, "geometry": { "type": "Point", "coordinates": [ 46.600738216274337, 24.713195033698966 ] } },
@@ -462,6 +462,7 @@
 { "type": "Feature", "properties": { "name": "CARPARK-A", "type": "CARPARK", "package": "D2", "contractor": "-", "emergency": "no" }, "geometry": { "type": "Point", "coordinates": [ 46.596796928803606, 24.716654868984126 ] } },
 { "type": "Feature", "properties": { "name": "CARPARK-P&R7", "type": "CARPARK", "package": "D2", "contractor": "-", "emergency": "no" }, "geometry": { "type": "Point", "coordinates": [ 46.592035186913016, 24.716909383095555 ] } },
 { "type": "Feature", "properties": { "name": "CARPARK-P&R9", "type": "CARPARK", "package": "D2", "contractor": "-", "emergency": "no" }, "geometry": { "type": "Point", "coordinates": [ 46.592669423357265, 24.7288271965582 ] } },
-{ "type": "Feature", "properties": { "name": "CARPARK-STACK", "type": "CARPARK", "package": "D2", "contractor": "-", "emergency": "no" }, "geometry": { "type": "Point", "coordinates": [ 46.5893738, 24.7294999 ] } }
+{ "type": "Feature", "properties": { "name": "CARPARK-STACK", "type": "CARPARK", "package": "D2", "contractor": "-", "emergency": "no" }, "geometry": { "type": "Point", "coordinates": [ 46.5893738, 24.7294999 ] } },
+{ "type": "Feature", "properties": { "name": "ASSET-EMERGENCY-RESPONSE", "type": "ASSET", "package": "D2", "contractor": "-", "emergency": "no" }, "geometry": { "type": "Point", "coordinates": [ 46.592172544697526, 24.718977399954888 ] } }
 ]
 }
