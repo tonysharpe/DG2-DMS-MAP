@@ -38,7 +38,7 @@ const emergencyMode = new URLSearchParams(window.location.search).get("user") ==
 const ENDPOINT_SNAP_DISTANCE = 10;
 const INITIAL_SCALE_BAR_METRES = 800;
 const SCALE_BAR_MAX_WIDTH = 100;
-let vehicleMode = "truck";
+let vehicleMode = emergencyMode ? "emergency" : "truck";
 let networkInputs = null;
 let prebuiltRoutingNetwork = null;
 let prebuiltRoutingLinks = null;
@@ -167,7 +167,7 @@ function isRoundaboutLink(properties) {
   return /^roundabout(?:\b|\s|$)/i.test(name);
 }
 
-function roadAccess(properties, vehicle = vehicleMode) {
+function roadAccess(properties, vehicle = (vehicleMode === "emergency" ? "truck" : vehicleMode)) {
   const type = roadField(properties, "type");
   const supportedTypes = ["major", "minor", "local", "public", "haul", "community", "main", "emergency"];
   const vehicleFields = ["car", "suv", "pickup", "minibus", "bus", "truck", "concrete", "tanker"];
@@ -900,7 +900,7 @@ async function build(
       if (!topologyLink) {
         throw new Error("Backend routing topology is missing road part " + featureIndex + ":" + part.sourcePartIndex + ".");
       }
-      if (roadField(p, "type") === "emergency" ? !emergencyMode : topologyLink.access?.[vehicleMode] !== "yes") continue;
+      if (roadField(p, "type") === "emergency" ? !emergencyMode : topologyLink.access?.[vehicleMode === "emergency" ? "truck" : vehicleMode] !== "yes") continue;
 
       const separation = dist(points[0], points[points.length - 1]);
       const start = { id: topologyLink.startNode };
@@ -2640,6 +2640,13 @@ async function init() {
       } else {
         console.warn("Ignoring unsupported vehicle URL parameter:", requestedVehicle);
       }
+    }
+
+    if (emergencyMode) {
+      $("vehicleType").value = "emergency";
+      vehicleMode = "emergency";
+    } else {
+      vehicleMode = $("vehicleType").value || "truck";
     }
 
     const controlIds = [
