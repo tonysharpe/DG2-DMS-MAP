@@ -1,20 +1,33 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="48" height="32" viewBox="0 0 48 32">
-  <!-- High-roof van body -->
-  <path d="M3 5 Q3 4 5 4 H30 Q33 4 35 8 L43 19 H46 V26 H2 V9 Q2 5 3 5Z" fill="#111"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="32" viewBox="0 0 48 32" role="img" aria-label="Emergency ambulance">
+  <!-- High-roof ambulance body and cab -->
+  <path d="M3 8.2C3 6.4 4.4 5 6.2 5H28.8C31.2 5 33 6.2 34.4 8.3L43.2 19H46V25.2H2V9.2C2 8.7 2.4 8.2 3 8.2Z"
+        fill="#fff" stroke="#17191c" stroke-width="1.5" stroke-linejoin="round"/>
 
-  <!-- Windows -->
-  <path d="M6 7 H17 V16 H6Z M19 7 H29 Q31 7 33 10 L37 16 H19Z" fill="#fff"/>
+  <!-- Cab and patient-compartment windows -->
+  <path d="M6 7.1H17.2V15.8H6Z" fill="#263746"/>
+  <path d="M19 7.1H28.4C30 7.1 31.2 7.9 32.2 9.4L36.8 15.8H19Z" fill="#263746"/>
+  <path d="M29 7.5L33.1 9.6L37.3 15.8H33.5L28.7 15.8Z" fill="#dce8ef" opacity=".65"/>
 
-  <!-- Emergency stripe -->
-  <path d="M3 19 H43 V22 H3Z" fill="#d9272e"/>
+  <!-- Red emergency livery -->
+  <path d="M3 18.1H42.5L44.1 20.1H3Z" fill="#d92332"/>
+  <path d="M3 21.2H43.5V22.1H3Z" fill="#d92332"/>
 
-  <!-- Roof lights -->
-  <rect x="17" y="1" width="6" height="3" rx="1" fill="#e32636"/>
-  <rect x="24" y="1" width="6" height="3" rx="1" fill="#2878d0"/>
+  <!-- Medical cross on the high-roof patient compartment -->
+  <path d="M10.6 10.1H13.4V12.4H15.8V15.1H13.4V17.4H10.6V15.1H8.2V12.4H10.6Z"
+        fill="#d92332" stroke="#fff" stroke-width=".45" stroke-linejoin="round"/>
 
-  <!-- Wheels -->
-  <circle cx="11" cy="26" r="4" fill="#111"/>
-  <circle cx="11" cy="26" r="1.7" fill="#fff"/>
-  <circle cx="37" cy="26" r="4" fill="#111"/>
-  <circle cx="37" cy="26" r="1.7" fill="#fff"/>
+  <!-- Front grille and bumper -->
+  <path d="M40.8 20.2H44.5V21.1H41.4Z" fill="#17191c"/>
+  <path d="M43.8 23.2H46V24.2H43.8Z" fill="#d9dde1"/>
+
+  <!-- Roof-mounted emergency lightbar -->
+  <rect x="16.5" y="2.6" width="13" height="2.8" rx=".8" fill="#17191c"/>
+  <path d="M17.2 3.1H22.7V4.8H17.2Z" fill="#d92332"/>
+  <path d="M23.3 3.1H28.8V4.8H23.3Z" fill="#2878d0"/>
+
+  <!-- Wheels and hubs -->
+  <circle cx="11" cy="25.4" r="4.1" fill="#17191c"/>
+  <circle cx="11" cy="25.4" r="1.65" fill="#cbd0d5"/>
+  <circle cx="37.3" cy="25.4" r="4.1" fill="#17191c"/>
+  <circle cx="37.3" cy="25.4" r="1.65" fill="#cbd0d5"/>
 </svg>
