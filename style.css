@@ -3191,6 +3191,9 @@ body > #journeyControls.journey-controls {
 .vehicle-options.emergency-mode .emergency-response-vehicle {
   display: flex !important;
 }
+.vehicle-options .emergency-response-vehicle[hidden] {
+  display: none !important;
+}
 .vehicle-options label {
   box-sizing: border-box;
   display: flex;
