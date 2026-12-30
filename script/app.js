@@ -2632,7 +2632,8 @@ async function init() {
     const requestedVehicle = new URLSearchParams(window.location.search)
       .get("vehicle");
     const supportedVehicles = new Set([
-      "truck", "concrete", "tanker", "pickup", "bus", "minibus", "suv", "car"
+      "truck", "concrete", "tanker", "pickup", "bus", "minibus", "suv", "car",
+      ...(emergencyMode ? ["emergency"] : [])
     ]);
     if (requestedVehicle !== null) {
       const normalizedVehicle = requestedVehicle.trim().toLowerCase();
