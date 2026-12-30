@@ -3185,6 +3185,12 @@ body > #journeyControls.journey-controls {
   gap: 7px;
   margin-top: 8px;
 }
+.vehicle-options.emergency-mode label:not(.emergency-response-vehicle) {
+  display: none !important;
+}
+.vehicle-options.emergency-mode .emergency-response-vehicle {
+  display: flex !important;
+}
 .vehicle-options label {
   box-sizing: border-box;
   display: flex;
