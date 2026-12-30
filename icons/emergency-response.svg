@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="32" viewBox="0 0 48 32">
+  <!-- High-roof van body -->
+  <path d="M3 5 Q3 4 5 4 H30 Q33 4 35 8 L43 19 H46 V26 H2 V9 Q2 5 3 5Z" fill="#111"/>
+
+  <!-- Windows -->
+  <path d="M6 7 H17 V16 H6Z M19 7 H29 Q31 7 33 10 L37 16 H19Z" fill="#fff"/>
+
+  <!-- Emergency stripe -->
+  <path d="M3 19 H43 V22 H3Z" fill="#d9272e"/>
+
+  <!-- Roof lights -->
+  <rect x="17" y="1" width="6" height="3" rx="1" fill="#e32636"/>
+  <rect x="24" y="1" width="6" height="3" rx="1" fill="#2878d0"/>
+
+  <!-- Wheels -->
+  <circle cx="11" cy="26" r="4" fill="#111"/>
+  <circle cx="11" cy="26" r="1.7" fill="#fff"/>
+  <circle cx="37" cy="26" r="4" fill="#111"/>
+  <circle cx="37" cy="26" r="1.7" fill="#fff"/>
+</svg>
