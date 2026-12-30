@@ -167,13 +167,17 @@ function isRoundaboutLink(properties) {
   return /^roundabout(?:\b|\s|$)/i.test(name);
 }
 
-function roadAccess(properties, vehicle = (vehicleMode === "emergency" ? "truck" : vehicleMode)) {
+function roadAccess(properties, vehicle = vehicleMode) {
   const type = roadField(properties, "type");
   const supportedTypes = ["major", "minor", "local", "public", "haul", "community", "main", "emergency"];
   const vehicleFields = ["car", "suv", "pickup", "minibus", "bus", "truck", "concrete", "tanker"];
+  if (!supportedTypes.includes(type)) return false;
+  // Emergency vehicles can use every supported road type, regardless of
+  // the individual vehicle access fields.
+  if (emergencyMode && vehicle === "emergency") return true;
   if (type === "emergency") return emergencyMode;
-  if (!supportedTypes.includes(type) || !vehicleFields.includes(vehicle)) return false;
-  // Each vehicle is permitted only when its matching roads.geojson field is yes.
+  if (!vehicleFields.includes(vehicle)) return false;
+  // Each standard vehicle is permitted only when its matching roads.geojson field is yes.
   // Missing or blank fields do not grant access.
   return roadField(properties, vehicle) === "yes";
 }
@@ -900,7 +904,7 @@ async function build(
       if (!topologyLink) {
         throw new Error("Backend routing topology is missing road part " + featureIndex + ":" + part.sourcePartIndex + ".");
       }
-      if (roadField(p, "type") === "emergency" ? !emergencyMode : topologyLink.access?.[vehicleMode === "emergency" ? "truck" : vehicleMode] !== "yes") continue;
+      if (!roadAccess(p, vehicleMode) || (vehicleMode !== "emergency" && topologyLink.access?.[vehicleMode] !== "yes")) continue;
 
       const separation = dist(points[0], points[points.length - 1]);
       const start = { id: topologyLink.startNode };
